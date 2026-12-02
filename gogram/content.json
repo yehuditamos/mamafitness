@@ -1,6 +1,66 @@
 {
- "updated": "2026-12-01T20:58:33+02:00",
+ "updated": "2026-12-02T06:56:55+02:00",
  "news": [
+  {
+   "id": "rivalsecurity",
+   "e": "🚀",
+   "where": "ישראל",
+   "h": "סטארט־אפ ישראלי יצא מהחשאיות עם *גיוס של 10 מיליון דולר*",
+   "p": "Rival, שפועלת מתל אביב ומבוסטון, בונה צוות של סוכני בינה מלאכותית לצוותי אבטחה. הלקוחות משלמים רק על משימות שהצליחו.",
+   "src": "Ynetnews",
+   "url": "https://www.ynetnews.com/tech-and-digital/article/skrm3esyme",
+   "d": "30.11.2026",
+   "c": [
+    "#2563EB",
+    "#0F1B3D",
+    "#BFDBFE"
+   ]
+  },
+  {
+   "id": "targetgiving",
+   "e": "🎁",
+   "where": "העולם",
+   "h": "עובדי Target מחלקים *מיליון דולר* לעמותות שבחרו",
+   "p": "לכבוד Giving Tuesday, 100 עובדים שהתנדבו לאורך השנה מקבלים לבחור לאן ילכו המענקים. יחד הם התנדבו יותר מ־8,000 שעות.",
+   "src": "Good News Network",
+   "url": "https://www.goodnewsnetwork.org/target-team-members-direct-1-million-giving-tuesday-grants/",
+   "d": "1.12.2026",
+   "c": [
+    "#DC2626",
+    "#3B0A0A",
+    "#FECACA"
+   ]
+  },
+  {
+   "id": "grandpatruck",
+   "e": "🚚",
+   "where": "העולם",
+   "h": "הוא מצא את משאית סבא שלו למכירה, והמוכר *נתן לו אותה במתנה*",
+   "p": "קול שמידט ממישיגן זיהה ברשת את משאית הגרר של סבו המנוח משנת 1968. המוכר סירב להצעה שלו, נסע כחמש שעות והביא לו אותה בהפתעה.",
+   "src": "Good News Network",
+   "url": "https://www.goodnewsnetwork.org/he-found-his-late-grandfathers-truck-for-sale-the-owner-gave-it-to-him-as-a-surprise/",
+   "d": "1.12.2026",
+   "c": [
+    "#D97706",
+    "#3A2205",
+    "#FDE68A"
+   ]
+  },
+  {
+   "id": "afterthebeep",
+   "e": "📞",
+   "where": "העולם",
+   "h": "אתר חדש מאפשר *להשאיר הודעה חמה לזר* שצריך אותה",
+   "p": "בן האודל מבריטניה בנה פלטפורמה שבה מקליטים הודעת עידוד של 30 שניות לאדם שאינך מכירה, או מקשיבים להודעה שמישהו השאיר. הרעיון: להעביר את הטוב הלאה.",
+   "src": "Good News Network",
+   "url": "https://www.goodnewsnetwork.org/come-leave-a-message-after-the-beep-for-someone-who-needs-support-or-listen-if-you-need-one/",
+   "d": "1.12.2026",
+   "c": [
+    "#7C3AED",
+    "#1E0B3A",
+    "#DDD6FE"
+   ]
+  },
   {
    "id": "globesnov26",
    "e": "🚀",
@@ -149,66 +209,6 @@
     "#3949AB",
     "#0E1233",
     "#CBD2FF"
-   ]
-  },
-  {
-   "id": "caelusspace",
-   "e": "🛰️",
-   "where": "ישראל",
-   "h": "סטארט־אפ ישראלי ילמד לווינים *לזהות סדקים מוקדם*",
-   "p": "Caelus Space גייסה 3 מיליון דולר לטכנולוגיה שמזהה מהחלל תזוזות של מילימטרים בבניינים, גשרים וכבישים. לחברה כבר שלושה לקוחות משלמים.",
-   "src": "TechCrunch דרך MyAllies",
-   "url": "https://news.apps.myallies.com/article/629574/caelus-space-raises-3-million-to-predict-structural-failures-using-satellite-ai",
-   "d": "30.11.2026",
-   "c": [
-    "#2F6FDE",
-    "#0F1E3D",
-    "#BFD6FF"
-   ]
-  },
-  {
-   "id": "koraautismapp",
-   "e": "💙",
-   "where": "העולם",
-   "h": "נער לימד את עצמו בינה מלאכותית כדי *להבין את בן הדוד שלו*",
-   "p": "שאשנק מדאלה מניו ג׳רזי בנה את Kora, אפליקציה חינמית שעוזרת למבוגרים לזהות מה ילד אוטיסט אולי מרגיש. היא מציעה כמה אפשרויות ולא נותנת אבחנות.",
-   "src": "Global Positive News Network",
-   "url": "https://www.globalpositivenewsnetwork.com/good-news-this-week-november-29th-2026/",
-   "d": "29.11.2026",
-   "c": [
-    "#3B82C4",
-    "#0D1F33",
-    "#CFE6FF"
-   ]
-  },
-  {
-   "id": "wingvibrations",
-   "e": "✈️",
-   "where": "העולם",
-   "h": "רעידות זעירות בתוך כנף המטוס עשויות *לחסוך המון דלק*",
-   "p": "חוקרים באוניברסיטת קולורדו בבולדר מפתחים רעידות מיקרוסקופיות מהונדסות שמטרתן להפחית מערבולות וגרר. העבודה עדיין חישובית בעיקרה, וכבר נבנו אבות טיפוס ראשונים.",
-   "src": "Good News Network",
-   "url": "https://www.goodnewsnetwork.org/tiny-vibrations-harnessed-inside-airplane-wings-could-dramatically-cut-fuel-cost/",
-   "d": "29.11.2026",
-   "c": [
-    "#0277BD",
-    "#01223A",
-    "#E1F5FE"
-   ]
-  },
-  {
-   "id": "eggsstudyil",
-   "e": "🥚",
-   "where": "ישראל",
-   "h": "מחקר ישראלי של 15 שנה *מאתגר את מה שחשבנו* על חלבון מן החי",
-   "p": "חוקרי האוניברסיטה העברית והדסה עקבו אחרי 1,360 נשים ולא מצאו קשר מובהק בין צריכת חלבון מן החי לתמותה. החוקרים מדגישים שנדרשים מחקרים נוספים.",
-   "src": "Ynet News",
-   "url": "https://www.ynetnews.com/health_science/article/bjnkluuy7g",
-   "d": "28.11.2026",
-   "c": [
-    "#F9A825",
-    "#2E2200",
-    "#FFF8E1"
    ]
   }
  ],
