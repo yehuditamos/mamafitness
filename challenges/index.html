@@ -111,9 +111,12 @@ glass:'<path d="M6 4h12l-1.6 16H7.6z"/>',
 gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
 copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
 x:'<path d="M6 6l12 12M18 6L6 18"/>',
+bowl:'<path d="M3 11h18a9 9 0 0 1-18 0zM9 7c.5-1.8 1.8-3 3-3M14 4.5c1.2.6 2 1.6 2.3 3"/>',
+list:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/>',
+info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
 store:'<path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16M10 20v-6h4v6"/>'
 };
-const ICN={drop:'שתייה',steps:'צעדים',dumbbell:'אימון בסטודיו',home:'אימון בבית',sun:'בוקר',moon:'שינה',apple:'אוכל',flame:'רצף'};
+const ICN={drop:'שתייה',steps:'צעדים',dumbbell:'אימון בסטודיו',home:'אימון בבית',sun:'בוקר',moon:'שינה',apple:'אוכל',bowl:'קערה',flame:'רצף'};
 const ic=(n,s=22,c='currentColor',w=1.8,f='none')=>`<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="${f}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${IC[n]||IC.trophy}</svg>`;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -129,7 +132,7 @@ const ago=t=>{const m=Math.round((Date.now()-t)/6e4);if(m<1)return'עכשיו';i
 const fmt=n=>Number(n||0).toLocaleString('he-IL');
 
 let db,mem=null;
-const blank=()=>({studios:{},users:{},members:[],logs:{},posts:[],session:null,demo:false});
+const blank=()=>({studios:{},users:{},members:[],logs:{},posts:[],plans:{},checks:{},session:null,demo:false,v:2});
 const load=()=>{try{const s=localStorage.getItem(K);db=s?JSON.parse(s):blank()}catch(e){db=mem||blank()}};
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(db))}catch(e){mem=db;toast('הזיכרון בדפדפן מלא. תמונות גדולות לא יישמרו בגרסת ההדגמה.')}};
 
@@ -142,21 +145,80 @@ const isIn=(uid,cid)=>db.members.some(m=>m.uid===uid&&m.cid===cid);
 const lk=(u,c,d)=>`${u}|${c}|${d}`;
 const val=(u,c,d=today())=>db.logs[lk(u,c,d)]||0;
 const weekSum=(u,c,d=today())=>{const w=weekStart(d);let s=0;for(let i=0;i<7;i++)s+=val(u,c,addDays(w,i));return s};
-const doneDay=(u,ch,d=today())=>ch.kind==='weekly'?weekSum(u,ch.id,d)>=ch.target:val(u,ch.id,d)>=(ch.kind==='daily'?1:ch.target);
+const planOf=(u,cid)=>db.plans&&db.plans[u+'|'+cid];
+const tgt=(u,ch)=>ch.kind==='daily'?1:ch.kind==='habits'?((planOf(u,ch.id)||{}).habits||[]).length||ch.target:ch.target;
+const doneDay=(u,ch,d=today())=>ch.kind==='weekly'?weekSum(u,ch.id,d)>=ch.target:val(u,ch.id,d)>=tgt(u,ch);
 const dayNo=ch=>Math.min(ch.days,Math.max(1,diffDays(ch.start,today())+1));
 const anyLog=(u,d)=>Object.keys(db.logs).some(k=>{const p=k.split('|');return p[0]===u&&p[2]===d&&db.logs[k]>0});
 const streak=u=>{let n=0,d=today();if(!anyLog(u,d))d=addDays(d,-1);while(anyLog(u,d)){n++;d=addDays(d,-1)}return n};
 const lastActive=u=>{let best=null;for(const k in db.logs){const p=k.split('|');if(p[0]===u&&db.logs[k]>0&&(!best||p[2]>best))best=p[2]}for(const p of db.posts)if(p.uid===u){const d=dstr(new Date(p.at));if(!best||d>best)best=d}return best};
 const pct=(a,b)=>Math.max(0,Math.min(100,Math.round(b?a/b*100:0)));
-const subtitle=ch=>({count:`${ch.target} ${ch.unit} ביום`,number:`${fmt(ch.target)} ${ch.unit} ביום`,daily:'כל יום',weekly:`${ch.target} ${ch.unit} בשבוע`}[ch.kind])+` · ${ch.days} יום`;
+const subtitle=ch=>({count:`${ch.target} ${ch.unit} ביום`,number:`${fmt(ch.target)} ${ch.unit} ביום`,daily:'כל יום',weekly:`${ch.target} ${ch.unit} בשבוע`,habits:'תכנית אישית לפי שאלון'}[ch.kind])+` · ${ch.days} יום`;
 const av=(u,s=36,ring=false)=>`<span class="av${ring?' ring':''}" style="width:${s}px;height:${s}px;background:${colorOf(u.id)};font-size:${Math.round(s*.4)}px">${esc((u.name||'?').trim()[0])}</span>`;
+
+const planDefaults=start=>[
+{id:uid(),title:'אתגר תזונה: הרגלים קטנים',icon:'bowl',kind:'habits',plan:'nutrition',target:4,unit:'הרגלים',days:21,start},
+{id:uid(),title:'אתגר חיטוב',icon:'flame',kind:'habits',plan:'toning',target:3,unit:'הרגלים',days:28,start}];
+
+/* ---------- personal plans ---------- */
+const QUIZ={
+nutrition:[
+ {k:'goal',q:'מה הכי חשוב לך עכשיו?',o:[['energy','יותר אנרגיה במשך היום'],['order','ארוחות מסודרות'],['sweet','פחות נשנושים מתוקים'],['veg','יותר ירקות וחלבון']]},
+ {k:'hard',q:'מתי הכי קשה לך עם האוכל?',o:[['morning','בבוקר, אין זמן'],['noon','בצהריים'],['evening','בערב, אחרי שהילדים נרדמים'],['none','אין שעה קשה במיוחד']]},
+ {k:'cook',q:'כמה את מבשלת בבית?',o:[['yes','כמעט כל יום'],['some','לפעמים'],['no','כמעט לא']]},
+ {k:'diet',q:'יש לך תזונה מיוחדת?',o:[['none','לא'],['veg','צמחונית'],['vegan','טבעונית'],['gf','בלי גלוטן']]},
+ {k:'health',q:'את בהריון, מניקה, עם מצב רפואי, או שהתמודדת בעבר עם הפרעת אכילה?',o:[['no','לא'],['yes','כן']]}],
+toning:[
+ {k:'days',q:'כמה אימונים מלאים בשבוע מתאים לך?',o:[['2','2'],['3','3'],['4','4']]},
+ {k:'where',q:'איפה את מתאמנת?',o:[['studio','בסטודיו'],['home','בבית'],['both','גם וגם']]},
+ {k:'level',q:'איך היית מתארת את עצמך?',o:[['new','מתחילה או חוזרת אחרי הפסקה'],['mid','מתאמנת באופן קבוע'],['adv','מתקדמת']]},
+ {k:'focus',q:'על מה הכי בא לך לעבוד?',o:[['full','כל הגוף'],['legs','רגליים וישבן'],['core','בטן וגב'],['arms','ידיים וכתפיים']]},
+ {k:'time',q:'כמה זמן יש לך ביום לאימון ביתי?',o:[['10','10 דקות'],['20','20 דקות'],['30','30 דקות']]},
+ {k:'health',q:'את בהריון, ילדת בחצי השנה האחרונה, או עם פציעה או מצב רפואי?',o:[['no','לא'],['yes','כן']]}]};
+const EX={full:['סקוואט','שכיבות סמיכה על הברכיים או מול קיר','גשר ישבן','פלאנק','מכרע לאחור'],
+ legs:['סקוואט','מכרע לאחור','גשר ישבן','הרמת רגל בשכיבה על הצד','סקוואט סומו'],
+ core:['דד באג','ציפור כלב','פלאנק','פלאנק צד','גשר ישבן'],
+ arms:['שכיבות סמיכה על הברכיים או מול קיר','טרייספס על כיסא','נגיעות בכתפיים בפלאנק','הרמת בקבוקי מים לצדדים','חתירה עם בקבוקי מים']};
+const GENTLE=['נשימות עמוקות עם הפעלה עדינה של רצפת האגן','גשר ישבן','ציפור כלב','סקוואט לכיסא','הליכה רגועה'];
+function makePlan(kind,a){
+ const H=[],tips=[];let note='',routine=null,weekly='';
+ if(kind==='nutrition'){
+  const prot=a.diet==='vegan'?'טופו, קטניות, טמפה, אדממה או יוגורט סויה':a.diet==='veg'?'ביצים, מוצרי חלב, קטניות או טופו':'ביצים, מוצרי חלב, עוף, דגים או קטניות';
+  H.push({t:'חלבון בכל ארוחה',w:`למשל ${prot}. עוזר להרגיש שבעה ומלאת כוח לאורך זמן.`});
+  if(a.goal==='veg')H.push({t:'חצי צלחת ירקות בצהריים',w:'הדרך הכי פשוטה להכניס עוד ירקות בלי לחשוב.'});
+  if(a.goal==='sweet')H.push({t:'נשנוש מתוכנן אחר הצהריים',w:`פרי, ${a.diet==='vegan'?'יוגורט סויה':'יוגורט'} או חופן אגוזים. כשיש משהו מוכן, פחות מחפשות מתוק.`});
+  if(a.goal==='energy')H.push({t:'ארוחה או נשנוש כל 3 עד 4 שעות',w:'הפסקות ארוכות בלי אוכל הן אחת הסיבות הנפוצות לנפילת אנרגיה.'});
+  if(a.goal==='order')H.push({t:'3 ארוחות בשעות קבועות',w:'כשהשעות קבועות, קל יותר להתכונן מראש.'});
+  if(a.hard==='morning')H.push({t:'ארוחת בוקר פשוטה שהכנתי מערב',w:'יוגורט עם פרי, כריך או ביצים קשות שמחכים במקרר.'});
+  if(a.hard==='noon')H.push({t:'ארוחת צהריים מוכנה מראש בקופסה',w:'כשהיא כבר מוכנה, לא צריך להחליט ברגע הכי עמוס.'});
+  if(a.hard==='evening')H.push({t:'ארוחת ערב בישיבה, בצלחת',w:'אוכלות לאט ובנחת, ולא מהמקרר בעמידה.'});
+  if(H.length<4)H.push({t:'8 כוסות מים',w:'בקבוק גלוי על השולחן עוזר לזכור.'});
+  if(H.length<4)H.push({t:'ארוחה אחת בלי מסך',w:'אוכלות לאט ושמות לב לטעם ולשובע.'});
+  if(a.cook==='no')tips.push('פעמיים בשבוע: מכינים מראש חלבון אחד וקערת ירקות חתוכים, וכל הארוחות נהיות פשוטות יותר.');
+  if(a.cook==='some')tips.push('בימים שמבשלות, מכינות כפול ושומרות חצי למחר.');
+  if(a.diet==='gf')tips.push('פחמימות בלי גלוטן: אורז, קינואה, תפוחי אדמה, בטטה וכוסמת.');
+  if(a.health==='yes')note='בהריון, בהנקה, עם מצב רפואי או אחרי הפרעת אכילה, כדאי להתייעץ עם רופאה או דיאטנית לפני כל שינוי בתזונה. ההרגלים כאן כלליים בלבד.';
+ }else{
+  const lv=a.level||'new';const rep={new:'2 סבבים, 10 חזרות',mid:'3 סבבים, 12 חזרות',adv:'4 סבבים, 15 חזרות'}[lv];const pl={new:20,mid:40,adv:60}[lv];
+  const list=a.health==='yes'?GENTLE:EX[a.focus||'full'];
+  routine={rep:a.health==='yes'?'2 סבבים, 8 חזרות לאט':rep,items:list.map(x=>x.startsWith('פלאנק')?`${x}: ${a.health==='yes'?20:pl} שניות`:x)};
+  H.push({t:a.where==='studio'?'אימון בסטודיו או 10 דקות מהאימון הביתי':`${a.time||10} דקות מהאימון הביתי שלי, או אימון בסטודיו`,w:'תנועה כל יום, גם ביום עמוס, בונה את ההרגל.'});
+  H.push({t:'חלבון בכל ארוחה',w:'עוזר לשרירים להתחזק אחרי אימון.'});
+  H.push({t:'5 דקות מתיחות',w:'בבוקר או לפני השינה. עוזר לגוף להתאושש.'});
+  weekly=`${a.days||3} אימונים מלאים השבוע`;
+  if(a.health==='yes')note='בהריון, אחרי לידה, עם פציעה או מצב רפואי, כדאי לקבל אישור מרופאה או מפיזיותרפיסטית לפני אימוני בטן וקפיצות. בניתי לך גרסה עדינה.';
+ }
+ return {kind,answers:a,habits:H.slice(0,4),tips,note,routine,weekly,at:Date.now()};
+}
+const DISC='זו תכנית הרגלים כללית לפי התשובות שלך. היא לא ייעוץ תזונתי או רפואי ולא מחליפה דיאטנית, רופאה או פיזיותרפיסטית.';
 
 const defaults=start=>[
 {id:uid(),title:'אתגר שתיית מים',icon:'drop',kind:'count',target:8,unit:'כוסות',days:21,start},
 {id:uid(),title:'אתגר 10,000 צעדים',icon:'steps',kind:'number',target:10000,unit:'צעדים',days:30,start},
 {id:uid(),title:'3 אימונים בשבוע בסטודיו',icon:'dumbbell',kind:'weekly',target:3,unit:'אימונים',days:28,start,arbox:true},
 {id:uid(),title:'אימון ביתי של 20 דקות',icon:'home',kind:'weekly',target:2,unit:'אימונים',days:28,start},
-{id:uid(),title:'10 דקות מתיחות בבוקר',icon:'sun',kind:'daily',target:1,unit:'',days:14,start}];
+{id:uid(),title:'10 דקות מתיחות בבוקר',icon:'sun',kind:'daily',target:1,unit:'',days:14,start},
+...planDefaults(start)];
 const newCode=name=>{const base=(name.replace(/[^A-Za-z]/g,'').slice(0,4)||'FIT').toUpperCase();let c;do{c=base+Math.floor(10+Math.random()*89)}while(Object.values(db.studios).some(s=>s.code===c));return c};
 
 const photo=(kind)=>{const s=kind==='bottle'?`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 358 220"><rect width="358" height="220" fill="#F1E7D6"/><rect x="200" y="20" width="120" height="100" rx="6" fill="#CFE3EE" stroke="#E2D4BC" stroke-width="6"/><path d="M260 20v100M200 70h120" stroke="#E2D4BC" stroke-width="4"/><rect y="156" width="358" height="64" fill="#B98C5E"/><rect y="156" width="358" height="6" fill="#CFA478"/><ellipse cx="128" cy="160" rx="34" ry="5" fill="#8E6842"/><rect x="104" y="62" width="48" height="98" rx="14" fill="#9FC9E3"/><rect x="104" y="62" width="18" height="98" rx="9" fill="#C3DFEF"/><rect x="112" y="96" width="32" height="60" rx="9" fill="#6FAED6"/><rect x="114" y="46" width="28" height="18" rx="5" fill="#141414"/><path d="M184 112h32l-4 48h-24z" fill="#DCEDF6" stroke="#A9CFE4" stroke-width="2"/><path d="M186.5 128h27l-2.6 32h-21.8z" fill="#8EC1E0"/><path d="M44 160c-4-22 4-36 14-42M58 160c2-20 12-30 22-34" stroke="#4E8A5A" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M36 144h40l-5 18H41z" fill="#141414"/></svg>`:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 358 220"><rect width="358" height="220" fill="#F4D9B8"/><circle cx="270" cy="70" r="34" fill="#F7B267"/><path d="M0 150c60-30 120-30 180 0s120 30 178 0v70H0z" fill="#C9A27A"/><path d="M0 175c70-20 140-20 210 0s100 15 148 0v45H0z" fill="#A9825B"/><path d="M120 214c-10-60 6-120 40-160" stroke="#E8DCC8" stroke-width="10" fill="none" stroke-linecap="round"/><g transform="translate(150 150) rotate(-12)"><path d="M0 20c0-12 8-20 22-20l20 4c10 2 18 10 18 20v6H0z" fill="#141414"/><path d="M0 30h60v6H0z" fill="#D4AF63"/></g></svg>`;return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)};
@@ -170,19 +232,23 @@ db.studios[sid]=s;db.users[owner.id]=owner;
 const names=['מיכל ש.','נועה','דנה','שירן','רותם ל.','ליאת','אורית','הילה','מאיה','טל'];
 const us=names.map((n,i)=>({id:uid(),name:n,phone:'05'+String(20000000+i*1111111).slice(0,8),studioId:sid,role:'member'}));
 us.forEach(u=>db.users[u.id]=u);
-const [water,steps,gym,homeW,stretch]=s.challenges;
+const [water,steps,gym,homeW,stretch,nutri,tone]=s.challenges;
 const r=((x)=>()=>(x=(x*9301+49297)%233280)/233280)(7);
 us.forEach((u,i)=>{
  if(i<8)db.members.push({uid:u.id,cid:water.id});
  if(i%2===0||i===3)db.members.push({uid:u.id,cid:steps.id});
  if(i<6)db.members.push({uid:u.id,cid:gym.id});
  if(i>5)db.members.push({uid:u.id,cid:stretch.id});
+ if(i%3===0||i===4)db.members.push({uid:u.id,cid:nutri.id});
+ if(i%2===1)db.members.push({uid:u.id,cid:tone.id});
  const lazy=i===9;
  for(let d=-8;d<=0;d++){const day=addDays(today(),d);if(lazy&&d>-20)continue;
   if(isIn(u.id,water.id)&&r()>.15)db.logs[lk(u.id,water.id,day)]=d===0?Math.floor(r()*9):Math.min(8,5+Math.floor(r()*4));
   if(isIn(u.id,steps.id)&&r()>.2)db.logs[lk(u.id,steps.id,day)]=Math.round((5000+r()*7000)/10)*10;
   if(isIn(u.id,gym.id)&&r()>.6)db.logs[lk(u.id,gym.id,day)]=1;
-  if(isIn(u.id,stretch.id)&&r()>.3)db.logs[lk(u.id,stretch.id,day)]=1;}
+  if(isIn(u.id,stretch.id)&&r()>.3)db.logs[lk(u.id,stretch.id,day)]=1;
+  if(isIn(u.id,nutri.id)&&r()>.2)db.logs[lk(u.id,nutri.id,day)]=1+Math.floor(r()*4);
+  if(isIn(u.id,tone.id)&&r()>.25)db.logs[lk(u.id,tone.id,day)]=1+Math.floor(r()*3);}
 });
 db.members.push({uid:owner.id,cid:water.id},{uid:owner.id,cid:steps.id});
 for(let d=-6;d<0;d++){db.logs[lk(owner.id,water.id,addDays(today(),d))]=8;db.logs[lk(owner.id,steps.id,addDays(today(),d))]=9000+d*300}
@@ -250,7 +316,7 @@ return `${demoBar()}<div class="hd"><p class="sub" style="margin:0;font-size:15p
 <p class="row" style="gap:6px;margin-top:12px;color:var(--gold);font-weight:700">${ic('flame',18,'#D4AF63',2)}${st?`${st} ימים ברצף`:'היום מתחילים רצף חדש'}</p>
 <div class="dots">${dn.map((n,i)=>{const d=addDays(ws,i);const on=anyLog(u.id,d);return `<div class="dot${on?' d':''}${d===today()?' t':''}"><span>${on?ic('check',16,'#141414',2.6):''}</span>${n}</div>`}).join('')}</div></div>
 <div class="pad"><h2 style="font-size:18px">היום שלי</h2>
-${mine.length?mine.map(c=>{const v=c.kind==='weekly'?weekSum(u.id,c.id):val(u.id,c.id);const t=c.kind==='daily'?1:c.target;const done=doneDay(u.id,c);
+${mine.length?mine.map(c=>{const v=c.kind==='weekly'?weekSum(u.id,c.id):val(u.id,c.id);const t=tgt(u.id,c);const done=doneDay(u.id,c);
 return `<button type="button" class="card" data-go="group" data-arg="${c.id}" style="text-align:start;cursor:pointer;display:block;width:100%"><span class="row" style="margin-bottom:10px"><span class="tile" style="width:44px;height:44px">${ic(c.icon,22)}</span><span class="f1"><span class="r" style="display:block;font-size:16px">${esc(c.title)}</span><span class="s">${c.kind==='weekly'?'השבוע':`יום ${dayNo(c)} מתוך ${c.days}`}${c.kind==='number'?' · כרגע מעדכנים ידנית':''}</span></span><span style="text-align:left;flex:none">${done?`<span class="badge">${ic('check',14,'#8A6A23',2.4)}הושלם</span>`:c.kind==='daily'?'<span class="s">עוד לא</span>':`<b class="r" style="font-size:20px">${fmt(v)}</b><br><span class="s">מתוך ${fmt(t)}</span>`}</span></span><span class="bar" style="display:block"><i style="width:${pct(v,t)}%"></i></span></button>`}).join(''):`<div class="softc"><p class="r" style="font-size:17px">עוד לא בחרת אתגר</p><p class="s" style="margin:4px 0 12px">בחרי אתגר אחד להתחלה. אפשר להוסיף עוד אחר כך.</p><button type="button" class="btn g" data-go="challenges">לבחירת אתגר</button></div>`}
 ${recent.length?`<h2 style="font-size:18px;margin-top:4px">חדש בקבוצות שלך</h2>${recent.map(p=>{const w=db.users[p.uid];const c=chById(p.cid);return w&&c?`<button type="button" class="row" data-go="feed" data-arg="${c.id}" style="background:none;border:0;text-align:start;cursor:pointer;min-height:44px;padding:0">${av(w,36,true)}<span class="f1" style="font-size:14px"><b>${esc(w.name)}</b> ${p.type==='win'?'השלימה יעד':p.img?'שיתפה תמונה':'כתבה'} ב${esc(c.title)}</span><span class="s row" style="gap:4px">${p.cheers.length}${ic('heart',14,'#5E5A52')}</span></button>`:''}).join('')}`:''}
 ${mine.length?`<button type="button" class="btn o w" data-go="challenges">${ic('plus',20,'#141414',2.2)}הצטרפי לאתגר נוסף</button>`:''}
@@ -261,7 +327,12 @@ return `${demoBar()}<div class="hd"><p class="logo">${esc(s.name)}</p><h1 style=
 <div class="chips" role="group" aria-label="סינון">${[['all','הכל'],['open','עוד לא הצטרפתי'],['mine','שלי']].map(([k,l])=>`<button type="button" class="chip${flt===k?' on':''}" data-flt="${k}" aria-pressed="${flt===k}">${l}</button>`).join('')}</div>
 <div class="pad">${list.length?list.map(c=>{const n=membersOf(c.id).length;const j=isIn(u.id,c.id);return `<div class="card row" style="padding:12px"><button type="button" class="row f1" data-go="group" data-arg="${c.id}" style="background:none;border:0;padding:0;text-align:start;cursor:pointer"><span class="tile">${ic(c.icon,24)}</span><span class="f1"><span class="r" style="display:block;font-size:16px;line-height:1.25">${esc(c.title)}</span><span class="s" style="display:block">${esc(subtitle(c))}</span><span class="gt row" style="gap:4px;font-size:13px;margin-top:2px">${ic('users',14,'#8A6A23',2)}${n} בנות</span></span></button>${j?`<span class="badge">${ic('check',14,'#8A6A23',2.4)}בפנים</span>`:`<button type="button" class="btn g sm" data-act="joinch" data-arg="${c.id}">הצטרפי</button>`}</div>`}).join(''):`<p class="s" style="text-align:center;padding:20px">אין כאן אתגרים כרגע.</p>`}</div>${nav('challenges')}`};
 
-function checkin(u,c){const v=val(u.id,c.id);const done=doneDay(u,c);
+function checkin(u,c){const v=val(u.id,c.id);const done=doneDay(u.id,c);
+if(c.kind==='habits'){const pl=planOf(u.id,c.id);if(!pl)return `<p class="r" style="font-size:17px">עוד אין לך תכנית</p><p class="s" style="margin:4px 0 12px">ממלאות שאלון קצר ומקבלות הרגלים יומיים שמתאימים לך.</p><button type="button" class="btn g w" data-go="quiz" data-arg="${c.id}">לשאלון</button>`;
+ const ck=(db.checks||{})[lk(u.id,c.id,today())]||[];
+ return `<div class="row sp"><h2 style="font-size:17px">ההרגלים שלי היום</h2><p style="font-weight:700"><span class="r" style="font-size:26px">${ck.length}</span> מתוך ${pl.habits.length}</p></div>
+ <div style="display:flex;flex-direction:column;gap:8px;margin:12px 0">${pl.habits.map((h,i)=>{const on=ck.includes(i);return `<button type="button" class="row" data-act="habit" data-arg="${c.id}" data-i="${i}" aria-pressed="${on}" style="text-align:start;background:#fff;border:1px solid ${on?'#D4AF63':'var(--line)'};border-radius:14px;padding:10px 12px;min-height:52px;cursor:pointer"><span style="width:28px;height:28px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:${on?'#D4AF63':'#fff'};border:2px solid ${on?'#D4AF63':'#C9C2B4'}">${on?ic('check',16,'#141414',2.6):''}</span><span class="f1" style="font-weight:${on?700:500}">${esc(h.t)}</span></button>`}).join('')}</div>
+ <button type="button" class="btn o w sm" data-go="plan" data-arg="${c.id}">${ic('list',18)}התכנית האישית שלי</button>`}
 if(c.kind==='count'){const cups=Array.from({length:Math.min(c.target,12)},(_,k)=>`<span>${ic(c.icon==='drop'?'glass':c.icon,28,k<v?'#141414':'#B8B1A3',1.6,k<v?'#D4AF63':'none')}</span>`).join('');
  return `<div class="row sp"><h2 style="font-size:17px">ההתקדמות שלי היום</h2><p style="font-weight:700"><span class="r" style="font-size:26px">${v}</span> מתוך ${c.target}</p></div><div class="cups" aria-hidden="true">${cups}</div><div class="row"><button type="button" class="btn w f1" data-act="inc" data-arg="${c.id}">${ic('plus',20,'#D4AF63',2.2)}עוד ${c.unit==='כוסות'?'כוס':'אחת'}</button><button type="button" class="btn o sm" data-act="dec" data-arg="${c.id}" aria-label="הורדה של אחת" style="width:46px;padding:0;min-height:46px">${ic('minus',20,'#141414',2.2)}</button></div>`}
 if(c.kind==='number')return `<div class="row sp"><h2 style="font-size:17px">ההתקדמות שלי היום</h2><p style="font-weight:700"><span class="r" style="font-size:24px">${fmt(v)}</span> / ${fmt(c.target)}</p></div><div class="bar" style="margin:12px 0"><i style="width:${pct(v,c.target)}%"></i></div><form class="row" data-form="num" data-arg="${c.id}"><label class="f1" style="font-weight:500">כמה ${esc(c.unit)} עשית היום?<input id="n-val" inputmode="numeric" value="${v||''}" dir="ltr" style="text-align:right"></label><button class="btn sm" type="submit" style="align-self:flex-end;min-height:46px">עדכון</button></form><p class="s" style="margin-top:8px">בגרסה הבאה הצעדים ייספרו לבד מאפליקציית הבריאות בטלפון.</p>`;
@@ -270,7 +341,7 @@ const w=weekSum(u.id,c.id);return `<div class="row sp"><h2 style="font-size:17px
 
 V.group=()=>{const c=chById(arg);if(!c)return V.challenges();const u=me();const ms=membersOf(c.id);const j=isIn(u.id,c.id);
 const doneN=ms.filter(m=>doneDay(m.id,c)).length;const ws=weekStart(today());let sum=0;ms.forEach(m=>{for(let i=0;i<7;i++)sum+=val(m.id,c.id,addDays(ws,i))});
-const goal=c.kind==='weekly'?ms.length*c.target:ms.length*(c.kind==='daily'?1:c.target)*7;
+const goal=c.kind==='weekly'?ms.length*c.target:ms.reduce((a,m)=>a+tgt(m.id,c),0)*7;
 const last=db.posts.filter(p=>p.cid===c.id).sort((a,b)=>b.at-a.at)[0];const lw=last&&db.users[last.uid];
 const shown=ms.slice(0,7);
 return `${demoBar()}<div class="hd" style="padding-top:12px"><button type="button" class="bk" data-go="challenges" aria-label="חזרה לאתגרים">${ic('back',24,'#fff')}</button>
@@ -313,6 +384,27 @@ ${tmp.img?`<img src="${esc(tmp.img)}" alt="התמונה שבחרת" style="width
 <p class="err" id="p-err" role="alert"></p>
 <button class="btn g w" type="submit">פרסום בקבוצה</button></form>`};
 
+V.quiz=()=>{const c=chById(arg);if(!c||!c.plan)return V.challenges();const u=me();const prev=planOf(u.id,c.id);const a=tmp.ans||(tmp.ans={...((prev&&prev.answers)||{})});
+return `<div class="hd"><button type="button" class="bk" data-go="group" data-arg="${c.id}" aria-label="חזרה">${ic('back',24,'#fff')}</button><h1 style="font-size:26px;line-height:1.15">${esc(c.title)}</h1><p class="sub">כמה שאלות קצרות, ואת מקבלת תכנית הרגלים שמתאימה לך.</p></div>
+<form class="pad" data-form="quiz" data-arg="${c.id}">
+${QUIZ[c.plan].map(q=>`<fieldset style="border:0;padding:0;margin:0 0 6px"><legend class="r" style="font-size:16px;margin-bottom:8px">${esc(q.q)}</legend><div style="display:flex;flex-wrap:wrap;gap:8px">${q.o.map(([v,l])=>`<button type="button" class="chip${a[q.k]===v?' on':''}" data-act="ans" data-k="${q.k}" data-v="${v}" aria-pressed="${a[q.k]===v}" style="min-height:42px;white-space:normal;text-align:start">${esc(l)}</button>`).join('')}</div></fieldset>`).join('')}
+<label class="row" style="flex-direction:row;align-items:flex-start;gap:10px;font-weight:400;background:var(--soft);border-radius:14px;padding:12px"><input type="checkbox" id="q-ok" style="width:22px;height:22px;flex:none;margin-top:2px"${tmp.ok?' checked':''}><span>${esc(DISC)}</span></label>
+<p class="err" id="q-err" role="alert"></p>
+<button class="btn g w" type="submit">לתכנית שלי</button></form>`};
+
+V.plan=()=>{const c=chById(arg);const u=me();const pl=c&&planOf(u.id,c.id);if(!pl)return V.quiz();
+return `${demoBar()}<div class="hd"><button type="button" class="bk" data-go="group" data-arg="${c.id}" aria-label="חזרה לקבוצה">${ic('back',24,'#fff')}</button><p class="logo">התכנית האישית של ${esc(u.name)}</p><h1 style="font-size:26px;line-height:1.15;margin-top:6px">${esc(c.title)}</h1></div>
+<div class="pad">
+${pl.note?`<div class="row" style="align-items:flex-start;background:var(--wash);border-radius:14px;padding:12px;gap:10px">${ic('info',22,'#8A6A23',2)}<p style="font-size:14px">${esc(pl.note)}</p></div>`:''}
+<section class="softc"><h2 style="font-size:17px;margin-bottom:10px">כל יום</h2>${pl.habits.map((h,i)=>`<div class="row" style="align-items:flex-start;margin-top:${i?12:0}px"><span class="tile" style="width:32px;height:32px;border-radius:10px;font:700 15px Rubik,sans-serif">${i+1}</span><div class="f1"><p style="font-weight:700">${esc(h.t)}</p><p class="s">${esc(h.w)}</p></div></div>`).join('')}</section>
+${pl.weekly?`<section class="card row">${ic('dumbbell',24,'#8A6A23')}<p class="f1"><b>היעד השבועי:</b> ${esc(pl.weekly)}</p></section>`:''}
+${pl.routine?`<section class="card"><h2 style="font-size:17px">האימון הביתי שלי</h2><p class="s" style="margin:2px 0 10px">${esc(pl.routine.rep)}</p>${pl.routine.items.map(x=>`<p class="row" style="gap:8px;margin-top:6px">${ic('check',16,'#8A6A23',2.4)}${esc(x)}</p>`).join('')}</section>`:''}
+${pl.tips.length?`<section class="card"><h2 style="font-size:17px">טיפים בשבילך</h2>${pl.tips.map(t=>`<p style="margin-top:8px">${esc(t)}</p>`).join('')}</section>`:''}
+<p class="s">${esc(DISC)}</p>
+<button type="button" class="btn g w" data-go="group" data-arg="${c.id}">לקבוצה</button>
+<button type="button" class="btn o w" data-go="quiz" data-arg="${c.id}" style="border-width:1px;font-weight:500">עדכון התשובות</button>
+</div>`};
+
 V.profile=()=>{const u=me(),s=studio();const mine=chs().filter(c=>isIn(u.id,c.id));
 return `${demoBar()}<div class="hd"><div class="row">${av(u,56)}<div><h1 style="font-size:26px">${esc(u.name)}</h1><p class="sub" style="margin-top:2px">${esc(s.name)}${u.role==='owner'?' · בעלת הסטודיו':''}</p></div></div></div>
 <div class="pad">
@@ -339,7 +431,7 @@ return `<div class="hd"><button type="button" class="bk" data-go="admin" aria-la
 <form class="pad" data-form="ch">
 <label>שם האתגר<input id="e-title" required maxlength="40" value="${esc(c.title)}"></label>
 <label>אייקון<select id="e-icon">${Object.keys(ICN).map(k=>`<option value="${k}"${c.icon===k?' selected':''}>${ICN[k]}</option>`).join('')}</select></label>
-<label>איך מסמנות<select id="e-kind">${[['count','סופרות כל יום (כוסות, סטים)'],['number','מספר יומי (צעדים, דקות)'],['daily','כן או לא כל יום'],['weekly','כמה פעמים בשבוע']].map(([k,l])=>`<option value="${k}"${c.kind===k?' selected':''}>${l}</option>`).join('')}</select></label>
+<label>איך מסמנות<select id="e-kind">${[...(c.kind==='habits'?[['habits','תכנית אישית לפי שאלון']]:[]),['count','סופרות כל יום (כוסות, סטים)'],['number','מספר יומי (צעדים, דקות)'],['daily','כן או לא כל יום'],['weekly','כמה פעמים בשבוע']].map(([k,l])=>`<option value="${k}"${c.kind===k?' selected':''}>${l}</option>`).join('')}</select></label>
 <div class="row" style="align-items:flex-start"><label class="f1">יעד<input id="e-target" inputmode="numeric" required value="${c.target}"></label><label class="f1">יחידה<input id="e-unit" maxlength="15" value="${esc(c.unit)}" placeholder="כוסות"></label></div>
 <div class="row" style="align-items:flex-start"><label class="f1">כמה ימים<input id="e-days" inputmode="numeric" required value="${c.days}"></label><label class="f1">מתחיל ב<input id="e-start" type="date" required value="${c.start}"></label></div>
 <p class="err" id="e-err" role="alert"></p>
@@ -363,10 +455,12 @@ const f=e.target.closest('[data-flt]');if(f){flt=f.dataset.flt;render();return}
 const a=e.target.closest('[data-act]');if(!a)return;const id=a.dataset.arg;const u=me();
 switch(a.dataset.act){
 case'seed':seed();go('home');toast('נכנסת כבעלת הסטודיו לדוגמה');break;
-case'joinch':if(!isIn(u.id,id)){db.members.push({uid:u.id,cid:id});save()}go('group',id);toast('הצטרפת לקבוצה');break;
+case'joinch':if(chById(id)&&chById(id).kind==='habits'&&!planOf(u.id,id)){go('quiz',id);break}if(!isIn(u.id,id)){db.members.push({uid:u.id,cid:id});save()}go('group',id);toast('הצטרפת לקבוצה');break;
 case'leave':db.members=db.members.filter(m=>!(m.uid===u.id&&m.cid===id));save();go('challenges');break;
 case'inc':{const c=chById(id);const before=doneDay(u.id,c);setLog(id,val(u.id,id)+1);if(!before&&doneDay(u.id,c))toast('השלמת את היעד של היום!');break}
 case'dec':setLog(id,Math.max(0,val(u.id,id)-1));break;
+case'habit':{const i=+a.dataset.i;db.checks=db.checks||{};const k=lk(u.id,id,today());const arr=db.checks[k]||[];const j=arr.indexOf(i);j<0?arr.push(i):arr.splice(j,1);db.checks[k]=arr;const c=chById(id);const before=doneDay(u.id,c);setLog(id,arr.length);if(!before&&doneDay(u.id,c))toast('כל ההרגלים של היום, כל הכבוד!');break}
+case'ans':{tmp.ans=tmp.ans||{};tmp.ans[a.dataset.k]=a.dataset.v;const ok=document.getElementById('q-ok');tmp.ok=ok&&ok.checked;const y=window.scrollY;render();window.scrollTo(0,y);break}
 case'toggle':setLog(id,val(u.id,id)?0:1);break;
 case'sharewin':{const c=chById(id);const st=streak(u.id);db.posts.push({id:uid(),sid:u.studioId,cid:id,uid:u.id,type:'win',text:st>1?`${st} ימים ברצף`:'השלמתי את היעד היום',sub:c.title,at:Date.now(),cheers:[],comments:[]});save();go('feed',id);break}
 case'cheer':{const p=db.posts.find(x=>x.id===id);const i=p.cheers.indexOf(u.id);i<0?p.cheers.push(u.id):p.cheers.splice(i,1);save();render();break}
@@ -393,12 +487,15 @@ if(f==='join2'){if(v('j-otp')!=='1234')return err('j-err','הקוד לא נכו�
 if(f==='num'){const n=parseInt(v('n-val').replace(/\D/g,''),10)||0;const c=chById(e.target.dataset.arg);const before=doneDay(u.id,c);setLog(c.id,n);if(!before&&doneDay(u.id,c))toast('השלמת את היעד של היום!');return}
 if(f==='cm'){const id=e.target.dataset.arg;const t=v('cm-'+id);if(!t)return;db.posts.find(p=>p.id===id).comments.push({uid:u.id,text:t,at:Date.now()});save();render();const el=document.getElementById('cm-'+id);el&&el.focus();return}
 if(f==='post'){const t=v('p-text');if(!t&&!tmp.img)return err('p-err','כתבי משהו או הוסיפי תמונה');const cid=v('p-ch');db.posts.push({id:uid(),sid:u.studioId,cid,uid:u.id,text:t,img:tmp.img||null,at:Date.now(),cheers:[],comments:[]});save();go('feed',cid);toast('פורסם בקבוצה');return}
+if(f==='quiz'){const c=chById(e.target.dataset.arg);const a=tmp.ans||{};const miss=QUIZ[c.plan].find(q=>!a[q.k]);if(miss)return err('q-err','חסרה תשובה: '+miss.q);if(!document.getElementById('q-ok').checked)return err('q-err','צריך לסמן שקראת את ההבהרה');
+ db.plans=db.plans||{};db.plans[u.id+'|'+c.id]=makePlan(c.plan,a);if(!isIn(u.id,c.id))db.members.push({uid:u.id,cid:c.id});save();go('plan',c.id);toast('התכנית שלך מוכנה');return}
 if(f==='ch'){const s=studio();const t=v('e-title'),tg=parseInt(v('e-target'),10),dy=parseInt(v('e-days'),10);if(!t)return err('e-err','צריך שם לאתגר');if(!(tg>0)||!(dy>0))return err('e-err','היעד ומספר הימים צריכים להיות מספר גדול מאפס');
  const data={title:t,icon:v('e-icon'),kind:v('e-kind'),target:v('e-kind')==='daily'?1:tg,unit:v('e-unit'),days:dy,start:v('e-start')||today()};
  if(arg)Object.assign(s.challenges.find(x=>x.id===arg),data);else s.challenges.push({id:uid(),...data});save();go('admin');toast('האתגר נשמר');}
 });
 
 load();
+if(!db.v||db.v<2){db.plans=db.plans||{};db.checks=db.checks||{};for(const st of Object.values(db.studios||{}))if(!st.challenges.some(c=>c.kind==='habits'))st.challenges.push(...planDefaults(today()));db.v=2;save()}
 const h=(location.hash||'').slice(1);if(h){const i=h.indexOf('-');view=i>0?h.slice(0,i):h;arg=i>0?h.slice(i+1):null}else view=db.session?'home':'welcome';
 if(view==='created'&&!studio())view='home';
 render();
