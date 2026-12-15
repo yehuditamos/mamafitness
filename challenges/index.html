@@ -62,6 +62,8 @@ textarea{min-height:90px;resize:vertical}
 .tabs button.on{border-color:var(--gold);color:var(--ink);font-weight:700}
 .post{padding:14px 16px;border-bottom:8px solid var(--soft)}
 .post img{width:100%;border-radius:14px;display:block;margin-top:10px;max-height:420px;object-fit:cover}
+.post img.ph{aspect-ratio:4/3;background:var(--soft)}
+button:disabled{opacity:.6}
 .rx{display:flex;gap:8px;padding-top:10px;flex-wrap:wrap}
 .pill{min-height:38px;padding:0 12px;border-radius:19px;border:1px solid var(--line);background:#fff;display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
 .pill.on{border-color:var(--gold);background:var(--wash)}
@@ -85,6 +87,7 @@ textarea{min-height:90px;resize:vertical}
 </head>
 <body>
 <div id="app"><main id="main"><div class="hd"><p class="logo">MamaFitness</p><h1 style="font-size:30px;margin-top:10px">אתגרי הסטודיו</h1><p class="sub">טוען...</p></div></main></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script>
 <script>
 {
 const K='studioChallenges.v1';
@@ -131,10 +134,10 @@ const colorOf=id=>COLORS[[...String(id)].reduce((a,c)=>a+c.charCodeAt(0),0)%COLO
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);if(m<1)return'עכשיו';if(m<60)return`לפני ${m} דקות`;const h=Math.round(m/60);if(h<24)return h===1?'לפני שעה':`לפני ${h} שעות`;const d=Math.round(h/24);return d===1?'אתמול':`לפני ${d} ימים`};
 const fmt=n=>Number(n||0).toLocaleString('he-IL');
 
-let db,mem=null;
+let db,mem=null,live=false;
 const blank=()=>({studios:{},users:{},members:[],logs:{},posts:[],plans:{},checks:{},session:null,demo:false,v:2});
 const load=()=>{try{const s=localStorage.getItem(K);db=s?JSON.parse(s):blank()}catch(e){db=mem||blank()}};
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(db))}catch(e){mem=db;toast('הזיכרון בדפדפן מלא. תמונות גדולות לא יישמרו בגרסת ההדגמה.')}};
+const save=()=>{if(live)return;try{localStorage.setItem(K,JSON.stringify(db))}catch(e){mem=db;toast('הזיכרון בדפדפן מלא. תמונות גדולות לא יישמרו בגרסת ההדגמה.')}};
 
 const me=()=>db.session&&db.users[db.session];
 const studio=()=>{const u=me();return u&&db.studios[u.studioId]};
@@ -261,13 +264,95 @@ db.posts.push(
 db.session=owner.id;save();
 }
 
+
+/* ---------- shared server (Supabase) ---------- */
+const SB_URL='https://bfktylylplxdnrvyavnv.supabase.co',SB_KEY='sb_publishable_R5Rm0QrFXMbaZXQrXMHowA_VlZKk7F6';
+const APP_URL='https://yehuditamos.github.io/mamafitness/challenges/';
+const PK='studioChallenges.pending';
+let sb=null,imgs={},authUser=null,em={};
+try{if(window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit',storageKey:'studioChallenges.auth'}})}catch(e){sb=null}
+const nid=()=>{if(crypto.randomUUID)return crypto.randomUUID();const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`};
+const newId=()=>live?nid():uid();
+const getPending=()=>{try{return JSON.parse(localStorage.getItem(PK)||'null')}catch(e){return null}};
+const setPending=x=>{try{x?localStorage.setItem(PK,JSON.stringify(x)):localStorage.removeItem(PK)}catch(e){}};
+const rows=async q=>{const {data,error}=await q;if(error)throw error;return data||[]};
+const inChunks=async(ids,f)=>{const out=[];for(let i=0;i<ids.length;i+=80)out.push(...await f(ids.slice(i,i+80)));return out};
+const W=q=>{if(!live||!q)return;Promise.resolve(q).then(r=>{if(r&&r.error)throw r.error}).catch(e=>{console.warn(e);toast('לא הצלחתי לשמור. בודקת את החיבור ומרעננת.');pull().then(ok=>ok&&render()).catch(()=>{})})};
+const BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+async function pull(){
+ if(!sb)return false;
+ const {data:{session}}=await sb.auth.getSession();if(!session)return false;authUser=session.user;
+ const me_=session.user.id;
+ const prof=await rows(sb.from('profiles').select('id').eq('id',me_));
+ if(!prof.length)return false;
+ const since=addDays(today(),-60);
+ const [st,pr,ct,ch,mb,lg,po,pl,ck]=await Promise.all([
+  rows(sb.from('studios').select('id,name,code,owner_id,created_at')),
+  rows(sb.from('profiles').select('id,studio_id,name,role')),
+  rows(sb.from('contacts').select('id,phone')),
+  rows(sb.from('challenges').select('id,studio_id,title,icon,kind,plan,target,unit,days,start_date,arbox,archived,sort,created_at').order('sort').order('created_at')),
+  rows(sb.from('memberships').select('user_id,challenge_id')),
+  rows(sb.from('logs').select('user_id,challenge_id,day,value').gte('day',since)),
+  rows(sb.from('posts').select('id,studio_id,challenge_id,user_id,type,body,sub,has_image,created_at').order('created_at',{ascending:false}).limit(200)),
+  rows(sb.from('plans').select('challenge_id,plan').eq('user_id',me_)),
+  rows(sb.from('checks').select('challenge_id,day,items').eq('user_id',me_).gte('day',since))]);
+ const pids=po.map(p=>p.id);
+ const [chs_,cms]=pids.length?await Promise.all([
+  inChunks(pids,ids=>rows(sb.from('cheers').select('post_id,user_id').in('post_id',ids))),
+  inChunks(pids,ids=>rows(sb.from('comments').select('id,post_id,user_id,body,created_at').in('post_id',ids).order('created_at')))]):[[],[]];
+ const n=blank();n.session=me_;
+ const phone=Object.fromEntries(ct.map(x=>[x.id,x.phone]));
+ for(const x of st)n.studios[x.id]={id:x.id,name:x.name,code:x.code,ownerId:x.owner_id,createdAt:Date.parse(x.created_at),challenges:[]};
+ for(const c of ch){const x=n.studios[c.studio_id];if(x)x.challenges.push({id:c.id,title:c.title,icon:c.icon,kind:c.kind,plan:c.plan||undefined,target:c.target,unit:c.unit||'',days:c.days,start:c.start_date,arbox:c.arbox,archived:c.archived})}
+ for(const x of pr)n.users[x.id]={id:x.id,name:x.name,studioId:x.studio_id,role:x.role,phone:phone[x.id]||''};
+ n.members=mb.map(m=>({uid:m.user_id,cid:m.challenge_id}));
+ for(const l of lg)n.logs[lk(l.user_id,l.challenge_id,l.day)]=l.value;
+ const byPost={};for(const x of po)byPost[x.id]={id:x.id,sid:x.studio_id,cid:x.challenge_id,uid:x.user_id,type:x.type,text:x.body||'',sub:x.sub||'',hasImg:x.has_image,img:imgs[x.id]||null,at:Date.parse(x.created_at),cheers:[],comments:[]};
+ for(const x of chs_)if(byPost[x.post_id])byPost[x.post_id].cheers.push(x.user_id);
+ for(const x of cms)if(byPost[x.post_id])byPost[x.post_id].comments.push({id:x.id,uid:x.user_id,text:x.body,at:Date.parse(x.created_at)});
+ n.posts=Object.values(byPost);
+ for(const x of pl)n.plans[me_+'|'+x.challenge_id]=x.plan;
+ for(const x of ck)n.checks[lk(me_,x.challenge_id,x.day)]=x.items||[];
+ db=n;live=true;return true;
+}
+let imgBusy=false;
+async function fetchImgs(){if(imgBusy||!live||!sb)return;imgBusy=true;try{
+ const need=db.posts.filter(p=>p.hasImg&&!imgs[p.id]).sort((a,b)=>b.at-a.at).slice(0,24).map(p=>p.id);
+ for(let i=0;i<need.length;i+=6){const r=await rows(sb.from('posts').select('id,image').in('id',need.slice(i,i+6)));
+  for(const x of r){if(!x.image)continue;imgs[x.id]=x.image;const p=db.posts.find(y=>y.id===x.id);if(p)p.img=x.image;
+   document.querySelectorAll('img[data-pimg]').forEach(el=>{if(el.dataset.pimg===x.id){el.src=x.image;el.classList.remove('ph')}})}}
+}catch(e){console.warn(e)}imgBusy=false}
+async function signIn(){const {data:{session}}=await sb.auth.getSession();if(session)return true;
+ const {error}=await sb.auth.signInAnonymously();return !error}
+async function finishPending(){const x=getPending();if(!x)return null;
+ try{if(x.mode==='create'){const {error}=await sb.rpc('create_studio',{p_studio:x.studio,p_name:x.name,p_phone:x.phone});if(error)throw error}
+  else{const {error}=await sb.rpc('join_studio',{p_code:x.code,p_name:x.name,p_phone:x.phone});if(error)throw error}
+  setPending(null);await pull();return x.mode}
+ catch(e){const m=String(e&&e.message||e);setPending(null);if(m.includes('bad code'))return 'badcode';if(m.includes('already in a studio')){await pull();return 'already'}throw e}}
+const busy=on=>document.querySelectorAll('button[type=submit]').forEach(b=>{b.disabled=on;if(on){b.dataset.l=b.textContent;b.textContent='רגע...'}else if(b.dataset.l)b.textContent=b.dataset.l});
+function afterFinish(r){
+ if(r==='badcode'){view='join';arg=null;render();err('j-err','לא מצאתי סטודיו עם הקוד הזה. בדקי מול הסטודיו.');return}
+ if(r==='create'){go('created');return}
+ if(r==='already'){go('home');toast('את כבר רשומה לסטודיו בטלפון הזה');return}
+ if(r==='back'){go('home');return}
+ if(r==='join'&&me()){go('challenges');toast(`ברוכה הבאה, ${me().name}`);return}
+ go('welcome')}
+async function startLive(x,errId){
+ if(!sb)return err(errId,'אין חיבור לשרת כרגע. בדקי את האינטרנט ונסי שוב.');
+ setPending(x);busy(true);
+ try{if(!await signIn()){busy(false);em={};go('email');return}
+  const r=await finishPending();busy(false);afterFinish(r)}
+ catch(e){console.warn(e);busy(false);err(errId,'משהו לא עבד בחיבור לשרת. נסי שוב בעוד רגע.')}}
+const editing=()=>['compose','quiz','editch','create','join','email'].includes(view)||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+async function refresh(){if(!live||editing())return;try{if(await pull()){const y=window.scrollY;render();window.scrollTo(0,y)}}catch(e){}}
+
 let view='home',arg=null,flt='all',tmp={};
 const go=(v,a=null)=>{view=v;arg=a;tmp={};try{location.hash=v+(a?'-'+a:'')}catch(e){}render();window.scrollTo(0,0)};
 function toast(t){const el=document.createElement('div');el.className='toast';el.setAttribute('role','status');el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),2600)}
 
 const NAV=[['home','home','האתגרים שלי'],['challenges','trophy','אתגרים'],['feed','feed','פיד'],['profile','user','פרופיל']];
 const nav=a=>`<nav aria-label="ניווט">${NAV.map(([v,i,l])=>`<button type="button" data-go="${v}" class="${a===v?'on':''}" ${a===v?'aria-current="page"':''}>${ic(i,22)}<span>${l}</span></button>`).join('')}</nav>`;
-const demoBar=()=>db.demo?`<p class="demo">גרסת ניסיון: כל טלפון שומר רק את שלו, עוד אין פיד משותף</p>`:'';
+const demoBar=()=>db.demo&&!live?`<p class="demo">סטודיו לדוגמה: נשמר רק בטלפון הזה</p>`:'';
 
 /* ---------- screens ---------- */
 const V={};
@@ -276,7 +361,8 @@ V.welcome=()=>`<div class="hd" style="padding:28px 20px 26px"><p class="logo">Ma
 <button type="button" class="card row" data-go="join" style="text-align:start;cursor:pointer"><span class="tile">${ic('users',24)}</span><span class="f1"><span class="r" style="font-size:17px;display:block">קיבלתי קוד מהסטודיו שלי</span><span class="s">מצטרפות פעם אחת ונשארות מחוברות</span></span>${ic('fwd',20,'#5E5A52')}</button>
 <button type="button" class="card row" data-go="create" style="text-align:start;cursor:pointer"><span class="tile">${ic('store',24)}</span><span class="f1"><span class="r" style="font-size:17px;display:block">יש לי סטודיו, אני רוצה לפתוח</span><span class="s">חמישה אתגרים מוכנים, ואפשר לשנות הכל</span></span>${ic('fwd',20,'#5E5A52')}</button>
 <button type="button" class="btn o w" data-act="seed" style="margin-top:6px">לנסות עם סטודיו לדוגמה</button>
-<p class="s" style="text-align:center">גרסת ניסיון: כל טלפון שומר רק את שלו, עוד אין פיד משותף</p>
+<button type="button" class="s" data-act="emaillogin" style="background:none;border:0;text-decoration:underline;min-height:44px;cursor:pointer;width:100%">כבר נרשמתי עם מייל ואני בטלפון חדש</button>
+<p class="s" style="text-align:center">הסטודיו לדוגמה נשמר רק בטלפון הזה</p>
 </div>`;
 
 V.create=()=>`<div class="hd"><button type="button" class="bk" data-go="welcome" aria-label="חזרה">${ic('back',24,'#fff')}</button><h1 style="font-size:28px">פתיחת סטודיו</h1><p class="sub">אחרי זה תקבלי קוד וקישור לשלוח למתאמנות.</p></div>
@@ -303,10 +389,19 @@ ${st===1?`<form class="pad" data-form="join1">
 <p class="s">בגרסת ההדגמה לא נשלח SMS. הקוד הוא 1234.</p>
 </form>`}`};
 
+V.email=()=>`<div class="hd"><button type="button" class="bk" data-go="welcome" aria-label="חזרה">${ic('back',24,'#fff')}</button><h1 style="font-size:28px">כניסה עם מייל</h1><p class="sub">נכנסים פעם אחת ונשארות מחוברות בטלפון הזה.</p></div>
+${!em.sent?`<form class="pad" data-form="email">
+<label>כתובת המייל שלך<input id="m-email" type="email" required autocomplete="email" inputmode="email" dir="ltr" style="text-align:right" value="${esc(em.email||'')}"></label>
+<p class="err" id="m-err" role="alert"></p>
+<button class="btn g w" type="submit">שליחת קישור כניסה</button></form>`:`<div class="pad"><div class="softc"><p class="r" style="font-size:17px">שלחנו קישור ל־<span dir="ltr">${esc(em.email)}</span></p><p class="s" style="margin-top:4px">פותחות את המייל בטלפון הזה ולוחצות על הקישור. אם במייל יש קוד, אפשר להקליד אותו כאן.</p></div>
+<form data-form="otp" style="display:flex;flex-direction:column;gap:12px;margin-top:12px"><label>קוד מהמייל<input id="m-otp" inputmode="numeric" autocomplete="one-time-code" maxlength="10" dir="ltr" style="text-align:center;font-size:22px;letter-spacing:6px"></label>
+<p class="err" id="m-err" role="alert"></p><button class="btn g w" type="submit">כניסה</button></form>
+<button type="button" class="btn o w" data-act="resend" style="border-width:1px;font-weight:500;margin-top:12px">שליחה מחדש או מייל אחר</button></div>`}`;
+
 V.created=()=>{const s=studio();return `<div class="hd"><p class="logo">${esc(s.name)}</p><h1 style="font-size:28px;margin-top:8px">הסטודיו פתוח</h1><p class="sub">שלחי למתאמנות את הקוד. כל אחת נכנסת פעם אחת ונשארת מחוברת.</p></div>
 <div class="pad"><p class="code">${esc(s.code)}</p>
 <button type="button" class="btn o w" data-act="copyinvite">${ic('copy',20)}העתקת הודעת הזמנה</button>
-<p class="s">כרגע כל טלפון שומר רק את שלו. ברגע שיהיה שרת משותף, כל המתאמנות יראו אחת את השנייה.</p>
+<p class="s">כל מתאמנת שנכנסת עם הקוד רואה את האתגרים של הסטודיו שלך, והבנות בכל קבוצה רואות אחת את השנייה.</p>
 <button type="button" class="btn g w" data-go="home">לאתגרים של הסטודיו</button></div>`};
 
 V.home=()=>{const u=me(),mine=chs().filter(c=>isIn(u.id,c.id));const ws=weekStart(today());const dn=['א','ב','ג','ד','ה','ו','ש'];
@@ -359,7 +454,7 @@ ${j?`<button type="button" class="btn o sm" data-act="leave" data-arg="${c.id}" 
 
 const postHTML=p=>{const w=db.users[p.uid];if(!w)return'';const u=me();const c=chById(p.cid);const on=p.cheers.includes(u.id);const open=tmp.open===p.id;
 return `<article class="post"><div class="row" style="gap:10px">${av(w,40,c&&doneDay(w.id,c))}<div class="f1"><p style="font-weight:700">${esc(w.name)}</p><p class="s">${ago(p.at)}${c&&arg!==c.id?` · ${esc(c.title)}`:''}</p></div>${c&&c.kind==='count'&&dstr(new Date(p.at))===today()?`<span class="badge">${val(w.id,c.id)} מתוך ${c.target}</span>`:''}</div>
-${p.type==='win'?`<div class="win"><span style="width:44px;height:44px;border-radius:50%;background:#D4AF63;display:flex;align-items:center;justify-content:center;flex:none">${ic('flame',24,'#141414',2)}</span><div><p class="r" style="font-size:18px">${esc(p.text)}</p><p style="font-size:13px;color:#D9D4C9">${esc(p.sub||'')}</p></div></div>`:`${p.text?`<p style="margin-top:10px;white-space:pre-line">${esc(p.text)}</p>`:''}${p.img?`<img src="${esc(p.img)}" alt="תמונה ש${esc(w.name)} שיתפה">`:''}`}
+${p.type==='win'?`<div class="win"><span style="width:44px;height:44px;border-radius:50%;background:#D4AF63;display:flex;align-items:center;justify-content:center;flex:none">${ic('flame',24,'#141414',2)}</span><div><p class="r" style="font-size:18px">${esc(p.text)}</p><p style="font-size:13px;color:#D9D4C9">${esc(p.sub||'')}</p></div></div>`:`${p.text?`<p style="margin-top:10px;white-space:pre-line">${esc(p.text)}</p>`:''}${p.img||p.hasImg?`<img data-pimg="${p.id}" src="${p.img?esc(p.img):BLANK}" class="${p.img?'':'ph'}" alt="תמונה ש${esc(w.name)} שיתפה">`:''}`}
 <div class="rx"><button type="button" class="pill${on?' on':''}" data-act="cheer" data-arg="${p.id}" aria-pressed="${on}">${ic('heart',18,on?'#8A6A23':'#141414',2,on?'#E9CF95':'none')}כל הכבוד · ${p.cheers.length}</button><button type="button" class="pill" data-act="opencm" data-arg="${p.id}" aria-expanded="${open}">${ic('chat',18)}${p.comments.length} תגובות</button></div>
 ${(open?p.comments:p.comments.slice(-2)).map(cm=>{const cw=db.users[cm.uid];return cw?`<div class="cm">${av(cw,28)}<p><b>${esc(cw.name)}</b> ${esc(cm.text)}</p></div>`:''}).join('')}
 ${open?`<form class="row" data-form="cm" data-arg="${p.id}" style="margin-top:10px;gap:8px"><input id="cm-${p.id}" placeholder="כתבי תגובה" maxlength="300" aria-label="תגובה"><button class="btn sm" type="submit">שליחה</button></form>`:''}
@@ -410,7 +505,8 @@ return `${demoBar()}<div class="hd"><div class="row">${av(u,56)}<div><h1 style="
 <div class="pad">
 <div class="row" style="gap:10px"><div class="softc f1" style="padding:14px"><p class="s">רצף</p><p class="r" style="font-size:24px">${streak(u.id)} ימים</p></div><div class="softc f1" style="padding:14px"><p class="s">אתגרים</p><p class="r" style="font-size:24px">${mine.length}</p></div></div>
 ${u.role==='owner'?`<button type="button" class="card row" data-go="admin" style="text-align:start;cursor:pointer"><span class="tile">${ic('gear',24)}</span><span class="f1"><span class="r" style="display:block;font-size:16px">ניהול הסטודיו</span><span class="s">אתגרים, מתאמנות וקוד הצטרפות</span></span>${ic('fwd',20,'#5E5A52')}</button>`:''}
-<button type="button" class="btn o w" data-act="logout">יציאה מהחשבון</button>
+${live&&authUser&&authUser.is_anonymous?`<p class="s">החשבון שלך שמור בטלפון הזה. אם תצאי, לא תהיה דרך לחזור אליו.</p>`:''}
+<button type="button" class="btn o w" data-act="logout">${tmp.sure==='out'?'לחיצה נוספת ליציאה':'יציאה מהחשבון'}</button>
 ${db.demo?`<button type="button" class="btn o w" data-act="reset" style="border-width:1px;font-weight:500">איפוס גרסת ההדגמה</button>`:''}
 </div>${nav('profile')}`};
 
@@ -439,12 +535,13 @@ return `<div class="hd"><button type="button" class="bk" data-go="admin" aria-la
 ${arg?`<button type="button" class="btn o w" data-act="archive" data-arg="${c.id}" style="border-width:1px;font-weight:500">הסרת האתגר מהאפליקציה</button>`:''}
 </form>`};
 
-function render(){if(!db.session||!me()){if(!['welcome','create','join'].includes(view))view='welcome'}else if(['welcome','create','join'].includes(view))view='home';
+function render(){if(!db.session||!me()){if(!['welcome','create','join','email'].includes(view))view='welcome'}else if(['welcome','create','join','email'].includes(view))view='home';
 if(['admin','editch'].includes(view)&&me().role!=='owner')view='profile';
-document.getElementById('main').innerHTML=(V[view]||V.home)();}
+document.getElementById('main').innerHTML=(V[view]||V.home)();if(live)fetchImgs();}
 
 /* ---------- actions ---------- */
-const setLog=(c,v)=>{const u=me();const k=lk(u.id,c,today());if(v>0)db.logs[k]=v;else delete db.logs[k];save();render()};
+const setLog=(c,v)=>{const u=me();const k=lk(u.id,c,today());if(v>0)db.logs[k]=v;else delete db.logs[k];
+if(live){const r={user_id:u.id,challenge_id:c,day:today()};W(v>0?sb.from('logs').upsert({...r,value:v,updated_at:new Date().toISOString()}):sb.from('logs').delete().match(r))}save();render()};
 const err=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t};
 const phoneOk=p=>/^0?5\d{8}$/.test(p.replace(/\D/g,'').replace(/^972/,'0'));
 const normPhone=p=>{let d=p.replace(/\D/g,'');if(d.startsWith('972'))d='0'+d.slice(3);if(!d.startsWith('0'))d='0'+d;return d};
@@ -455,19 +552,21 @@ const f=e.target.closest('[data-flt]');if(f){flt=f.dataset.flt;render();return}
 const a=e.target.closest('[data-act]');if(!a)return;const id=a.dataset.arg;const u=me();
 switch(a.dataset.act){
 case'seed':seed();go('home');toast('נכנסת כבעלת הסטודיו לדוגמה');break;
-case'joinch':if(chById(id)&&chById(id).kind==='habits'&&!planOf(u.id,id)){go('quiz',id);break}if(!isIn(u.id,id)){db.members.push({uid:u.id,cid:id});save()}go('group',id);toast('הצטרפת לקבוצה');break;
-case'leave':db.members=db.members.filter(m=>!(m.uid===u.id&&m.cid===id));save();go('challenges');break;
+case'joinch':if(chById(id)&&chById(id).kind==='habits'&&!planOf(u.id,id)){go('quiz',id);break}if(!isIn(u.id,id)){db.members.push({uid:u.id,cid:id});W(live&&sb.from('memberships').insert({user_id:u.id,challenge_id:id}));save()}go('group',id);toast('הצטרפת לקבוצה');break;
+case'leave':db.members=db.members.filter(m=>!(m.uid===u.id&&m.cid===id));W(live&&sb.from('memberships').delete().match({user_id:u.id,challenge_id:id}));save();go('challenges');break;
 case'inc':{const c=chById(id);const before=doneDay(u.id,c);setLog(id,val(u.id,id)+1);if(!before&&doneDay(u.id,c))toast('השלמת את היעד של היום!');break}
 case'dec':setLog(id,Math.max(0,val(u.id,id)-1));break;
-case'habit':{const i=+a.dataset.i;db.checks=db.checks||{};const k=lk(u.id,id,today());const arr=db.checks[k]||[];const j=arr.indexOf(i);j<0?arr.push(i):arr.splice(j,1);db.checks[k]=arr;const c=chById(id);const before=doneDay(u.id,c);setLog(id,arr.length);if(!before&&doneDay(u.id,c))toast('כל ההרגלים של היום, כל הכבוד!');break}
+case'habit':{const i=+a.dataset.i;db.checks=db.checks||{};const k=lk(u.id,id,today());const arr=db.checks[k]||[];const j=arr.indexOf(i);j<0?arr.push(i):arr.splice(j,1);db.checks[k]=arr;W(live&&sb.from('checks').upsert({user_id:u.id,challenge_id:id,day:today(),items:arr}));const c=chById(id);const before=doneDay(u.id,c);setLog(id,arr.length);if(!before&&doneDay(u.id,c))toast('כל ההרגלים של היום, כל הכבוד!');break}
 case'ans':{tmp.ans=tmp.ans||{};tmp.ans[a.dataset.k]=a.dataset.v;const ok=document.getElementById('q-ok');tmp.ok=ok&&ok.checked;const y=window.scrollY;render();window.scrollTo(0,y);break}
 case'toggle':setLog(id,val(u.id,id)?0:1);break;
-case'sharewin':{const c=chById(id);const st=streak(u.id);db.posts.push({id:uid(),sid:u.studioId,cid:id,uid:u.id,type:'win',text:st>1?`${st} ימים ברצף`:'השלמתי את היעד היום',sub:c.title,at:Date.now(),cheers:[],comments:[]});save();go('feed',id);break}
-case'cheer':{const p=db.posts.find(x=>x.id===id);const i=p.cheers.indexOf(u.id);i<0?p.cheers.push(u.id):p.cheers.splice(i,1);save();render();break}
+case'sharewin':{const c=chById(id);const st=streak(u.id);const P={id:newId(),sid:u.studioId,cid:id,uid:u.id,type:'win',text:st>1?`${st} ימים ברצף`:'השלמתי את היעד היום',sub:c.title,at:Date.now(),cheers:[],comments:[]};db.posts.push(P);W(live&&sb.from('posts').insert({id:P.id,studio_id:P.sid,challenge_id:id,user_id:u.id,type:'win',body:P.text,sub:P.sub}));save();go('feed',id);break}
+case'cheer':{const p=db.posts.find(x=>x.id===id);const i=p.cheers.indexOf(u.id);i<0?p.cheers.push(u.id):p.cheers.splice(i,1);W(live&&(i<0?sb.from('cheers').insert({post_id:id,user_id:u.id}):sb.from('cheers').delete().match({post_id:id,user_id:u.id})));save();render();break}
 case'opencm':tmp.open=tmp.open===id?null:id;render();if(tmp.open){const el=document.getElementById('cm-'+id);el&&el.focus()}break;
 case'copyinvite':{const s=studio();const t=`הצטרפי לאתגרים של ${s.name}! נכנסים כאן: https://yehuditamos.github.io/mamafitness/challenges/ ומכניסים את הקוד ${s.code}`;navigator.clipboard?.writeText(t).then(()=>toast('ההודעה הועתקה')).catch(()=>toast(t));break}
-case'archive':{const c=studio().challenges.find(x=>x.id===id);c.archived=true;save();go('admin');break}
-case'logout':db.session=null;save();go('welcome');break;
+case'archive':{const c=studio().challenges.find(x=>x.id===id);c.archived=true;W(live&&sb.from('challenges').update({archived:true}).eq('id',id));save();go('admin');break}
+case'logout':if(live){if(authUser&&authUser.is_anonymous&&tmp.sure!=='out'){tmp.sure='out';render();break}sb.auth.signOut().catch(()=>{}).finally(()=>{live=false;load();db.session=null;go('welcome')});break}db.session=null;save();go('welcome');break;
+case'emaillogin':setPending(null);em={};go('email');break;
+case'resend':em={email:em.email};render();break;
 case'reset':try{localStorage.removeItem(K)}catch(e){}db=blank();mem=null;go('welcome');break;
 }});
 
@@ -476,29 +575,50 @@ const img=new Image();const url=URL.createObjectURL(file);img.onload=()=>{const 
 
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.form;const v=id=>(document.getElementById(id)?.value||'').trim();const u=me();
 if(f==='create'){if(!v('c-studio')||!v('c-name'))return err('c-err','צריך שם סטודיו ושם שלך');if(!phoneOk(v('c-phone')))return err('c-err','מספר הטלפון לא נראה תקין');
- const sid=uid(),oid=uid();db.studios[sid]={id:sid,name:v('c-studio'),code:newCode(v('c-studio')),ownerId:oid,createdAt:Date.now(),challenges:defaults(today())};db.users[oid]={id:oid,name:v('c-name'),phone:normPhone(v('c-phone')),studioId:sid,role:'owner'};db.session=oid;save();go('created');return}
-if(f==='join1'){const code=v('j-code').toUpperCase();let s=Object.values(db.studios).find(x=>x.code===code);tmp={code,name:v('j-name'),phone:v('j-phone')};
+ startLive({mode:'create',studio:v('c-studio'),name:v('c-name'),phone:normPhone(v('c-phone'))},'c-err');return}
+if(f==='join1'){const code=v('j-code').toUpperCase().replace(/[\s-]/g,'');tmp={code,name:v('j-name'),phone:v('j-phone')};
+ if(code!=='MAMA21'){if(!/^[A-Z0-9]{5,8}$/.test(code))return err('j-err','לא מצאתי סטודיו עם הקוד הזה. בדקי מול הסטודיו.');if(!tmp.name)return err('j-err','מה השם שלך?');if(!phoneOk(tmp.phone))return err('j-err','מספר הטלפון לא נראה תקין');
+  startLive({mode:'join',code,name:tmp.name,phone:normPhone(tmp.phone)},'j-err');return}
+ let s=Object.values(db.studios).find(x=>x.code===code);
  if(!s&&code==='MAMA21'){const keep=JSON.parse(JSON.stringify(db));seed();const demo=db;db=keep;Object.assign(db.studios,demo.studios);Object.assign(db.users,demo.users);db.members.push(...demo.members);Object.assign(db.logs,demo.logs);db.posts.push(...demo.posts);db.demo=true;db.session=null;s=Object.values(db.studios).find(x=>x.code===code)}
  if(!s)return err('j-err','לא מצאתי סטודיו עם הקוד הזה. בדקי מול הסטודיו.');if(!tmp.name)return err('j-err','מה השם שלך?');if(!phoneOk(tmp.phone))return err('j-err','מספר הטלפון לא נראה תקין');
  const ph=normPhone(tmp.phone);let x=Object.values(db.users).find(y=>y.studioId===s.id&&y.phone===ph);
  if(!x){x={id:uid(),name:tmp.name,phone:ph,studioId:s.id,role:'member'};db.users[x.id]=x}db.session=x.id;save();go('challenges');toast(`ברוכה הבאה, ${x.name}`);return}
 if(f==='join2'){if(v('j-otp')!=='1234')return err('j-err','הקוד לא נכון. נסי שוב.');const ph=normPhone(tmp.phone);let x=Object.values(db.users).find(y=>y.studioId===tmp.sid&&y.phone===ph);
  if(!x){x={id:uid(),name:tmp.name,phone:ph,studioId:tmp.sid,role:'member'};db.users[x.id]=x}db.session=x.id;save();go('challenges');toast(`ברוכה הבאה, ${x.name}`);return}
+if(f==='email'){const m=v('m-email');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m))return err('m-err','כתובת המייל לא נראית תקינה');busy(true);
+ sb.auth.signInWithOtp({email:m,options:{emailRedirectTo:APP_URL}}).then(({error})=>{busy(false);if(error){const t=String(error.message||'');return err('m-err',/not authorized|authorized/i.test(t)?'שליחת מיילים עוד לא פתוחה בסטודיו הזה. בעלת הסטודיו צריכה לסיים הגדרה אחת.':/rate|seconds/i.test(t)?'שלחנו כבר מייל ממש עכשיו. חכי דקה ונסי שוב.':'לא הצלחתי לשלוח את המייל. נסי שוב בעוד רגע.')}em={email:m,sent:true};render()}).catch(()=>{busy(false);err('m-err','אין חיבור כרגע. נסי שוב.')});return}
+if(f==='otp'){const t=v('m-otp').replace(/\D/g,'');if(t.length<6)return err('m-err','הקוד לא שלם');busy(true);
+ sb.auth.verifyOtp({email:em.email,token:t,type:'email'}).then(async({error})=>{if(error){busy(false);return err('m-err','הקוד לא נכון או שפג תוקפו. אפשר לשלוח מחדש.')}
+  try{const r=getPending()?await finishPending():(await pull()?'already':null);busy(false);if(r)afterFinish(r==='already'?'back':r);else{go('welcome');toast('לא מצאתי סטודיו לחשבון הזה. הצטרפי עם הקוד של הסטודיו.')}}catch(e){busy(false);err('m-err','משהו לא עבד בחיבור לשרת. נסי שוב.')}});return}
 if(f==='num'){const n=parseInt(v('n-val').replace(/\D/g,''),10)||0;const c=chById(e.target.dataset.arg);const before=doneDay(u.id,c);setLog(c.id,n);if(!before&&doneDay(u.id,c))toast('השלמת את היעד של היום!');return}
-if(f==='cm'){const id=e.target.dataset.arg;const t=v('cm-'+id);if(!t)return;db.posts.find(p=>p.id===id).comments.push({uid:u.id,text:t,at:Date.now()});save();render();const el=document.getElementById('cm-'+id);el&&el.focus();return}
-if(f==='post'){const t=v('p-text');if(!t&&!tmp.img)return err('p-err','כתבי משהו או הוסיפי תמונה');const cid=v('p-ch');db.posts.push({id:uid(),sid:u.studioId,cid,uid:u.id,text:t,img:tmp.img||null,at:Date.now(),cheers:[],comments:[]});save();go('feed',cid);toast('פורסם בקבוצה');return}
+if(f==='cm'){const id=e.target.dataset.arg;const t=v('cm-'+id);if(!t)return;const cmid=newId();db.posts.find(p=>p.id===id).comments.push({id:cmid,uid:u.id,text:t,at:Date.now()});W(live&&sb.from('comments').insert({id:cmid,post_id:id,user_id:u.id,body:t.slice(0,500)}));save();render();const el=document.getElementById('cm-'+id);el&&el.focus();return}
+if(f==='post'){const t=v('p-text');if(!t&&!tmp.img)return err('p-err','כתבי משהו או הוסיפי תמונה');const cid=v('p-ch');const pid=newId();if(tmp.img)imgs[pid]=tmp.img;db.posts.push({id:pid,sid:u.studioId,cid,uid:u.id,text:t,img:tmp.img||null,hasImg:!!tmp.img,at:Date.now(),cheers:[],comments:[]});W(live&&sb.from('posts').insert({id:pid,studio_id:u.studioId,challenge_id:cid,user_id:u.id,type:'post',body:t||null,image:tmp.img||null}));save();go('feed',cid);toast('פורסם בקבוצה');return}
 if(f==='quiz'){const c=chById(e.target.dataset.arg);const a=tmp.ans||{};const miss=QUIZ[c.plan].find(q=>!a[q.k]);if(miss)return err('q-err','חסרה תשובה: '+miss.q);if(!document.getElementById('q-ok').checked)return err('q-err','צריך לסמן שקראת את ההבהרה');
- db.plans=db.plans||{};db.plans[u.id+'|'+c.id]=makePlan(c.plan,a);if(!isIn(u.id,c.id))db.members.push({uid:u.id,cid:c.id});save();go('plan',c.id);toast('התכנית שלך מוכנה');return}
+ db.plans=db.plans||{};let pl=makePlan(c.plan,a);if(live){const {health,...keep}=pl.answers||{};pl={...pl,answers:keep}}db.plans[u.id+'|'+c.id]=pl;
+ if(!isIn(u.id,c.id)){db.members.push({uid:u.id,cid:c.id});W(live&&sb.from('memberships').insert({user_id:u.id,challenge_id:c.id}))}
+ W(live&&sb.from('plans').upsert({user_id:u.id,challenge_id:c.id,plan:pl,updated_at:new Date().toISOString()}));save();go('plan',c.id);toast('התכנית שלך מוכנה');return}
 if(f==='ch'){const s=studio();const t=v('e-title'),tg=parseInt(v('e-target'),10),dy=parseInt(v('e-days'),10);if(!t)return err('e-err','צריך שם לאתגר');if(!(tg>0)||!(dy>0))return err('e-err','היעד ומספר הימים צריכים להיות מספר גדול מאפס');
  const data={title:t,icon:v('e-icon'),kind:v('e-kind'),target:v('e-kind')==='daily'?1:tg,unit:v('e-unit'),days:dy,start:v('e-start')||today()};
- if(arg)Object.assign(s.challenges.find(x=>x.id===arg),data);else s.challenges.push({id:uid(),...data});save();go('admin');toast('האתגר נשמר');}
+ const row={title:data.title,icon:data.icon,kind:data.kind,target:data.target,unit:data.unit||'',days:data.days,start_date:data.start};
+ if(arg){Object.assign(s.challenges.find(x=>x.id===arg),data);W(live&&sb.from('challenges').update(row).eq('id',arg))}else{const chid=newId();s.challenges.push({id:chid,...data});W(live&&sb.from('challenges').insert({id:chid,studio_id:s.id,sort:100,...row}))}save();go('admin');toast('האתגר נשמר');}
 });
 
+async function boot(){
 load();
 if(!db.v||db.v<2){db.plans=db.plans||{};db.checks=db.checks||{};for(const st of Object.values(db.studios||{}))if(!st.challenges.some(c=>c.kind==='habits'))st.challenges.push(...planDefaults(today()));db.v=2;save()}
-const h=(location.hash||'').slice(1);if(h){const i=h.indexOf('-');view=i>0?h.slice(0,i):h;arg=i>0?h.slice(i+1):null}else view=db.session?'home':'welcome';
+const h=(location.hash||'').slice(1);if(h&&!/[=&]/.test(h)){const i=h.indexOf('-');view=i>0?h.slice(0,i):h;arg=i>0?h.slice(i+1):null}else view=db.session?'home':'welcome';
 if(view==='created'&&!studio())view='home';
+if(sb){try{const {data:{session}}=await sb.auth.getSession();
+ if(session){let r=null;if(getPending())r=await finishPending();else if(await pull())r='live';
+  if(r==='live'){if(['welcome','create','join','email'].includes(view)||!view)view='home'}else if(r){render();afterFinish(r);return}}
+ }catch(e){console.warn(e);toast('אין חיבור לשרת כרגע. מנסה שוב בעוד רגע.')}
+ try{if(/access_token|error_description/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 render();
+}
+setInterval(()=>{if(document.visibilityState==='visible')refresh()},45000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh()});
+boot();
 }
 </script>
 </body>
