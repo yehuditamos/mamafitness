@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>אתגרי הסטודיו</title>
-<meta name="claude:search" content="אפליקציית אתגרים לסטודיו כושר לנשים, בעברית. בעלת סטודיו פותחת סטודיו ומקבלת קוד הצטרפות, מתאמנות מצטרפות לאתגרים כמו שתיית מים או 10,000 צעדים, מסמנות התקדמות יומית ומשתפות תמונות, מחיאות כפיים ותגובות בפיד של כל קבוצה. עיצוב שחור וזהב בסגנון אפליקציית טלפון, גרסת הדגמה שנשמרת בדפדפן.">
+<title>Fit Happens</title>
+<meta name="claude:search" content="Fit Happens: אפליקציית אתגרים לסטודיו כושר לנשים, בעברית. בעלת סטודיו פותחת סטודיו ומקבלת קוד הצטרפות, מתאמנות מצטרפות לאתגרים כמו שתיית מים או 10,000 צעדים, מסמנות התקדמות יומית ומשתפות תמונות, מחיאות כפיים ותגובות בפיד של כל קבוצה. עיצוב שחור וזהב בסגנון אפליקציית טלפון, גרסת הדגמה שנשמרת בדפדפן.">
 <meta name="theme-color" content="#141414">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="אתגרים">
+<meta name="apple-mobile-web-app-title" content="Fit Happens">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Heebo:wght@400;500;700&display=swap">
 <style>
@@ -86,7 +86,7 @@ button:disabled{opacity:.6}
 </style>
 </head>
 <body>
-<div id="app"><main id="main"><div class="hd"><p class="logo">MamaFitness</p><h1 style="font-size:30px;margin-top:10px">אתגרי הסטודיו</h1><p class="sub">טוען...</p></div></main></div>
+<div id="app"><main id="main"><div class="hd"><p class="logo">Fit Happens</p><h1 style="font-size:30px;margin-top:10px">אתגרים שעושים ביחד</h1><p class="sub">טוען...</p></div></main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script>
 <script>
 {
@@ -356,7 +356,7 @@ const demoBar=()=>db.demo&&!live?`<p class="demo">סטודיו לדוגמה: נ�
 
 /* ---------- screens ---------- */
 const V={};
-V.welcome=()=>`<div class="hd" style="padding:28px 20px 26px"><p class="logo">MamaFitness</p><h1 style="font-size:34px;line-height:1.08;margin-top:12px">אתגרים שעושים ביחד</h1><p class="sub" style="font-size:15px">בוחרות אתגר, מסמנות כל יום, ומעודדות אחת את השנייה בקבוצה.</p></div>
+V.welcome=()=>`<div class="hd" style="padding:28px 20px 26px"><p class="logo">Fit Happens</p><h1 style="font-size:34px;line-height:1.08;margin-top:12px">אתגרים שעושים ביחד</h1><p class="sub" style="font-size:15px">בוחרות אתגר, מסמנות כל יום, ומעודדות אחת את השנייה בקבוצה.</p></div>
 <div class="pad">
 <button type="button" class="card row" data-go="join" style="text-align:start;cursor:pointer"><span class="tile">${ic('users',24)}</span><span class="f1"><span class="r" style="font-size:17px;display:block">קיבלתי קוד מהסטודיו שלי</span><span class="s">מצטרפות פעם אחת ונשארות מחוברות</span></span>${ic('fwd',20,'#5E5A52')}</button>
 <button type="button" class="card row" data-go="create" style="text-align:start;cursor:pointer"><span class="tile">${ic('store',24)}</span><span class="f1"><span class="r" style="font-size:17px;display:block">יש לי סטודיו, אני רוצה לפתוח</span><span class="s">חמישה אתגרים מוכנים, ואפשר לשנות הכל</span></span>${ic('fwd',20,'#5E5A52')}</button>
@@ -562,7 +562,7 @@ case'toggle':setLog(id,val(u.id,id)?0:1);break;
 case'sharewin':{const c=chById(id);const st=streak(u.id);const P={id:newId(),sid:u.studioId,cid:id,uid:u.id,type:'win',text:st>1?`${st} ימים ברצף`:'השלמתי את היעד היום',sub:c.title,at:Date.now(),cheers:[],comments:[]};db.posts.push(P);W(live&&sb.from('posts').insert({id:P.id,studio_id:P.sid,challenge_id:id,user_id:u.id,type:'win',body:P.text,sub:P.sub}));save();go('feed',id);break}
 case'cheer':{const p=db.posts.find(x=>x.id===id);const i=p.cheers.indexOf(u.id);i<0?p.cheers.push(u.id):p.cheers.splice(i,1);W(live&&(i<0?sb.from('cheers').insert({post_id:id,user_id:u.id}):sb.from('cheers').delete().match({post_id:id,user_id:u.id})));save();render();break}
 case'opencm':tmp.open=tmp.open===id?null:id;render();if(tmp.open){const el=document.getElementById('cm-'+id);el&&el.focus()}break;
-case'copyinvite':{const s=studio();const t=`הצטרפי לאתגרים של ${s.name}! נכנסים כאן: https://yehuditamos.github.io/mamafitness/challenges/ ומכניסים את הקוד ${s.code}`;navigator.clipboard?.writeText(t).then(()=>toast('ההודעה הועתקה')).catch(()=>toast(t));break}
+case'copyinvite':{const s=studio();const t=`הצטרפי לאתגרים של ${s.name} ב־Fit Happens! נכנסים כאן: https://yehuditamos.github.io/mamafitness/challenges/ ומכניסים את הקוד ${s.code}`;navigator.clipboard?.writeText(t).then(()=>toast('ההודעה הועתקה')).catch(()=>toast(t));break}
 case'archive':{const c=studio().challenges.find(x=>x.id===id);c.archived=true;W(live&&sb.from('challenges').update({archived:true}).eq('id',id));save();go('admin');break}
 case'logout':if(live){if(authUser&&authUser.is_anonymous&&tmp.sure!=='out'){tmp.sure='out';render();break}sb.auth.signOut().catch(()=>{}).finally(()=>{live=false;load();db.session=null;go('welcome')});break}db.session=null;save();go('welcome');break;
 case'emaillogin':setPending(null);em={};go('email');break;
