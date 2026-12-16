@@ -317,6 +317,14 @@ span.rxb{font-size:15px;font-weight:700}
 .d21w{display:block;width:100%;margin-top:14px;padding:0;border:0;background:none;cursor:pointer;text-align:start;color:inherit}
 .d21w .d21{margin-top:8px}.d21l{display:flex;align-items:center;gap:6px;font:500 15px Heebo,sans-serif;color:rgba(255,255,255,.78)}.d21l b{font-weight:800;color:#fff;font-size:17px}
 .d21i{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1.5px solid rgba(240,196,108,.6);margin-inline-start:4px}
+.sty-line{position:absolute;top:17%;inset-inline:7%;text-align:center;font:800 9.6cqw/1.13 Heebo,sans-serif;text-shadow:0 2px 18px rgba(0,0,0,.35);margin:0}
+.sty-line::after{content:'';display:block;width:14cqw;height:1.2cqw;border-radius:1cqw;background:var(--gold);margin:3.2cqw auto 0}
+.sty-ico svg{width:22cqw;height:22cqw}
+.stc-sh{position:absolute;top:12px;left:12px;width:46px;height:46px;border-radius:50%;border:0;background:var(--gold);display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:3}
+.stc-k{flex-wrap:wrap;justify-content:center;max-width:360px}
+.tgl{appearance:none;-webkit-appearance:none;width:52px;height:30px;border-radius:999px;background:#D9D4C7;position:relative;cursor:pointer;flex:none;transition:background .2s}
+.tgl::after{content:'';position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);transition:right .2s}
+.tgl:checked{background:#0F4C3A}.tgl:checked::after{right:25px}
 </style>
 </head>
 <body>
@@ -539,7 +547,7 @@ const sid=uid();const owner={id:uid(),name:'יהודית',phone:'0500000000',stu
 const s={id:sid,name:'MamaFitness',code:'MAMA21',ownerId:owner.id,createdAt:Date.now(),challenges:legacyDefaults(start),arbox:false};
 db.studios[sid]=s;db.users[owner.id]=owner;
 const names=['מיכל ש.','נועה','דנה','שירן','רותם ל.','ליאת','אורית','הילה','מאיה','טל'];
-const us=names.map((n,i)=>({id:uid(),name:n,phone:'05'+String(20000000+i*1111111).slice(0,8),studioId:sid,role:'member'}));
+const us=names.map((n,i)=>({id:uid(),name:n,phone:'05'+String(20000000+i*1111111).slice(0,8),studioId:sid,role:'member',shareOk:i%3!==2}));
 us.forEach(u=>db.users[u.id]=u);
 const [water,steps,gym,homeW,stretch,nutri,tone]=s.challenges;
 const r=((x)=>()=>(x=(x*9301+49297)%233280)/233280)(7);
@@ -606,7 +614,7 @@ async function pull(){
  const since=addDays(today(),-60);
  const [st,pr,ct,ch,mb,lg,po,pl,ck,pa,sr]=await Promise.all([
   rows(sb.from('studios').select('id,name,code,owner_id,created_at,logo')),
-  rows(sb.from('profiles').select('id,studio_id,name,role')),
+  rows(sb.from('profiles').select('id,studio_id,name,role,share_ok_at')),
   rows(sb.from('contacts').select('id,phone')),
   rows(sb.from('challenges').select('id,studio_id,title,icon,kind,plan,target,unit,days,start_date,arbox,archived,sort,created_at').order('sort').order('created_at')),
   rows(sb.from('memberships').select('user_id,challenge_id')),
@@ -624,7 +632,7 @@ async function pull(){
  const phone=Object.fromEntries(ct.map(x=>[x.id,x.phone]));
  for(const x of st)n.studios[x.id]={id:x.id,name:x.name,code:x.code,logo:x.logo||null,ownerId:x.owner_id,createdAt:Date.parse(x.created_at),challenges:[]};
  for(const c of ch){const x=n.studios[c.studio_id];if(x)x.challenges.push({id:c.id,title:c.title,icon:c.icon,kind:c.kind,plan:c.plan||undefined,target:c.target,unit:c.unit||'',days:c.days,start:c.start_date,arbox:c.arbox,archived:c.archived})}
- for(const x of pr)n.users[x.id]={id:x.id,name:x.name,studioId:x.studio_id,role:x.role,phone:phone[x.id]||''};
+ for(const x of pr)n.users[x.id]={id:x.id,name:x.name,studioId:x.studio_id,role:x.role,phone:phone[x.id]||'',shareOk:!!x.share_ok_at};
  n.members=mb.map(m=>({uid:m.user_id,cid:m.challenge_id}));
  for(const l of lg)n.logs[lk(l.user_id,l.challenge_id,l.day)]=l.value;
  const byPost={};for(const x of po)byPost[x.id]={id:x.id,sid:x.studio_id,cid:x.challenge_id,tag:x.tag||null,uid:x.user_id,type:x.type,text:x.body||'',sub:x.sub||'',hasImg:x.has_image,img:imgs[x.id]||null,at:Date.parse(x.created_at),cheers:[],comments:[]};
@@ -686,7 +694,14 @@ else if(k==='gym')b=`<rect width="360" height="640" fill="#1E2A26"/><rect y="440
 else b=`<rect width="360" height="640" fill="#F4D9B8"/><circle cx="250" cy="170" r="70" fill="#F7B267"/><path d="M0 380c80-50 170-50 250 0s80 40 110 20v240H0z" fill="#C9A27A"/><path d="M0 450c90-40 180-40 270 0s60 20 90 10v180H0z" fill="#A9825B"/><path d="M120 640c-6-110 20-190 70-250" stroke="#EFE4D2" stroke-width="18" fill="none" stroke-linecap="round"/>`;
 return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(W+b+'</svg>')};
 /* ---------- studio stories ---------- */
-const SK=[['mirror','מראה'],['pulse','דופק'],['arrived','הגעתי'],['day','יום']];
+const SK=[['mirror','אחרי אימון'],['arrived','הגעתי'],['walk','צעדים'],['water','מים'],['pulse','דופק'],['day','הרצף']];
+const SL={mirror:['הזיעה זה רק הקסם שיוצא','עשיתי את זה. עכשיו קפה.','הספה תחכה. היא תמיד מחכה.','אמא יצאה לאמן את עצמה','פחות תירוצים, יותר חזרות','השרירים שולחים דרישת שלום'],
+arrived:['הכי קשה זה להגיע. הגעתי.','התירוצים נשארו באוטו','יצאתי מהבית. זה חצי אימון.','שעה אחת שכולה שלי','הכביסה תחכה. אני פה.'],
+walk:['הרגליים עשו היום יותר קילומטרים מהאוטו','חנייה רחוקה? בכוונה.','המעלית? לא מכירה.','הולכת על זה. תרתי משמע.','צעד ועוד צעד, וככה מגיעים'],
+water:['שתיתי. העציץ בבית מקנא.','בקבוק מלא, ראש צלול','היום אני מגזימה. במים.','עוד כוס, ועוד אחת','המים הם הקפה של הגוף'],
+pulse:['הלב שלי עובד שעות נוספות','הדופק עלה, מצב הרוח איתו','זה לא לחץ, זה אימון','נשמתי, הזעתי, ניצחתי'],
+day:['עוד יום ברצף. לא עוצרת.','הרגל נבנה יום אחרי יום','21 יום זה ההתחלה, לא הסוף','ההבטחה לעצמי עומדת']};
+const slOf=(k,i)=>{const a=SL[k]||SL.mirror;return a[((i||0)%a.length+a.length)%a.length]};
 let stImgs={};
 const seenSet=()=>{try{return new Set(JSON.parse(localStorage.getItem('fh-seen')||'[]'))}catch(e){return new Set()}};
 const markSeen=id=>{try{const a=[...seenSet()].filter(x=>x!==id);a.push(id);localStorage.setItem('fh-seen',JSON.stringify(a.slice(-300)))}catch(e){}};
@@ -696,25 +711,26 @@ const storyGroups=()=>{const u=me(),g={};for(const s of storiesNow())(g[s.uid]=g
 const hhmm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
 const ddmm=t=>{const d=new Date(t);return d.getDate()+'.'+(d.getMonth()+1)};
 const ECG='M0 40 H70 L82 40 L90 14 L100 66 L110 4 L120 52 L128 40 H170 L180 40 L186 28 L194 52 L200 40 H300';
-function storyFace(st,src){const s=studio(),nm=esc((s&&s.name)||'MamaFitness'),m=st.meta||{};let k='';
- if(st.kind==='mirror')k=`<i class="sty-fr"></i><div class="sty-b"><b class="sty-big">אחרי אימון</b><span class="sty-g">${hhmm(st.at)}</span></div>`;
+function storyFace(st,src){const s=studio(),nm=esc((s&&s.name)||'MamaFitness'),m=st.meta||{};let k='';const L=m.l?`<p class="sty-line">${esc(m.l)}</p>`:'';
+ if(st.kind==='mirror')k=m.l?`<i class="sty-fr"></i><div class="sty-b"><span class="sty-g">${hhmm(st.at)}</span></div>`:`<i class="sty-fr"></i><div class="sty-b"><b class="sty-big">אחרי אימון</b><span class="sty-g">${hhmm(st.at)}</span></div>`;
+ else if(st.kind==='walk'||st.kind==='water')k=`<div class="sty-b"><span class="sty-ico">${ic(st.kind==='walk'?'steps':'drop',64,'#F0C46C',1.5)}</span><span class="sty-g">${ddmm(st.at)}</span></div>`;
  else if(st.kind==='pulse')k=`<div class="sty-b"><svg class="sty-ecg" viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true"><path d="${ECG}"/></svg><span class="sty-num">${esc(m.bpm||'—')}<small>BPM</small></span></div>`;
  else if(st.kind==='arrived')k=`<div class="sty-stamp"><span>הגעתי</span><small>${ddmm(st.at)}</small></div>`;
- else k=`<div class="sty-b"><span class="sty-day">${esc(m.day||1)}<small>/21</small></span><span class="sty-t">${esc(m.title||'')}</span></div>`;
- return `<div class="sty sty-${esc(st.kind)}">${src?`<img src="${esc(src)}" alt="">`:''}<i class="sty-sh"></i><p class="sty-brand">${nm}</p>${k}</div>`}
+ else k=`<div class="sty-b"><span class="sty-day">${esc(m.day||1)}<small>/21</small></span>${m.l?'':`<span class="sty-t">${esc(m.title||'')}</span>`}</div>`;
+ return `<div class="sty sty-${esc(st.kind)}">${src?`<img src="${esc(src)}" alt="">`:''}<i class="sty-sh"></i><p class="sty-brand">${nm}</p>${L}${k}</div>`}
 const stripHTML=()=>{const u=me();const {g,order}=storyGroups();const seen=seenSet();
  const mine=g[u.id];
  const item=id=>{const x=db.users[id];if(!x)return'';const un=g[id].some(s=>!seen.has(s.id));return `<button type="button" class="sti" data-act="stopen" data-arg="${id}"><span class="str${un?' un':''}">${av(x,56)}</span><span class="stn">${esc(id===u.id?'שלי':x.name.split(' ')[0])}</span></button>`};
  return `<div class="sts" role="list" aria-label="סטורי של הסטודיו"><div class="sti me"><button type="button" class="stb" ${mine?`data-act="stopen" data-arg="${u.id}"`:'data-go="story"'} aria-label="${mine?'הסטורי שלי':'סטורי חדש'}"><span class="str${mine&&mine.some(x=>!seen.has(x.id))?' un':''}">${av(u,56)}</span></button><button type="button" class="stp" data-go="story" aria-label="סטורי חדש">${ic('plus',14,'#0F4C3A',3)}</button><span class="stn">${mine?'שלי':'סטורי'}</span></div>${order.filter(x=>x!==u.id).map(item).join('')}</div>`};
 
 V.story=()=>{const u=me();const k=tmp.sk||'mirror';const P=pathOf(u.id);
- const meta=k==='pulse'?{bpm:tmp.bpm||''}:k==='day'?{day:P?Math.min(21,Math.max(1,pathDay(P))):1,title:P?P.title:''}:{};
+ const meta={...(k==='pulse'?{bpm:tmp.bpm||''}:k==='day'?{day:P?Math.min(21,Math.max(1,pathDay(P))):1,title:P?P.title:''}:{}),l:slOf(k,tmp.li)};
  const st={kind:k,at:Date.now(),meta};
  return `<div class="stc"><div class="stc-top"><button type="button" class="bk" data-go="feed" aria-label="ביטול">${ic('x',26,'#fff')}</button></div>
-<div class="stc-prev">${storyFace(st,tmp.simg)}${tmp.simg?'':`<div class="stc-shoot"><label class="stc-cam" aria-label="צילום">${ic('camera',30,'#0F4C3A',2)}<input id="st-cam" type="file" accept="image/*" capture="user"></label><label class="stc-gal">גלריה<input id="st-gal" type="file" accept="image/*"></label></div>`}</div>
+<div class="stc-prev">${storyFace(st,tmp.simg)}<button type="button" class="stc-sh" data-act="stline" aria-label="משפט אחר">${ic('spark',22,'#0F4C3A',2.2)}</button>${tmp.simg?'':`<div class="stc-shoot"><label class="stc-cam" aria-label="צילום">${ic('camera',30,'#0F4C3A',2)}<input id="st-cam" type="file" accept="image/*" capture="user"></label><label class="stc-gal">גלריה<input id="st-gal" type="file" accept="image/*"></label></div>`}</div>
 <div class="stc-k" role="radiogroup" aria-label="תבנית">${SK.map(([v,l])=>`<button type="button" role="radio" aria-checked="${v===k}" class="${v===k?'on':''}" data-act="stk" data-arg="${v}">${l}</button>`).join('')}</div>
 ${k==='pulse'?`<label class="stc-bpm"><input id="st-bpm" inputmode="numeric" maxlength="3" placeholder="דופק" value="${esc(tmp.bpm||'')}" aria-label="דופק"></label>`:''}
-${tmp.simg?`<div class="stc-go"><label class="btn o" style="flex-direction:row;cursor:pointer;background:transparent;color:#fff;border-color:rgba(255,255,255,.35)">${ic('camera',20,'#fff')}<input id="st-gal" type="file" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0"></label><button type="button" class="btn o" data-act="stshare" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.35)">${ic('send',20,'#fff')}</button><button type="button" class="btn g f1" data-act="stpub">לסטורי</button></div>`:''}
+${tmp.simg?`<div class="stc-go"><label class="btn o" style="flex-direction:row;cursor:pointer;background:transparent;color:#fff;border-color:rgba(255,255,255,.35)">${ic('camera',20,'#fff')}<input id="st-gal" type="file" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0"></label>${u.role==='owner'?`<button type="button" class="btn o" data-act="stshare" aria-label="לאינסטגרם של הסטודיו" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.35)">${ic('send',20,'#fff')}</button>`:''}<button type="button" class="btn g f1" data-act="stpub">לסטורי</button></div>`:''}
 <p class="err" id="st-err" role="alert" style="text-align:center"></p></div>`};
 
 V.stv=()=>{const u=me();const {g,order}=storyGroups();const list=g[arg];if(!list||!list.length){setTimeout(()=>go('feed'),0);return''}
@@ -722,10 +738,10 @@ V.stv=()=>{const u=me();const {g,order}=storyGroups();const list=g[arg];if(!list
  markSeen(st.id);const src=st.img||stImgs[st.id];if(!src&&live)loadStory(st.id);
  const mineRx=new Set((st.rx||[]).filter(r=>r.uid===u.id).map(r=>r.e));
  const cnt=e=>(st.rx||[]).filter(r=>r.e===e).length;
- const canDel=st.uid===u.id||u.role==='owner';
+ const canDel=st.uid===u.id||u.role==='owner';const canIg=u.role==='owner'&&(st.uid===u.id||!!(db.users[st.uid]||{}).shareOk);
  return `<div class="stv"><div class="stv-in">${storyFace(st,src)}
 <div class="stv-bars">${list.map((s,j)=>`<i class="${j<i?'d':j===i?'c':''}"></i>`).join('')}</div>
-<div class="stv-hd">${av(x,34)}<span class="f1"><b>${esc(x.name)}</b> <span>${ago(st.at)}</span></span>${canDel?`<button type="button" class="stv-x" data-act="stdel" data-arg="${st.id}" aria-label="מחיקה">${ic('trash',22,'#fff')}</button>`:''}<button type="button" class="stv-x" data-go="feed" aria-label="סגירה">${ic('x',26,'#fff')}</button></div>
+<div class="stv-hd">${av(x,34)}<span class="f1"><b>${esc(x.name)}</b> <span>${ago(st.at)}</span></span>${canIg?`<button type="button" class="stv-x" data-act="stig" data-arg="${st.id}" aria-label="לאינסטגרם של הסטודיו">${ic('send',22,'#fff')}</button>`:''}${canDel?`<button type="button" class="stv-x" data-act="stdel" data-arg="${st.id}" aria-label="מחיקה">${ic('trash',22,'#fff')}</button>`:''}<button type="button" class="stv-x" data-go="feed" aria-label="סגירה">${ic('x',26,'#fff')}</button></div>
 <button type="button" class="stv-prev" data-act="stprev" aria-label="הקודם"></button><button type="button" class="stv-next" data-act="stnext" aria-label="הבא"></button>
 ${st.uid===u.id?`<div class="stv-rx">${['🔥','💪','👏'].map(e=>cnt(e)?`<span class="rxb">${e} ${cnt(e)}</span>`:'').join('')||'<span class="rxb">עוד אין תגובות</span>'}</div>`:`<div class="stv-rx">${['🔥','💪','👏'].map(e=>`<button type="button" class="rxb${mineRx.has(e)?' on':''}" data-act="strx" data-arg="${e}" aria-pressed="${mineRx.has(e)}">${e}${cnt(e)?` <small>${cnt(e)}</small>`:''}</button>`).join('')}</div>`}
 </div></div>`};
@@ -741,19 +757,22 @@ function stPick(file){const img=new Image();const url=URL.createObjectURL(file);
   let q=.8,d=cv.toDataURL('image/jpeg',q);while(d.length>380000&&q>.4){q-=.1;d=cv.toDataURL('image/jpeg',q)}tmp.simg=d;URL.revokeObjectURL(url);render()};
  img.onerror=()=>err('st-err','לא הצלחתי לפתוח את התמונה');img.src=url}
 function stMeta(){const u=me();const k=tmp.sk||'mirror';const P=pathOf(u.id);
- return k==='pulse'?{bpm:String(tmp.bpm||'').replace(/\D/g,'').slice(0,3)}:k==='day'?{day:P?Math.min(21,Math.max(1,pathDay(P))):1,title:(P?P.title:'').slice(0,40)}:{}}
+ return {...(k==='pulse'?{bpm:String(tmp.bpm||'').replace(/\D/g,'').slice(0,3)}:k==='day'?{day:P?Math.min(21,Math.max(1,pathDay(P))):1,title:(P?P.title:'').slice(0,40)}:{}),l:slOf(k,tmp.li)}}
 async function stBake(st,src){await (document.fonts&&document.fonts.ready);const W_=1080,H_=1920,cv=document.createElement('canvas');cv.width=W_;cv.height=H_;const x=cv.getContext('2d');
  const g0=x.createLinearGradient(0,0,0,H_);g0.addColorStop(0,'#16634C');g0.addColorStop(1,'#0B3A2C');x.fillStyle=g0;x.fillRect(0,0,W_,H_);
  if(src){const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});const r=Math.max(W_/im.width,H_/im.height),w=im.width*r,h=im.height*r;x.drawImage(im,(W_-w)/2,(H_-h)/2,w,h)}
  let gr=x.createLinearGradient(0,0,0,H_);gr.addColorStop(0,'rgba(8,40,30,.55)');gr.addColorStop(.22,'rgba(8,40,30,0)');gr.addColorStop(.55,'rgba(8,40,30,0)');gr.addColorStop(1,'rgba(8,40,30,.85)');x.fillStyle=gr;x.fillRect(0,0,W_,H_);
  const s=studio();const gold='#F0C46C';x.textAlign='center';x.fillStyle=gold;x.font='700 38px Heebo, sans-serif';x.letterSpacing='10px';x.fillText(((s&&s.name)||'MamaFitness').toUpperCase(),W_/2,140);x.letterSpacing='0px';
  x.direction='rtl';const m=st.meta||{};
- if(st.kind==='mirror'){x.strokeStyle=gold;x.lineWidth=4;x.beginPath();x.roundRect(48,48,W_-96,H_-96,40);x.stroke();x.fillStyle='#fff';x.font='800 150px Heebo, sans-serif';x.fillText('אחרי אימון',W_/2,H_-300);x.fillStyle=gold;x.font='600 64px Heebo, sans-serif';x.fillText(hhmm(st.at),W_/2,H_-190)}
+ if(m.l){x.save();x.fillStyle='#fff';x.font='800 104px Heebo, sans-serif';x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=30;const ws=String(m.l).split(' '),ln=[];let cur='';for(const w of ws){const t=cur?cur+' '+w:w;if(x.measureText(t).width>W_*.84&&cur){ln.push(cur);cur=w}else cur=t}if(cur)ln.push(cur);
+  let y=H_*.2+60;for(const l of ln){x.fillText(l,W_/2,y);y+=118}x.shadowBlur=0;x.fillStyle=gold;x.beginPath();x.roundRect(W_/2-76,y-58,152,13,7);x.fill();x.restore()}
+ if(st.kind==='mirror'){x.strokeStyle=gold;x.lineWidth=4;x.beginPath();x.roundRect(48,48,W_-96,H_-96,40);x.stroke();if(!m.l){x.fillStyle='#fff';x.font='800 150px Heebo, sans-serif';x.fillText('אחרי אימון',W_/2,H_-300)}x.fillStyle=gold;x.font='600 64px Heebo, sans-serif';x.fillText(hhmm(st.at),W_/2,H_-190)}
+ else if(st.kind==='walk'||st.kind==='water'){const svg=ic(st.kind==='walk'?'steps':'drop',240,gold,1.4).replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');const im=await new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});if(im)x.drawImage(im,W_/2-120,H_-560,240,240);x.fillStyle=gold;x.font='600 64px Heebo, sans-serif';x.fillText(ddmm(st.at),W_/2,H_-220)}
  else if(st.kind==='pulse'){x.save();x.translate(0,H_-560);x.scale(W_/300,3);x.strokeStyle=gold;x.lineWidth=1.6;x.lineJoin='round';x.stroke(new Path2D(ECG));x.restore();x.fillStyle='#fff';x.font='800 280px Heebo, sans-serif';x.direction='ltr';x.fillText(String(m.bpm||'—'),W_/2,H_-260);x.fillStyle=gold;x.font='700 60px Heebo, sans-serif';x.letterSpacing='12px';x.fillText('BPM',W_/2,H_-160);x.letterSpacing='0px'}
  else if(st.kind==='arrived'){x.save();x.translate(W_/2,H_-420);x.rotate(-.14);x.strokeStyle=gold;x.lineWidth=8;x.beginPath();x.arc(0,0,210,0,7);x.stroke();x.lineWidth=3;x.beginPath();x.arc(0,0,180,0,7);x.stroke();x.fillStyle=gold;x.font='800 110px Heebo, sans-serif';x.fillText('הגעתי',0,20);x.font='600 48px Heebo, sans-serif';x.fillText(ddmm(st.at),0,100);x.restore()}
- else{x.fillStyle=gold;x.font='800 380px Heebo, sans-serif';x.direction='ltr';x.fillText(String(m.day||1),W_/2-80,H_-300);x.font='700 110px Heebo, sans-serif';x.fillText('/21',W_/2+190,H_-300);x.direction='rtl';x.fillStyle='#fff';x.font='700 64px Heebo, sans-serif';x.fillText(m.title||'',W_/2,H_-180)}
+ else{x.fillStyle=gold;x.font='800 380px Heebo, sans-serif';x.direction='ltr';x.fillText(String(m.day||1),W_/2-80,H_-300);x.font='700 110px Heebo, sans-serif';x.fillText('/21',W_/2+190,H_-300);x.direction='rtl';if(!m.l){x.fillStyle='#fff';x.font='700 64px Heebo, sans-serif';x.fillText(m.title||'',W_/2,H_-180)}}
  return await new Promise(ok=>cv.toBlob(ok,'image/jpeg',.9))}
-async function stShare(){try{const st={kind:tmp.sk||'mirror',at:Date.now(),meta:stMeta()};const b=await stBake(st,tmp.simg);const f=new File([b],'fit-happens-story.jpg',{type:'image/jpeg'});
+async function stShare(st0,src0){try{const st=st0||{kind:tmp.sk||'mirror',at:Date.now(),meta:stMeta()};const b=await stBake(st,src0||tmp.simg);const f=new File([b],'fit-happens-story.jpg',{type:'image/jpeg'});
  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('התמונה נשמרה')}catch(e){if(e&&e.name!=='AbortError'){console.warn(e);toast('לא הצלחתי לשתף')}}}
 function stPublish(){const u=me();if(!tmp.simg)return err('st-err','צריך תמונה');const id=(crypto.randomUUID&&crypto.randomUUID())||uid();
@@ -837,11 +856,11 @@ if(step==='num'&&it)return `<div class="rp">${top}<form class="rpn" data-form="r
 if(step==='tr'&&it)return `<div class="rp">${top}<div class="rpg">${[['s','dumbbell','בסטודיו'],['h','play','בבית']].map(([k,i,t])=>`<button type="button" class="rpi" data-act="rptr" data-arg="${k}"><span class="ri">${ic(i,40,'#F0C46C',1.8)}</span><span class="rt">${t}</span></button>`).join('')}</div></div>`;
 if(step==='photo'&&it){const img=tmp.simg;return `<div class="rp">${top}${img?`<div class="rpv"><img src="${esc(img)}" alt=""><span class="tagx">${ic(it.icon,18,'#0F4C3A',2)}יום ${Math.min(21,pathDay(P))}</span></div><div class="rpb"><button type="button" class="sq" data-act="rpclear" aria-label="תמונה אחרת">${ic('x',26,'#fff',2.2)}</button><button type="button" class="okb" data-act="rpsave">${ic('check',26,'#0F4C3A',3)}<span>סימון יום ${Math.min(21,pathDay(P))}</span></button></div>`:`<div class="rpc"><label class="cam" aria-label="צילום">${ic('camera',54,'#0F4C3A',1.8)}<input id="rp-cam" type="file" accept="image/*" capture="environment"></label><div class="rpb"><label class="sq" aria-label="גלריה">${ic('feed',26,'#fff',2)}<input id="rp-gal" type="file" accept="image/*"></label></div></div>`}<p class="err" id="st-err" role="alert" style="text-align:center"></p></div>`}
 if(step==='done'){const days=[...Array(21)].map((_,k)=>addDays(P.start,k)),t=today(),d=Math.min(21,pathDay(P));const on=x=>ownDone(u.id,x).length>0||pathCids(u.id).some(c=>val(u.id,c,x)>0);
- const stIc=`<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><defs><linearGradient id="igr" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#F7B733"/><stop offset=".5" stop-color="#E1306C"/><stop offset="1" stop-color="#833AB4"/></linearGradient></defs><circle cx="15" cy="15" r="13" fill="none" stroke="url(#igr)" stroke-width="3"/><path d="M15 9.5v11M9.5 15h11" stroke="#0F4C3A" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+ const stIc=`<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><defs><linearGradient id="igr" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#F7B733"/><stop offset=".5" stop-color="#E1306C"/><stop offset="1" stop-color="#833AB4"/></linearGradient></defs><circle cx="15" cy="15" r="13" fill="none" stroke="#0F4C3A" stroke-width="3"/><path d="M15 9.5v11M9.5 15h11" stroke="#0F4C3A" stroke-width="2.6" stroke-linecap="round"/></svg>`;
  return `<div class="rp cel">${top}<div class="conf" aria-hidden="true">${[...Array(28)].map((_,k)=>`<i style="--x:${(k*37)%100}%;--d:${(k%7)*.12}s;--r:${(k*53)%360}deg;--c:${['#F0C46C','#fff','#7FD1A8','#F7DFA6'][k%4]}"></i>`).join('')}</div>
  <div class="celc"><span class="ri big cdone">${it?ic(it.icon,44,'#0F4C3A',2):ic('check',44,'#0F4C3A',3)}<b>${ic('check',20,'#F0C46C',3.4)}</b></span><p class="cd">יום ${d}</p><div class="g21">${days.map((x,k)=>`<i class="${on(x)?'on':x<t?'m':''}${x===t?' t':''}${x>t?' f':''}" style="--k:${k}">${x===t&&on(x)?ic('check',18,'#0F4C3A',3.2):''}</i>`).join('')}</div>
  ${tmp.simg?`<button type="button" class="cfeed" data-go="feed" aria-label="לפיד"><img src="${esc(tmp.simg)}" alt=""><b>${ic('feed',16,'#0F4C3A',2.2)}</b></button>`:''}</div>
- <div class="rpb"><button type="button" class="btn g cstory" data-act="rpshare">${stIc}לסטורי</button></div></div>`}
+ <div class="rpb">${tmp.storyOk?`<button type="button" class="btn g cstory" data-go="home">${ic('check',22,'#0F4C3A',3)}בסטורי</button>`:`<button type="button" class="btn g cstory" data-act="rpstory">${stIc}לסטורי</button>`}${u.role==='owner'?`<button type="button" class="sq" data-act="rpshare" aria-label="לאינסטגרם של הסטודיו">${ic('send',24,'#fff',2.2)}</button>`:''}</div></div>`}
 tmp.rp='pick';return V.report()};
 async function repBake(){const u=me(),P=pathOf(u.id),s=studio(),it=myItems(u.id).find(x=>x.key===tmp.rk),d=Math.min(21,pathDay(P));const W_=1080,H=1920;const cv=document.createElement('canvas');cv.width=W_;cv.height=H;const x=cv.getContext('2d');
  try{await document.fonts.load('800 80px Heebo')}catch(e){}
@@ -855,6 +874,12 @@ async function repBake(){const u=me(),P=pathOf(u.id),s=studio(),it=myItems(u.id)
  return await new Promise(r=>cv.toBlob(r,'image/jpeg',.9))}
 async function repShare(){try{const b=await repBake();const f=new File([b],'fit-happens-day.jpg',{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('התמונה נשמרה')}catch(e){if(e&&e.name!=='AbortError'){console.warn(e);toast('לא הצלחתי לשתף')}}}
+function rpStory(){const u=me(),it=myItems(u.id).find(x=>x.key===tmp.rk);if(!tmp.simg||!it)return;const P=pathOf(u.id);
+ const kind=it.icon==='steps'?'walk':(it.icon==='drop'||it.icon==='bowl')?'water':it.icon==='dumbbell'?'mirror':'day';
+ const id=(crypto.randomUUID&&crypto.randomUUID())||uid();const meta={l:slOf(kind,Math.floor(Math.random()*9)),...(kind==='day'?{day:Math.min(21,Math.max(1,pathDay(P))),title:(P?P.title:'').slice(0,40)}:{})};
+ const st={id,sid:u.studioId,uid:u.id,kind,meta,img:tmp.simg,at:Date.now(),rx:[]};(db.stories=db.stories||[]).push(st);stImgs[id]=st.img;
+ if(live)W(sb.from('stories').insert({id,studio_id:u.studioId,kind,image:st.img,meta}));else save();markSeen(id);tmp.storyOk=true;render();toast('עלה לסטורי של הסטודיו')}
+function setShare(on){const u=me();u.shareOk=on;if(db.users[u.id])db.users[u.id].shareOk=on;tmp.shAsk=false;save();if(live)W(sb.rpc('set_share_consent',{p_on:on,p_adult_or_guardian:on}));render();toast(on?'אישרת שיתוף':'השיתוף כבוי')}
 function trMark(it,k0){const u=me();db.checks=db.checks||{};const key=lk(u.id,it.cid,today());const arr=[...(db.checks[key]||[])];const k=k0==='s'?-1:-2;if(!arr.includes(k))arr.push(k);db.checks[key]=arr;W(live&&sb.from('checks').upsert({user_id:u.id,challenge_id:it.cid,day:today(),items:arr}));setLog(it.cid,arr.length)}
 function repUndo(it){const u=me(),t=today();if(it.tag){const P=pathOf(u.id);const d=Object.assign({},P.done||{});d[t]=(d[t]||[]).filter(x=>x!==it.tag);savePath(u,{...P,done:d})}else{const key=lk(u.id,it.cid,t);if(db.checks&&db.checks[key]){delete db.checks[key];W(live&&sb.from('checks').delete().match({user_id:u.id,challenge_id:it.cid,day:t}))}setLog(it.cid,0)}
  const st=new Date(t+'T00:00:00').getTime(),gone=db.posts.filter(p=>p.uid===u.id&&postKey(p)===it.key&&p.at>=st&&/^יום \d+$/.test(p.text||''));for(const p of gone){db.posts=db.posts.filter(x=>x!==p);W(live&&sb.from('posts').delete().eq('id',p.id))}save();render()}
@@ -965,6 +990,8 @@ V.profile=()=>{const u=me(),s=studio();const mine=chs().filter(c=>isIn(u.id,c.id
 return `${demoBar()}<div class="hd"><div class="row">${av(u,56)}<div><h1 style="font-size:26px">${esc(u.name)}</h1><p class="sub" style="margin-top:2px">${esc(s.name)}${u.role==='owner'?' · בעלת הסטודיו':''}</p></div></div></div>
 <div class="pad">
 ${u.role==='owner'?`<button type="button" class="card row" data-go="admin" style="text-align:start;cursor:pointer"><span class="tile">${ic('gear',24)}</span><span class="f1 r" style="font-size:16px">ניהול הסטודיו</span>${ic('fwd',20,'#5E5A52')}</button>`:''}
+${u.role!=='owner'?`<section class="card shr"><label class="row" style="gap:12px;cursor:pointer;flex-direction:row"><span class="f1"><b style="display:block">שיתוף ברשתות של ${esc(s.name)}</b><small class="s">הסטודיו יכול לשתף תמונות שלי מהאפליקציה באינסטגרם ובפייסבוק שלו</small></span><input type="checkbox" class="tgl" id="sh-on" role="switch" ${u.shareOk||tmp.shAsk?'checked':''}></label>
+${tmp.shAsk&&!u.shareOk?`<label class="row" style="gap:10px;margin-top:12px;cursor:pointer;align-items:flex-start;flex-wrap:nowrap;flex-direction:row"><input type="checkbox" id="sh-adult" style="width:22px;height:22px;flex:none;margin-top:2px"><span class="s f1" style="color:var(--ink);flex:1;min-width:0">אני בת 18 ומעלה, או שהורה או אפוטרופוס אישרו את זה</span></label><p class="err" id="sh-err" role="alert"></p><button type="button" class="btn g w sm" data-act="shsave" style="margin-top:8px">אישור</button>`:''}</section>`:''}
 ${live&&authUser&&authUser.is_anonymous?`<p class="s">החשבון שלך שמור בטלפון הזה. אם תצאי, לא תהיה דרך לחזור אליו.</p>`:''}
 <button type="button" class="btn o w" data-act="logout">${tmp.sure==='out'?'לחיצה נוספת ליציאה':'יציאה מהחשבון'}</button>
 ${db.demo?`<button type="button" class="btn o w" data-act="reset" style="border-width:1px;font-weight:500">איפוס גרסת ההדגמה</button>`:''}
@@ -1115,13 +1142,17 @@ const a=e.target.closest('[data-act]');if(!a)return;const id=a.dataset.arg;const
 if(a.dataset.act==='coachq'){coachAsk(id);return}if(a.dataset.act==='coachav'){tmp.nm=document.getElementById('cs-name')?.value??tmp.nm;tmp.av=id;render();return}if(a.dataset.act==='coachedit'){coachEdit=true;tmp={};render();return}if(a.dataset.act==='coachcancel'){coachEdit=false;tmp={};render();return}if(a.dataset.act==='coachimgx'){coachImg=null;render();return}
 switch(a.dataset.act){
 case'why21':tmp.why21=!tmp.why21;render();break;
-case'stk':{const b=document.getElementById('st-bpm');if(b)tmp.bpm=b.value;tmp.sk=id;render();break}
+case'stk':{const b=document.getElementById('st-bpm');if(b)tmp.bpm=b.value;tmp.sk=id;tmp.li=0;render();break}
 case'stopen':{const {g}=storyGroups();const L=g[id]||[];const seen=seenSet();const f=L.findIndex(x=>!seen.has(x.id));go('stv',id);tmp.si=f<0?0:f;render();break}
 case'stnext':stStep(1);break;
 case'stprev':stStep(-1);break;
 case'strx':stReact(id);break;
 case'stpub':{const b=document.getElementById('st-bpm');if(b)tmp.bpm=b.value;stPublish();break}
 case'stshare':{const b=document.getElementById('st-bpm');if(b)tmp.bpm=b.value;stShare();break}
+case'stline':{const b=document.getElementById('st-bpm');if(b)tmp.bpm=b.value;tmp.li=(tmp.li||0)+1;render();break}
+case'stig':{if(u.role!=='owner')break;const st=(db.stories||[]).find(x=>x.id===id);if(!st)break;const ow=db.users[st.uid];if(st.uid!==u.id&&!(ow&&ow.shareOk))break;stShare(st,st.img||stImgs[st.id]);break}
+case'shsave':{if(!document.getElementById('sh-adult')?.checked){err('sh-err','צריך לסמן את האישור');break}setShare(true);break}
+case'rpstory':rpStory();break;
 case'stdel':stDelete(id);break;
 case'seed':seed();go('home');toast('נכנסת כבעלת הסטודיו לדוגמה');break;
 case'pick':{const b=bundles()[+id];if(!b)break;const P=pathOf(u.id)||{badges:[],tasks:{}};const cids=P.mode==='add'?[...new Set([...(P.keep||[]),...b.cids])]:b.cids;
@@ -1194,6 +1225,7 @@ document.addEventListener('change',e=>{if(e.target.id==='c-logo'&&e.target.files
 if(e.target.id==='a-logo'&&e.target.files[0]){logoFile(e.target.files[0],d=>{const st=studio();st.logo=d;if(live)W(sb.from('studios').update({logo:d}).eq('id',st.id));else save();render()});return}
 if((e.target.id==='st-cam'||e.target.id==='st-gal'||e.target.id==='rp-cam'||e.target.id==='rp-gal')&&e.target.files[0]){stPick(e.target.files[0]);return}
 if(e.target.id==='co-img'&&e.target.files[0]){coachPick(e.target.files[0]);return}
+if(e.target.id==='sh-on'){const u=me();if(e.target.checked){if(!u.shareOk){tmp.shAsk=true;render()}}else{if(u.shareOk)setShare(false);else{tmp.shAsk=false;render()}}return}
 if(e.target.id==='sp-img'&&e.target.files[0]){stepsPick(e.target.files[0]);return}
 if(e.target.id==='p-img'&&e.target.files[0]){const file=e.target.files[0];tmp.text=document.getElementById('p-text').value;tmp.cid=document.getElementById('p-ch').value;
 const img=new Image();const url=URL.createObjectURL(file);img.onload=()=>{const m=900,r=Math.min(1,m/Math.max(img.width,img.height));const cv=document.createElement('canvas');cv.width=Math.round(img.width*r);cv.height=Math.round(img.height*r);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);tmp.img=cv.toDataURL('image/jpeg',.72);URL.revokeObjectURL(url);render()};img.onerror=()=>err('p-err','לא הצלחתי לפתוח את התמונה. נסי תמונה אחרת.');img.src=url}});
