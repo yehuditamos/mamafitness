@@ -688,7 +688,7 @@ function afterFinish(r){
  if(r==='create'){go('created');return}
  if(r==='already'){go('home');toast('את כבר רשומה לסטודיו בטלפון הזה');return}
  if(r==='back'){go('home');return}
- if(r==='join'&&me()){go('challenges');toast(`ברוכה הבאה, ${me().name}`);return}
+ if(r==='join'&&me()){go('home');toast(`ברוכה הבאה, ${me().name}`);return}
  go('welcome')}
 async function startLive(x,errId){
  if(!sb)return err(errId,'אין חיבור לשרת כרגע. בדקי את האינטרנט ונסי שוב.');
@@ -1085,7 +1085,7 @@ ${arg?`<button type="button" class="btn o w" data-act="archive" data-arg="${c.id
 
 function render(){tracks3();tracks4();if(!db.session||!me()){if(!['welcome','create','join','email'].includes(view))view='welcome'}else if(['welcome','create','join','email'].includes(view))view='home';
 if(['admin','editch'].includes(view)&&me().role!=='owner')view='profile';
-if(db.session&&me()&&!coachProfLoaded)coachProfLoad();if(db.session&&me()&&view==='home'){const k=onbStep();if(k==='track')view='challenges';else if(k==='pers')view='coach';else if(k){view='onb';arg=k}}document.getElementById('main').innerHTML=(V[view]||V.home)();const _s=db.session&&me()&&studio();document.title=_s?_s.name:'MamaFitness';if(live)fetchImgs();}
+if(db.session&&me()&&!coachProfLoaded)coachProfLoad();if(db.session&&me()&&(view==='home'||(view==='challenges'&&!obEdit))){const k=onbStep();if(view==='challenges'&&!['life','age','goals','push','time','block'].includes(k)){}else if(k==='track')view='challenges';else if(k==='pers')view='coach';else if(k){view='onb';arg=k}}document.getElementById('main').innerHTML=(V[view]||V.home)();const _s=db.session&&me()&&studio();document.title=_s?_s.name:'MamaFitness';if(live)fetchImgs();}
 
 
 let coachMsgs=[],coachBusy=false,coachLoaded=false,coachImg=null;
@@ -1329,7 +1329,7 @@ case'obinst':{if(instEvt){instEvt.prompt();instEvt.userChoice.finally(()=>{instE
 case'obhome':try{localStorage.setItem('fh_home_ok','1')}catch(e){}onbNext();break;
 case'emaillogin':setPending(null);em={};go('email');break;
 case'resend':em={email:em.email};render();break;
-case'reset':try{localStorage.removeItem(K)}catch(e){}db=blank();mem=null;go('welcome');break;
+case'reset':try{for(const k of Object.keys(localStorage))if(k===K||k===PK||k==='fh_home_ok'||k==='fh-seen'||k.startsWith('fh_ci_'))localStorage.removeItem(k)}catch(e){}db=blank();mem=null;coachMsgs=[];coachLoaded=false;coachImg=null;coachProf=null;coachProfLoaded=false;coachEdit=false;coachUnread=false;coachNote='';obEdit=false;tmp={};go('welcome');break;
 }});
 
 document.addEventListener('input',e=>{if(e.target.id==='ob-ad'){tmp.shAd=e.target.checked;const b=document.querySelector('[data-act=obshare][data-arg=yes]');if(b)b.disabled=!e.target.checked;return}if(e.target.id==='st-bpm'){const v=e.target.value.replace(/\D/g,'').slice(0,3);e.target.value=v;tmp.bpm=v;const n=document.querySelector('.stc-prev .sty-num');if(n)n.innerHTML=(v?esc(v):'—')+'<small>BPM</small>'}});
@@ -1358,9 +1358,9 @@ if(f==='join1'){const code=v('j-code').toUpperCase().replace(/[\s-]/g,'');tmp={c
  if(!s&&code==='MAMA21'){const keep=JSON.parse(JSON.stringify(db));seed();const demo=db;db=keep;Object.assign(db.studios,demo.studios);Object.assign(db.users,demo.users);db.members.push(...demo.members);Object.assign(db.logs,demo.logs);db.posts.push(...demo.posts);db.demo=true;db.session=null;s=Object.values(db.studios).find(x=>x.code===code)}
  if(!s)return err('j-err','לא מצאתי סטודיו עם הקוד הזה. בדקי מול הסטודיו.');if(!tmp.name)return err('j-err','מה השם שלך?');
  const ph='';let x=Object.values(db.users).find(y=>y.studioId===s.id&&y.name===tmp.name);
- if(!x){x={id:uid(),name:tmp.name,phone:ph,studioId:s.id,role:'member'};db.users[x.id]=x}db.session=x.id;save();go('challenges');toast(`ברוכה הבאה, ${x.name}`);return}
+ if(!x){x={id:uid(),name:tmp.name,phone:ph,studioId:s.id,role:'member'};db.users[x.id]=x}db.session=x.id;save();go('home');toast(`ברוכה הבאה, ${x.name}`);return}
 if(f==='join2'){if(v('j-otp')!=='1234')return err('j-err','הקוד לא נכון. נסי שוב.');const ph=normPhone(tmp.phone);let x=Object.values(db.users).find(y=>y.studioId===tmp.sid&&y.phone===ph);
- if(!x){x={id:uid(),name:tmp.name,phone:ph,studioId:tmp.sid,role:'member'};db.users[x.id]=x}db.session=x.id;save();go('challenges');toast(`ברוכה הבאה, ${x.name}`);return}
+ if(!x){x={id:uid(),name:tmp.name,phone:ph,studioId:tmp.sid,role:'member'};db.users[x.id]=x}db.session=x.id;save();go('home');toast(`ברוכה הבאה, ${x.name}`);return}
 if(f==='email'){const m=v('m-email');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m))return err('m-err','כתובת המייל לא נראית תקינה');busy(true);
  sb.auth.signInWithOtp({email:m,options:{emailRedirectTo:APP_URL}}).then(({error})=>{busy(false);if(error){const t=String(error.message||'');return err('m-err',/not authorized|authorized/i.test(t)?'שליחת מיילים עוד לא פתוחה בסטודיו הזה. בעלת הסטודיו צריכה לסיים הגדרה אחת.':/rate|seconds/i.test(t)?'שלחנו כבר מייל ממש עכשיו. חכי דקה ונסי שוב.':'לא הצלחתי לשלוח את המייל. נסי שוב בעוד רגע.')}em={email:m,sent:true};render()}).catch(()=>{busy(false);err('m-err','אין חיבור כרגע. נסי שוב.')});return}
 if(f==='otp'){const t=v('m-otp').replace(/\D/g,'');if(t.length<6)return err('m-err','הקוד לא שלם');busy(true);
