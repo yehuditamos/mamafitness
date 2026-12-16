@@ -182,6 +182,20 @@ nav button.on::after{background:#E9B24F}
 .cats button.on span{background:rgba(15,76,58,.08)}
 .cartb{position:fixed;bottom:calc(80px + env(safe-area-inset-bottom,0px));left:0;right:0;max-width:408px;margin:0 auto;background:#0F4C3A;border-radius:24px;padding:10px;display:flex;gap:8px;align-items:center;box-shadow:0 12px 30px rgba(15,76,58,.3);z-index:6}
 .cartb .upg{flex-basis:100%;padding:2px 2px 8px;border-bottom:1px solid rgba(240,196,108,.2);margin-bottom:2px;gap:8px;color:#fff}.upg p{color:#fff;font-size:14px;margin:4px 2px 10px;display:flex;gap:6px;align-items:center}.upb{display:flex;align-items:center;gap:8px;background:none;border:0;color:#F0C46C;font:inherit;font-size:14px;font-weight:600;padding:6px 2px;cursor:pointer;text-align:start}.upb svg{background:#F0C46C;border-radius:50%;padding:3px;box-sizing:content-box}.upx{background:none;border:0;color:rgba(255,255,255,.6);font:inherit;font-size:14px;padding:6px 4px;cursor:pointer}.cartb{flex-wrap:wrap}
+.trk{background:#fff;border:2px solid var(--line);border-radius:22px;margin-bottom:12px;overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.trk.on{border-color:var(--gold);box-shadow:0 10px 24px rgba(15,76,58,.12)}
+.trb{display:flex;align-items:center;gap:12px;width:100%;padding:14px;background:none;border:0;text-align:start;cursor:pointer;font:inherit;color:inherit}
+.trb b{font-size:19px;display:inline-block;margin-inline-end:8px}
+.rec{display:inline-block;font-style:normal;font-size:11px;font-weight:700;background:var(--gold);color:#0F4C3A;border-radius:99px;padding:2px 8px;vertical-align:3px}
+.tch{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tch>span{display:inline-flex;align-items:center;gap:4px;font-size:12px;background:#F3EEE3;border-radius:99px;padding:4px 9px;color:#0F4C3A}
+.wkp{display:flex;gap:8px;padding:0 14px 14px}.wkp button{flex:1;display:flex;align-items:center;justify-content:center;gap:3px;min-height:52px;border-radius:16px;border:2px solid var(--line);background:#0F4C3A;color:#F0C46C;font:inherit;font-weight:700;cursor:pointer;position:relative}
+.wkp button.on{background:var(--gold);color:#0F4C3A;border-color:var(--gold)}.wkp span{margin-inline-start:4px;direction:ltr}.wkp .rec{position:absolute;top:-9px;inset-inline-end:8px;background:#fff;border:1px solid var(--gold)}
+.wkst{display:flex;justify-content:center;gap:10px;margin:2px 0 12px}.wkst span{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff;border:2px solid #E2DCCD}.wkst span.on{background:var(--gold);border-color:var(--gold)}
+.vod{display:flex;gap:10px;overflow-x:auto;margin:12px -4px 0;padding:2px 4px 6px;scroll-snap-type:x mandatory}
+.vd{position:relative;flex:none;width:132px;height:176px;border-radius:18px;overflow:hidden;border:2px solid transparent;padding:0;cursor:pointer;scroll-snap-align:start;background:#0F4C3A}
+.vd img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.vd:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,76,58,0) 40%,rgba(15,76,58,.85))}
+.vd.on{border-color:var(--gold)}.vd .pl{position:absolute;top:10px;inset-inline-start:10px;width:36px;height:36px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;z-index:1}
+.vd b{position:absolute;bottom:26px;inset-inline:10px;color:#fff;font-size:15px;text-align:start;z-index:1}.vd i{position:absolute;bottom:8px;inset-inline-start:10px;color:#F0C46C;font-style:normal;font-size:12px;z-index:1}
 .slot{width:48px;height:48px;border-radius:50%;border:2px dashed rgba(240,196,108,.45);flex:none;display:flex;align-items:center;justify-content:center;position:relative;background:none;padding:0}
 .cartb .slot.on{border:0;background:rgba(255,255,255,.1);cursor:pointer;animation:pop .25s ease}
 .cartb .slot i{position:absolute;top:-3px;left:-3px;width:18px;height:18px;border-radius:50%;background:#F0C46C;display:flex;align-items:center;justify-content:center}
@@ -272,7 +286,7 @@ const IC={
 drop:'<path d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z"/>',
 steps:'<ellipse cx="8" cy="8" rx="2.6" ry="4.2"/><path d="M6 15.5h4v1.8a2 2 0 0 1-4 0z"/><ellipse cx="16" cy="5.5" rx="2.6" ry="4"/><path d="M14 12.6h4v1.8a2 2 0 0 1-4 0z"/>',
 dumbbell:'<path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"/>',
-home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',play:'<path d="M8 5.5v13l11-6.5z"/>',
 sun:'<path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 6v3M5.5 10.5l2 1.4M18.5 10.5l-2 1.4"/>',
 moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
 apple:'<path d="M12 7c-1-2-4-2.5-5.5-1S4 10 5 14s3.5 7 5 6.5c1-.3 1.2-.5 2-.5s1 .2 2 .5c1.5.5 4-2.5 5-6.5s-.5-6.5-2-8-4.5-1-5.5 1zM12 7c0-2 1-3.5 3-4"/>',
@@ -328,6 +342,21 @@ function logoFile(file,cb){const img=new Image();const url=URL.createObjectURL(f
  img.onerror=()=>URL.revokeObjectURL(url);img.src=url}
 const chs=()=>{const s=studio();return s?s.challenges.filter(c=>!c.archived):[]};
 const chById=id=>{const s=studio();return s&&s.challenges.find(c=>c.id===id)};
+const TRK=()=>{const L=chs();return [L.find(c=>c.kind==='number'&&c.icon==='steps'),L.find(c=>c.kind==='habits'&&c.plan==='nutrition'),L.find(c=>c.kind==='train')].filter(Boolean)};
+const TCH={steps:[['heart','דופק למעלה'],['steps','הליכה במקום נסיעה'],['sun','הליכה יזומה']],bowl:[['chat','בואי נכיר אותך'],['drop','מים'],['check','את מגדירה הצלחה']],dumbbell:[['play','ספריית אימונים'],['dumbbell','אימון בסטודיו']]};
+const VOD=[{t:'כל הגוף',m:20,p:'gym'},{t:'פילאטיס מזרן',m:15,p:'mirror'},{t:'בטן וגב',m:10,p:'class'},{t:'רגליים וישבן',m:15,p:'gym'},{t:'מתיחות',m:10,p:'mirror'}];
+const ckOf=(u,cid,d=today())=>(db.checks||{})[lk(u,cid,d)]||[];
+const stWeek=(u,cid,d=today())=>{const w=weekStart(d);let n=0;for(let i=0;i<7;i++)if(ckOf(u,cid,addDays(w,i)).includes(-1))n++;return n};
+const wkOf=u=>(pathOf(u)||{}).wk||3;
+function tracks3(){if(live||!db||db.tr3||!db.studios)return;for(const s of Object.values(db.studios)){const L=s.challenges||[];if(!L.length)continue;const st=L.find(c=>c.icon==='steps'&&c.kind==='number'),nu=L.find(c=>c.kind==='habits'&&c.plan==='nutrition');let tr=L.find(c=>c.kind==='train');
+ if(!tr){tr={id:uid(),title:'אימון כל יום',icon:'dumbbell',kind:'train',target:1,unit:'אימונים',days:21,start:(st||L[0]).start,arbox:true};L.push(tr)}
+ if(st)st.title='10,000 צעדים';if(nu)nu.title='מים ותזונה';
+ const keep=new Set([st,nu,tr].filter(Boolean).map(c=>c.id));const mp={};L.forEach(c=>{if(keep.has(c.id))return;mp[c.id]=c.icon==='drop'&&nu?nu.id:tr.id;c.archived=true});
+ (db.posts||[]).forEach(p=>{if(mp[p.cid])p.cid=mp[p.cid]});(db.stories||[]).forEach(p=>{if(mp[p.cid])p.cid=mp[p.cid]});
+ const seen=new Set();db.members=(db.members||[]).map(m=>({...m,cid:mp[m.cid]||m.cid})).filter(m=>{const k=m.uid+'|'+m.cid;if(seen.has(k))return false;seen.add(k);return true});
+ const nl={};for(const k in db.logs||{}){const q=k.split('|');if(mp[q[1]]){q[1]=mp[q[1]];const nk=q.join('|');nl[nk]=Math.max(nl[nk]||0,1)}else nl[k]=db.logs[k]}db.logs=nl;
+ for(const id in db.path||{}){const P=db.path[id];if(P&&P.cids){P.cids=[...new Set(P.cids.map(c=>mp[c]||c))].slice(0,1);P.multi=false}}}
+ db.tr3=1;try{localStorage.setItem(K,JSON.stringify(db))}catch(e){}}
 
 const TASKS={
 steps:['הליכה של 10 דקות אחרי ארוחת הצהריים','לעלות במדרגות במקום במעלית','שיחת טלפון אחת בהליכה','לחנות רחוק מהכניסה','סיבוב קצר עם הילדים אחרי ארוחת הערב','15 דקות הליכה בבוקר','לקום ולהסתובב 5 דקות כל שעה'],
@@ -351,7 +380,7 @@ const ownDone=(id,d=today())=>(((pathOf(id)||{}).done||{})[d]||[]);
 function backfillPath(){const u=me();if(!u||pathOf(u.id))return;const cs=chs().filter(c=>!c.archived&&isIn(u.id,c.id)).slice(0,1).map(c=>c.id);if(!cs.length)return;
  let st=today();for(let k=20;k>0;k--){const d=addDays(today(),-k);if(cs.some(c=>val(u.id,c,d)>0)){st=d;break}}
  savePath(u,{cids:cs,own:[],done:{},start:st,title:'',icons:cs.map(c=>chById(c).icon),badges:[]})}
-const goalTxt=(u,it)=>{if(!it.c)return '';const c=it.c;if(c.kind==='weekly')return `${weekSum(u,c.id)}/${c.target}`;if(c.kind==='count'||c.kind==='number'){const n=Number(c.target).toLocaleString('en-US');return it.title.includes(n)?'':`${n}${c.unit?' '+c.unit:''}`}if(c.kind==='habits'){const pl=planOf(u,c.id);const n=pl?pl.habits.length:c.target;return `${((db.checks||{})[lk(u,c.id,today())]||[]).length}/${n}`}return ''};
+const goalTxt=(u,it)=>{if(!it.c)return '';const c=it.c;if(c.kind==='train')return `${stWeek(u,c.id)}/${wkOf(u)}`;if(c.kind==='weekly')return `${weekSum(u,c.id)}/${c.target}`;if(c.kind==='count'||c.kind==='number'){const n=Number(c.target).toLocaleString('en-US');return it.title.includes(n)?'':`${n}${c.unit?' '+c.unit:''}`}if(c.kind==='habits'){const pl=planOf(u,c.id);const n=pl?pl.habits.length:c.target;return `${((db.checks||{})[lk(u,c.id,today())]||[]).length}/${n}`}return ''};
 const myItems=id=>{const P=pathOf(id);const a=[...pathCids(id).map(c=>{const x=chById(c);return {key:'c:'+c,cid:c,c:x,title:x.title,icon:x.icon}}),...pathOwn(id).map(o=>({key:'h:'+o.id,tag:o.id,title:o.title,icon:o.icon}))];return P&&P.multi?a:a.slice(0,1)};
 const itemDoneOn=(id,it,d)=>it.cid?doneDay(id,it.c,d):ownDone(id,d).includes(it.tag);
 const dayGold=(u,d)=>{const its=myItems(u);return its.length?its.every(it=>itemDoneOn(u,it,d)):anyLog(u,d)};
@@ -368,7 +397,7 @@ const lk=(u,c,d)=>`${u}|${c}|${d}`;
 const val=(u,c,d=today())=>db.logs[lk(u,c,d)]||0;
 const weekSum=(u,c,d=today())=>{const w=weekStart(d);let s=0;for(let i=0;i<7;i++)s+=val(u,c,addDays(w,i));return s};
 const planOf=(u,cid)=>db.plans&&db.plans[u+'|'+cid];
-const tgt=(u,ch)=>ch.kind==='daily'?1:ch.kind==='habits'?((planOf(u,ch.id)||{}).habits||[]).length||ch.target:ch.target;
+const tgt=(u,ch)=>ch.kind==='daily'||ch.kind==='train'?1:ch.kind==='habits'?(pl=>{const n=(pl.habits||[]).length||ch.target,x=(pl.answers||{}).succ;return x&&x!=='all'?Math.min(n,+x):n})(planOf(u,ch.id)||{}):ch.target;
 const doneDay=(u,ch,d=today())=>ch.kind==='weekly'?weekSum(u,ch.id,d)>=ch.target:val(u,ch.id,d)>=tgt(u,ch);
 const dayNo=ch=>Math.min(ch.days,Math.max(1,diffDays(ch.start,today())+1));
 const anyLog=(u,d)=>ownDone(u,d).length>0||Object.keys(db.logs).some(k=>{const p=k.split('|');return p[0]===u&&p[2]===d&&db.logs[k]>0});
@@ -389,6 +418,7 @@ nutrition:[
  {k:'hard',q:'מתי הכי קשה לך עם האוכל?',o:[['morning','בבוקר, אין זמן'],['noon','בצהריים'],['evening','בערב, אחרי שהילדים נרדמים'],['none','אין שעה קשה במיוחד']]},
  {k:'cook',q:'כמה את מבשלת בבית?',o:[['yes','כמעט כל יום'],['some','לפעמים'],['no','כמעט לא']]},
  {k:'diet',q:'יש לך תזונה מיוחדת?',o:[['none','לא'],['veg','צמחונית'],['vegan','טבעונית'],['gf','בלי גלוטן']]},
+ {k:'succ',q:'מה ייחשב בשבילך יום מוצלח?',o:[['2','2 הרגלים'],['3','3 הרגלים'],['all','כל ההרגלים']]},
  {k:'health',q:'את בהריון, מניקה, עם מצב רפואי, או שהתמודדת בעבר עם הפרעת אכילה?',o:[['no','לא'],['yes','כן']]}],
 toning:[
  {k:'days',q:'כמה אימונים מלאים בשבוע מתאים לך?',o:[['2','2'],['3','3'],['4','4']]},
@@ -406,6 +436,7 @@ function makePlan(kind,a){
  const H=[],tips=[];let note='',routine=null,weekly='';
  if(kind==='nutrition'){
   const prot=a.diet==='vegan'?'טופו, קטניות, טמפה, אדממה או יוגורט סויה':a.diet==='veg'?'ביצים, מוצרי חלב, קטניות או טופו':'ביצים, מוצרי חלב, עוף, דגים או קטניות';
+  H.push({t:'8 כוסות מים',w:'בקבוק גלוי על השולחן עוזר לזכור.'});
   H.push({t:'חלבון בכל ארוחה',w:`למשל ${prot}. עוזר להרגיש שבעה ומלאת כוח לאורך זמן.`});
   if(a.goal==='veg')H.push({t:'חצי צלחת ירקות בצהריים',w:'הדרך הכי פשוטה להכניס עוד ירקות בלי לחשוב.'});
   if(a.goal==='sweet')H.push({t:'נשנוש מתוכנן אחר הצהריים',w:`פרי, ${a.diet==='vegan'?'יוגורט סויה':'יוגורט'} או חופן אגוזים. כשיש משהו מוכן, פחות מחפשות מתוק.`});
@@ -414,7 +445,6 @@ function makePlan(kind,a){
   if(a.hard==='morning')H.push({t:'ארוחת בוקר פשוטה שהכנתי מערב',w:'יוגורט עם פרי, כריך או ביצים קשות שמחכים במקרר.'});
   if(a.hard==='noon')H.push({t:'ארוחת צהריים מוכנה מראש בקופסה',w:'כשהיא כבר מוכנה, לא צריך להחליט ברגע הכי עמוס.'});
   if(a.hard==='evening')H.push({t:'ארוחת ערב בישיבה, בצלחת',w:'אוכלות לאט ובנחת, ולא מהמקרר בעמידה.'});
-  if(H.length<4)H.push({t:'8 כוסות מים',w:'בקבוק גלוי על השולחן עוזר לזכור.'});
   if(H.length<4)H.push({t:'ארוחה אחת בלי מסך',w:'אוכלות לאט ושמות לב לטעם ולשובע.'});
   if(a.cook==='no')tips.push('פעמיים בשבוע: מכינים מראש חלבון אחד וקערת ירקות חתוכים, וכל הארוחות נהיות פשוטות יותר.');
   if(a.cook==='some')tips.push('בימים שמבשלות, מכינות כפול ושומרות חצי למחר.');
@@ -435,6 +465,10 @@ function makePlan(kind,a){
 const DISC='זו תכנית הרגלים כללית לפי התשובות שלך. היא לא ייעוץ תזונתי או רפואי ולא מחליפה דיאטנית, רופאה או פיזיותרפיסטית.';
 
 const defaults=start=>[
+{id:uid(),title:'10,000 צעדים',icon:'steps',kind:'number',target:10000,unit:'צעדים',days:21,start},
+{id:uid(),title:'מים ותזונה',icon:'bowl',kind:'habits',plan:'nutrition',target:4,unit:'הרגלים',days:21,start},
+{id:uid(),title:'אימון כל יום',icon:'dumbbell',kind:'train',target:1,unit:'אימונים',days:21,start,arbox:true}];
+const legacyDefaults=start=>[
 {id:uid(),title:'אתגר שתיית מים',icon:'drop',kind:'count',target:8,unit:'כוסות',days:21,start},
 {id:uid(),title:'אתגר 10,000 צעדים',icon:'steps',kind:'number',target:10000,unit:'צעדים',days:21,start},
 {id:uid(),title:'3 אימונים בשבוע בסטודיו',icon:'dumbbell',kind:'weekly',target:3,unit:'אימונים',days:21,start,arbox:true},
@@ -457,7 +491,7 @@ function seed(){
 db=blank();db.demo=true;
 const start=addDays(today(),-8);
 const sid=uid();const owner={id:uid(),name:'יהודית',phone:'0500000000',studioId:sid,role:'owner'};
-const s={id:sid,name:'MamaFitness',code:'MAMA21',ownerId:owner.id,createdAt:Date.now(),challenges:defaults(start),arbox:false};
+const s={id:sid,name:'MamaFitness',code:'MAMA21',ownerId:owner.id,createdAt:Date.now(),challenges:legacyDefaults(start),arbox:false};
 db.studios[sid]=s;db.users[owner.id]=owner;
 const names=['מיכל ש.','נועה','דנה','שירן','רותם ל.','ליאת','אורית','הילה','מאיה','טל'];
 const us=names.map((n,i)=>({id:uid(),name:n,phone:'05'+String(20000000+i*1111111).slice(0,8),studioId:sid,role:'member'}));
@@ -755,6 +789,7 @@ V.report=()=>{const u=me(),items=myItems(u.id),P=pathOf(u.id);if(!items.length)r
 const top=`<div class="rpt"><button type="button" class="bk" data-go="home" aria-label="סגירה">${ic('x',26,'#fff')}</button></div>`;
 if(step==='pick')return `<div class="rp">${top}<div class="rpg${items.length===1?' one':''}">${items.map(x=>{const on=itemDone(u.id,x);return `<button type="button" class="rpi${on?' on':''}" data-act="rpick" data-arg="${esc(x.key)}"><span class="ri">${ic(x.icon,40,on?'#0F4C3A':'#F0C46C',1.8)}${on?`<i>${ic('check',14,'#F0C46C',3.2)}</i>`:''}</span><span class="rt">${esc(x.title)}</span></button>`}).join('')}</div></div>`;
 if(step==='num'&&it)return `<div class="rp">${top}<form class="rpn" data-form="rpnum"><span class="ri big">${ic(it.icon,44,'#F0C46C',1.8)}</span><input id="rp-n" inputmode="numeric" dir="ltr" value="${Math.max(val(u.id,it.cid),it.c.target)}" aria-label="${esc(it.c.unit)}"><span class="ru">${esc(it.c.unit)}</span><button class="go" type="submit" aria-label="אישור">${ic('check',34,'#0F4C3A',3)}</button></form></div>`;
+if(step==='tr'&&it)return `<div class="rp">${top}<div class="rpg">${[['s','dumbbell','בסטודיו'],['h','play','בבית']].map(([k,i,t])=>`<button type="button" class="rpi" data-act="rptr" data-arg="${k}"><span class="ri">${ic(i,40,'#F0C46C',1.8)}</span><span class="rt">${t}</span></button>`).join('')}</div></div>`;
 if(step==='photo'&&it){const img=tmp.simg;return `<div class="rp">${top}${img?`<div class="rpv"><img src="${esc(img)}" alt=""><span class="tagx">${ic(it.icon,18,'#0F4C3A',2)}יום ${Math.min(21,pathDay(P))}</span></div><div class="rpb"><button type="button" class="sq" data-act="rpclear" aria-label="תמונה אחרת">${ic('x',26,'#fff',2.2)}</button><button type="button" class="go" data-act="rpsave" aria-label="לפיד">${ic('send',30,'#0F4C3A',2.4)}</button></div>`:`<div class="rpc"><label class="cam" aria-label="צילום">${ic('camera',54,'#0F4C3A',1.8)}<input id="rp-cam" type="file" accept="image/*" capture="environment"></label><div class="rpb"><label class="sq" aria-label="גלריה">${ic('feed',26,'#fff',2)}<input id="rp-gal" type="file" accept="image/*"></label><button type="button" class="sq" data-act="rpsave" aria-label="בלי תמונה">${ic('fwd',26,'#fff',2.2)}</button></div></div>`}<p class="err" id="st-err" role="alert" style="text-align:center"></p></div>`}
 if(step==='done'){const days=[...Array(21)].map((_,k)=>addDays(P.start,k)),t=today(),d=Math.min(21,pathDay(P));const on=x=>ownDone(u.id,x).length>0||pathCids(u.id).some(c=>val(u.id,c,x)>0);
  return `<div class="rp cel">${top}<div class="conf" aria-hidden="true">${[...Array(28)].map((_,k)=>`<i style="--x:${(k*37)%100}%;--d:${(k%7)*.12}s;--r:${(k*53)%360}deg;--c:${['#F0C46C','#fff','#7FD1A8','#F7DFA6'][k%4]}"></i>`).join('')}</div>
@@ -778,6 +813,13 @@ function repMark(it,num){const u=me();if(it.tag){const P=pathOf(u.id);const d=Ob
 V.challenges=()=>{const u=me(),s=studio(),P=pathOf(u.id),cs=pathCids(u.id),ow=pathOwn(u.id),ended=pathEnded(u.id),active=(cs.length||ow.length)&&!ended,add=P&&P.mode==='add';
 if(active){const items=[...cs.map(c=>({t:chById(c).title,i:chById(c).icon})),...ow.map(o=>({t:o.title,i:o.icon}))];
  return `${demoBar()}<div class="hd">${brand(s)}<h1 style="font-size:30px;line-height:1.1;margin-top:10px">האזור שלי</h1></div><div class="pad">${items.map(x=>`<div class="card row" style="padding:12px;border:2px solid var(--gold)"><span class="tile">${ic(x.i,24)}</span><span class="f1 r" style="font-size:16px">${esc(x.t)}</span><span class="okc">${ic('check',18,'#fff',2.8)}</span></div>`).join('')}<p class="row" style="justify-content:center;gap:8px;color:var(--mute);margin-top:8px" aria-label="נפתח אחרי 21 יום">${ic('lock',18,'#5B6B64')}<span style="direction:ltr">${Math.min(21,pathDay(P))} / 21</span></p></div>${nav('challenges')}`}
+if(add)return V.oldpick();
+const T=TRK(),sel=tmp.tk&&T.find(c=>c.id===tmp.tk),wk=tmp.wk||3;
+const card=c=>{const on=sel&&sel.id===c.id,rec=c.icon==='steps';return `<div class="trk${on?' on':''}"><button type="button" class="trb" data-act="tk" data-arg="${c.id}" aria-pressed="${on}"><span class="tile" style="width:58px;height:58px">${ic(c.icon,30)}</span><span class="f1"><b>${esc(c.title)}</b>${rec?'<em class="rec">מומלץ</em>':''}<span class="tch">${(TCH[c.icon]||[]).map(([i,t])=>`<span>${ic(i,14,'#0F4C3A',2)}${t}</span>`).join('')}</span></span><span class="okc${on?'':' no'}">${on?ic('check',18,'#fff',2.8):''}</span></button>${on&&c.kind==='train'?`<div class="wkp" role="radiogroup" aria-label="אימונים בסטודיו בשבוע">${[3,2].map(n=>`<button type="button" role="radio" aria-checked="${wk===n}" class="${wk===n?'on':''}" data-act="wk" data-arg="${n}" aria-label="${n} אימונים בסטודיו בשבוע">${[...Array(n)].map(()=>ic('dumbbell',18,wk===n?'#0F4C3A':'#F0C46C',2)).join('')}<span>×${n}</span>${n===3?'<em class="rec">מומלץ</em>':''}</button>`).join('')}</div>`:''}</div>`};
+return `${demoBar()}<div class="hd">${brand(s)}<h1 style="font-size:30px;line-height:1.1;margin-top:10px">האתגר שלך</h1></div>
+<div class="pad" style="padding-bottom:110px">${T.map(card).join('')}</div>
+<div class="cartb"><button type="button" class="btn g f1" data-act="tkgo" ${sel?'':'disabled'}>יאללה, 21 יום</button></div>${nav('challenges')}`};
+V.oldpick=()=>{const u=me(),s=studio(),P=pathOf(u.id),add=P&&P.mode==='add';
 if(!tmp.cart)tmp.cart=add?[...(P.keep||[]).filter(c=>chById(c)).map(c=>({k:'c:'+c,cid:c,title:chById(c).title,icon:chById(c).icon})),...(P.keepOwn||[]).map(o=>({...o,k:'o:'+o.id}))].slice(0,3):[];
 const cat=tmp.cat||'move',cart=tmp.cart,cap=add?3:tmp.up?2:1,full=cap>1&&cart.length>=cap,has=k=>cart.some(x=>x.k===k);
 const opts=[...chs().filter(c=>catOf(c)===cat).map(c=>({k:'c:'+c.id,act:'cartc',arg:c.id,title:c.title,icon:c.icon})),...(HAB[cat]||[]).map((t,n)=>({k:'o:'+cat+n,act:'cartt',arg:cat+'|'+n,title:t,icon:CATS.find(x=>x[0]===cat)[2]}))];
@@ -789,6 +831,10 @@ return `${demoBar()}<div class="hd">${brand(s)}<h1 style="font-size:30px;line-he
 <div class="cartb" aria-label="נבחרו ${cart.length} מתוך ${cap}">${!add&&cart.length===1&&!tmp.up&&!tmp.noup?(tmp.upw?`<div class="upg"><p class="r">${ic('info',16,'#F0C46C',2.2)} יום ייחשב בוצע רק אם עמדת בשתיהן</p><div class="row" style="gap:8px"><button type="button" class="btn g sm f1" data-act="upgo">יאללה, שתיים</button><button type="button" class="btn o sm" data-act="upno">עוד לא</button></div></div>`:`<div class="upg row"><button type="button" class="upb f1" data-act="upw">${ic('plus',16,'#0F4C3A',2.6)}<span>להוסיף עוד התחייבות?</span></button><button type="button" class="upx" data-act="upno">עוד לא</button></div>`):''}${[...Array(cap).keys()].map(n=>{const x=cart[n];return x?`<button type="button" class="slot on" data-act="cartx" data-arg="${esc(x.k)}" aria-label="הסרה: ${esc(x.title)}">${ic(x.icon,22,'#F0C46C',2)}<i>${ic('x',10,'#0F4C3A',3)}</i></button>`:'<span class="slot"></span>'}).join('')}<button type="button" class="btn g f1" data-act="cartgo" ${cart.length?'':'disabled'}>יאללה, 21 יום</button></div>${nav('challenges')}`};
 
 function checkin(u,c){const v=val(u.id,c.id);const done=doneDay(u.id,c);
+if(c.kind==='train'){const ck=ckOf(u.id,c.id),n=stWeek(u.id,c.id),w=wkOf(u.id),so=ck.includes(-1);
+ return `<div class="wkst" aria-label="בסטודיו השבוע: ${n} מתוך ${w}">${[...Array(w)].map((_,k)=>`<span class="${k<n?'on':''}">${ic('dumbbell',22,k<n?'#0F4C3A':'#B8B1A3',2)}</span>`).join('')}</div>
+ <button type="button" class="btn ${so?'g':''} w" data-act="trk" data-arg="${c.id}" data-i="-1" aria-pressed="${so}">${so?ic('check',20,'#0F4C3A',2.8):ic('dumbbell',20,'#F0C46C',2)}אימון בסטודיו</button>
+ <div class="vod">${VOD.map((x,i)=>{const on=ck.includes(100+i);return `<button type="button" class="vd${on?' on':''}" data-act="trk" data-arg="${c.id}" data-i="${100+i}" aria-pressed="${on}" aria-label="${esc(x.t)}, ${x.m} דקות"><img src="${UPH(PH[x.p])}" alt="" loading="lazy"><span class="pl">${on?ic('check',18,'#0F4C3A',3):ic('play',18,'#0F4C3A',2,'#0F4C3A')}</span><b>${esc(x.t)}</b><i>${x.m}′</i></button>`}).join('')}</div>`}
 if(c.kind==='habits'){const pl=planOf(u.id,c.id);if(!pl)return `<button type="button" class="btn g w" data-go="quiz" data-arg="${c.id}">${ic('list',20,'#0F4C3A')}בניית התכנית שלי</button>`;
  const ck=(db.checks||{})[lk(u.id,c.id,today())]||[];
  return `<p style="text-align:center;direction:ltr"><b class="r" style="font-size:34px">${ck.length}</b><span class="s"> / ${pl.habits.length}</span></p>
@@ -905,7 +951,7 @@ return `<div class="hd"><button type="button" class="bk" data-go="admin" aria-la
 ${arg?`<button type="button" class="btn o w" data-act="archive" data-arg="${c.id}" style="border-width:1px;font-weight:500">הסרת האתגר מהאפליקציה</button>`:''}
 </form>`};
 
-function render(){if(!db.session||!me()){if(!['welcome','create','join','email'].includes(view))view='welcome'}else if(['welcome','create','join','email'].includes(view))view='home';
+function render(){tracks3();if(!db.session||!me()){if(!['welcome','create','join','email'].includes(view))view='welcome'}else if(['welcome','create','join','email'].includes(view))view='home';
 if(['admin','editch'].includes(view)&&me().role!=='owner')view='profile';
 if(db.session&&me()&&!coachProfLoaded)coachProfLoad();document.getElementById('main').innerHTML=(V[view]||V.home)();const _s=db.session&&me()&&studio();document.title=_s?_s.name:'MamaFitness';if(live)fetchImgs();}
 
@@ -997,7 +1043,7 @@ case'pick':{const b=bundles()[+id];if(!b)break;const P=pathOf(u.id)||{badges:[],
  const hb=cids.map(chById).find(c=>c.kind==='habits'&&!planOf(u.id,c.id));if(hb){go('quiz',hb.id);break}go('home');toast('יאללה, 21 יום');break}
 case'cat':tmp.cat=id;render();break;
 case'rnow':view='report';tmp={};try{location.hash='report'}catch(e){}
-case'rpick':{const it=myItems(u.id).find(x=>x.key===id);if(!it)break;tmp.rk=id;if(it.c&&it.c.kind==='number'){tmp.rp='num';render();break}if(it.c&&it.c.kind==='habits'&&!planOf(u.id,it.cid)){go('quiz',it.cid);break}repMark(it);tmp.rp='photo';render();break}
+case'rpick':{const it=myItems(u.id).find(x=>x.key===id);if(!it)break;tmp.rk=id;if(it.c&&it.c.kind==='number'){tmp.rp='num';render();break}if(it.c&&it.c.kind==='train'){tmp.rp='tr';render();break}if(it.c&&it.c.kind==='habits'&&!planOf(u.id,it.cid)){go('quiz',it.cid);break}repMark(it);tmp.rp='photo';render();break}
 case'rpclear':tmp.simg=null;render();break;
 case'rpsave':{const it=myItems(u.id).find(x=>x.key===tmp.rk);if(!it)break;if(tmp.simg){const P=pathOf(u.id),d=Math.min(21,pathDay(P)),pid=newId(),txt=`יום ${d}`;imgs[pid]=tmp.simg;
  db.posts.push({id:pid,sid:u.studioId,cid:it.cid||null,tag:it.tag||null,uid:u.id,text:txt,img:tmp.simg,hasImg:true,at:Date.now(),cheers:[],comments:[]});
@@ -1014,6 +1060,14 @@ case'upw':tmp.upw=true;{const y=window.scrollY;render();window.scrollTo(0,y)}bre
 case'upgo':tmp.up=true;tmp.upw=false;{const y=window.scrollY;render();window.scrollTo(0,y)}break;
 case'upno':tmp.noup=true;tmp.upw=false;{const y=window.scrollY;render();window.scrollTo(0,y)}break;
 case'cartx':{tmp.cart=(tmp.cart||[]).filter(x=>x.k!==id);const y=window.scrollY;render();window.scrollTo(0,y);break}
+case'tk':tmp.tk=tmp.tk===id?null:id;{const y=window.scrollY;render();window.scrollTo(0,y)}break;
+case'wk':tmp.wk=+id;{const y=window.scrollY;render();window.scrollTo(0,y)}break;
+case'tkgo':{const c=chById(tmp.tk);if(!c)break;const P=pathOf(u.id)||{badges:[],tasks:{}};
+ savePath(u,{...P,multi:false,cids:[c.id],own:[],title:c.title,icons:[c.icon],start:today(),mode:null,keep:null,keepOwn:null,tasks:{},done:{},wk:c.kind==='train'?(tmp.wk||3):null});
+ if(!isIn(u.id,c.id)){db.members.push({uid:u.id,cid:c.id});W(live&&sb.from('memberships').insert({user_id:u.id,challenge_id:c.id}))}save();tmp={};
+ if(c.kind==='habits'&&!planOf(u.id,c.id)){go('quiz',c.id);break}go('home');toast('יאללה, 21 יום');break}
+case'trk':{const k=+a.dataset.i;db.checks=db.checks||{};const key=lk(u.id,id,today());const arr=[...(db.checks[key]||[])];const j=arr.indexOf(k);j<0?arr.push(k):arr.splice(j,1);db.checks[key]=arr;W(live&&sb.from('checks').upsert({user_id:u.id,challenge_id:id,day:today(),items:arr}));const c=chById(id);const before=doneDay(u.id,c);const y=window.scrollY;setLog(id,arr.length);window.scrollTo(0,y);if(!before&&doneDay(u.id,c))toast('אימון של היום, כל הכבוד!');break}
+case'rptr':{const it=myItems(u.id).find(x=>x.key===tmp.rk);if(!it)break;db.checks=db.checks||{};const key=lk(u.id,it.cid,today());const arr=[...(db.checks[key]||[])];const k=id==='s'?-1:-2;if(!arr.includes(k))arr.push(k);db.checks[key]=arr;W(live&&sb.from('checks').upsert({user_id:u.id,challenge_id:it.cid,day:today(),items:arr}));tmp.rp='photo';setLog(it.cid,arr.length);break}
 case'cartgo':{const cart=tmp.cart||[];if(!cart.length)break;const P=pathOf(u.id)||{badges:[],tasks:{}};const cids=cart.filter(x=>x.cid).map(x=>x.cid),own=cart.filter(x=>!x.cid).map(x=>({id:x.id,title:x.title,icon:x.icon,cat:x.cat}));
  savePath(u,{...P,multi:P.mode==='add'||cart.length>1,cids,own,title:cart.map(x=>x.title).join(' + '),icons:cart.map(x=>x.icon),start:today(),mode:null,keep:null,keepOwn:null,tasks:{},done:{}});
  for(const c of cids)if(!isIn(u.id,c)){db.members.push({uid:u.id,cid:c});W(live&&sb.from('memberships').insert({user_id:u.id,challenge_id:c}))}save();
