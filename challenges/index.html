@@ -126,6 +126,12 @@ h1,h2,h3,.r{font-family:Heebo,sans-serif;font-weight:800;letter-spacing:-.4px}
 nav{background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:0;box-shadow:0 -6px 24px rgba(15,76,58,.07)}
 nav button.on::after{background:#E9B24F}
 .bub.ai{background:#fff;border-color:#DFE8E2}
+/* 21 */
+.q21{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--gold);background:var(--wash);color:var(--goldt);font:800 13px Heebo,sans-serif;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;position:relative}
+.q21::after{content:'';position:absolute;inset:-10px}
+.why21{margin-top:14px;padding:14px;border-radius:14px;background:var(--wash);display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.5}
+.why21 .r{font-size:16px;color:var(--ink)}
+.s21{color:var(--gold);font:700 17px Heebo,sans-serif;margin-top:10px}
 /* stories */
 .sts{display:flex;gap:14px;overflow-x:auto;padding:14px 16px 12px;scrollbar-width:none;border-bottom:1px solid var(--line);background:#fff}
 .sts::-webkit-scrollbar{display:none}
@@ -582,7 +588,7 @@ function stReact(e){const u=me();const {g}=storyGroups();const list=g[arg]||[];c
  if(!live)save();render();if(!has){const el=document.createElement('div');el.className='rxpop';el.textContent=e;document.body.appendChild(el);setTimeout(()=>el.remove(),900)}}
 function stDelete(id){db.stories=(db.stories||[]).filter(s=>s.id!==id);if(live)W(sb.from('stories').delete().eq('id',id));else save();const {g}=storyGroups();if(g[arg]&&g[arg].length){tmp.si=Math.min(tmp.si||0,g[arg].length-1);render()}else go('feed')}
 
-V.welcome=()=>`<div class="hd" style="padding:28px 20px 26px"><p class="logo">Fit Happens</p><h1 style="font-size:34px;line-height:1.08;margin-top:12px">אתגרים שעושים ביחד</h1></div>
+V.welcome=()=>`<div class="hd" style="padding:28px 20px 26px"><p class="logo">Fit Happens</p><h1 style="font-size:34px;line-height:1.08;margin-top:12px">אתגרים שעושים ביחד</h1><p class="s21">21 יום זה ההתחלה, לא הסוף.</p></div>
 <div class="pad">
 <button type="button" class="card row" data-go="join" style="text-align:start;cursor:pointer"><span class="tile">${ic('users',24)}</span><span class="f1"><span class="r" style="font-size:17px;display:block">יש לי קוד</span></span>${ic('fwd',20,'#5E5A52')}</button>
 <button type="button" class="card row" data-go="create" style="text-align:start;cursor:pointer"><span class="tile">${ic('store',24)}</span><span class="f1"><span class="r" style="font-size:17px;display:block">פתיחת סטודיו</span></span>${ic('fwd',20,'#5E5A52')}</button>
@@ -630,8 +636,8 @@ V.created=()=>{const s=studio();return `<div class="hd"><p class="logo">${esc(s.
 <button type="button" class="btn g w" data-go="home">לאתגרים של הסטודיו</button></div>`};
 
 function myStats(u){const t=today();const p=pathOf(u.id),cs=pathCids(u.id);if(!p||!cs.length)return '';const days=[...Array(21)].map((_,k)=>addDays(p.start,k));const on=d=>cs.some(c=>val(u.id,c,d)>0||((db.checks||{})[lk(u.id,c,d)]||[]).length);const n=Math.min(21,pathDay(p));
-return `<section class="card"><div class="row sp" style="margin-bottom:12px"><h2 style="font-size:16px">21 יום</h2><p style="direction:ltr"><b class="r" style="font-size:22px">${n}</b><span class="s"> / 21</span></p></div>
-<div class="g30" aria-label="יום ${n} מתוך 21">${days.map(d=>`<i class="${on(d)?'on':''}${d===t?' t':''}"></i>`).join('')}</div></section>`}
+return `<section class="card"><div class="row sp" style="margin-bottom:12px"><h2 class="row" style="font-size:16px;gap:6px">21 יום<button type="button" class="q21" data-act="why21" aria-expanded="${!!tmp.why21}" aria-label="למה 21 יום?">?</button></h2><p style="direction:ltr"><b class="r" style="font-size:22px">${n}</b><span class="s"> / 21</span></p></div>
+<div class="g30" aria-label="יום ${n} מתוך 21">${days.map(d=>`<i class="${on(d)?'on':''}${d===t?' t':''}"></i>`).join('')}</div>${tmp.why21?`<div class="why21"><p class="r">21 יום זה ההתחלה, לא הסוף.</p><p>המספר הגיע מד״ר מקסוול מולץ, 1960: הוא ראה שלוקח לפחות כ־21 יום להתרגל לשינוי.</p><p>מחקר של UCL מ־2009 מצא שהרגל חדש נבנה בממוצע תוך 66 יום, ואצל כל אחת זה שונה.</p><p>אז 21 יום הם הדחיפה. משם ממשיכים.</p></div>`:''}</section>`}
 V.home=()=>{const u=me(),P=pathOf(u.id),mine=pathCids(u.id).map(chById),ended=pathEnded(u.id),tk=todayTask(u.id);const tkOn=!!(P&&P.tasks&&P.tasks[today()]);const ws=weekStart(today());const dn=['א','ב','ג','ד','ה','ו','ש'];
 const h=new Date().getHours();const hi=h<12?'בוקר טוב,':h<18?'צהריים טובים,':'ערב טוב,';const st=streak(u.id);
 return `${demoBar()}<div class="hd"><p class="sub" style="margin:0;font-size:15px">${hi}</p><h1 style="font-size:32px;line-height:1.1">${esc(u.name)}</h1>
@@ -843,6 +849,7 @@ const f=e.target.closest('[data-flt]');if(f){flt=f.dataset.flt;render();return}
 const a=e.target.closest('[data-act]');if(!a)return;const id=a.dataset.arg;const u=me();
 if(a.dataset.act==='coachq'){coachAsk(id);return}if(a.dataset.act==='coachav'){tmp.nm=document.getElementById('cs-name')?.value??tmp.nm;tmp.av=id;render();return}if(a.dataset.act==='coachedit'){coachEdit=true;tmp={};render();return}if(a.dataset.act==='coachcancel'){coachEdit=false;tmp={};render();return}if(a.dataset.act==='coachimgx'){coachImg=null;render();return}
 switch(a.dataset.act){
+case'why21':tmp.why21=!tmp.why21;render();break;
 case'stk':{const b=document.getElementById('st-bpm');if(b)tmp.bpm=b.value;tmp.sk=id;render();break}
 case'stopen':{const {g}=storyGroups();const L=g[id]||[];const seen=seenSet();const f=L.findIndex(x=>!seen.has(x.id));go('stv',id);tmp.si=f<0?0:f;render();break}
 case'stnext':stStep(1);break;
