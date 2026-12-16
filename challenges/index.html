@@ -198,7 +198,7 @@ nav button.on::after{background:#E9B24F}
 .trb{display:flex;align-items:center;gap:12px;width:100%;padding:14px;background:none;border:0;text-align:start;cursor:pointer;font:inherit;color:inherit}
 .trb b{font-size:19px;display:inline-block;margin-inline-end:8px}
 .rec{display:inline-block;font-style:normal;font-size:11px;font-weight:700;background:var(--gold);color:#0F4C3A;border-radius:99px;padding:2px 8px;vertical-align:3px}
-.tch{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tch>span{display:inline-flex;align-items:center;gap:4px;font-size:12px;background:#F3EEE3;border-radius:99px;padding:4px 9px;color:#0F4C3A}
+.tch{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tsub{display:block;font-size:14px;color:#5E5A52;font-weight:400;margin-top:3px;line-height:1.35}.tch>span{display:inline-flex;align-items:center;gap:4px;font-size:12px;background:#F3EEE3;border-radius:99px;padding:4px 9px;color:#0F4C3A}
 .wkp{display:flex;gap:8px;padding:0 14px 14px}.wkp button{flex:1;display:flex;align-items:center;justify-content:center;gap:3px;min-height:52px;border-radius:16px;border:2px solid var(--line);background:#0F4C3A;color:#F0C46C;font:inherit;font-weight:700;cursor:pointer;position:relative}
 .wkp button.on{background:var(--gold);color:#0F4C3A;border-color:var(--gold)}.wkp span{margin-inline-start:4px;direction:ltr}.wkp .rec{position:absolute;top:-9px;inset-inline-end:8px;background:#fff;border:1px solid var(--gold)}
 .wkst{display:flex;justify-content:center;gap:10px;margin:2px 0 12px}.wkst span{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff;border:2px solid #E2DCCD}.wkst span.on{background:var(--gold);border-color:var(--gold)}
@@ -410,11 +410,12 @@ function logoFile(file,cb){const img=new Image();const url=URL.createObjectURL(f
  img.onerror=()=>URL.revokeObjectURL(url);img.src=url}
 const chs=()=>{const s=studio();return s?s.challenges.filter(c=>!c.archived):[]};
 const chById=id=>{const s=studio();return s&&s.challenges.find(c=>c.id===id)};
-const TINFO={steps:{w:'10,000 צעדים כל יום, ודופק שעולה.',h:['הולכות במקום לנסוע','יוצאות להליכה יזומה','שולחות צילום מסך של הצעדים']},bowl:{w:'מים והרגלי אכילה שאת בוחרת.',h:['עונות על כמה שאלות קצרות','בוחרות 2 עד 3 הרגלים','מסמנות כל יום מה עשית']},dumbbell:{w:'תזוזה כל יום, ואימונים בסטודיו כל שבוע.',h:['בוחרות 2 או 3 אימוני סטודיו בשבוע','בשאר הימים אימון מהספרייה','מסמנות אחרי כל אימון']}};
+const TINFO={steps:{w:'10,000 צעדים כל יום, ודופק שעולה.',h:['הולכות במקום לנסוע','יוצאות להליכה יזומה','שולחות צילום מסך של הצעדים']},bowl:{w:'מים והרגלי אכילה שאת בוחרת.',h:['עונות על כמה שאלות קצרות','בוחרות 2 עד 3 הרגלים','מסמנות כל יום מה עשית']},dumbbell:{w:'תזוזה כל יום, ואימונים בסטודיו כל שבוע.',h:['בוחרות 2 או 3 אימוני סטודיו בשבוע','בשאר הימים אימון מהספרייה','מסמנות אחרי כל אימון']},flame:{w:'כמה דקות של תרגילי כוח כל יום, במשקל הגוף.',h:['עונות על כמה שאלות קצרות','מקבלות שגרה קצרה שמתאימה לך','מסמנות כל יום שעשית']}};
 const tinfoHTML=()=>{const c=tmp.tinfo&&chById(tmp.tinfo);if(!c)return '';const I=TINFO[c.icon]||{w:'',h:[]};return `<div class="shb" data-act="tinfox"></div><div class="sh21 tinf" role="dialog" aria-modal="true" aria-label="${esc(c.title)}"><div class="sh21h"><span class="row" style="gap:12px"><span class="tile">${ic(c.icon,26)}</span><b style="font-size:20px">${esc(c.title)}</b></span><button type="button" class="shx" data-act="tinfox" aria-label="סגירה">${ic('x',22,'#0F4C3A',2.4)}</button></div>${I.w?`<p class="tiw">${I.w}</p>`:''}<ol class="tih">${I.h.map(x=>`<li>${x}</li>`).join('')}</ol></div>`};
-const TRK=()=>{const L=chs();return [L.find(c=>c.kind==='number'&&c.icon==='steps'),L.find(c=>c.kind==='habits'&&c.plan==='nutrition'),L.find(c=>c.kind==='train')].filter(Boolean)};
-const TCH={steps:[['heart','דופק למעלה'],['steps','הליכה במקום נסיעה'],['sun','הליכה יזומה']],bowl:[['chat','בואי נכיר אותך'],['drop','מים'],['check','את מגדירה הצלחה']],dumbbell:[['play','ספריית אימונים'],['dumbbell','אימון בסטודיו']]};
-const MTIP={steps:[['heart','קצב שמעלה דופק'],['steps','ברגל במקום ברכב'],['sun','הליכה יזומה של 20 דקות'],['users','שיחת טלפון בהליכה'],['home','מדרגות במקום מעלית']],bowl:[['drop','בקבוק מים גלוי'],['bowl','חלבון בכל ארוחה'],['apple','חצי צלחת ירקות'],['moon','ארוחת ערב בישיבה']],dumbbell:[['user','בגדי אימון מוכנים מערב'],['dumbbell','שיעור בסטודיו'],['play','10 דקות מהספרייה'],['glass','מים ומגבת בתיק']]};
+const TRK=()=>{const L=chs();return [L.find(c=>c.kind==='number'&&c.icon==='steps'),L.find(c=>c.kind==='habits'&&c.plan==='nutrition'),L.find(c=>c.kind==='train'),L.find(c=>c.kind==='habits'&&c.plan==='toning')].filter(Boolean)};
+const TCH={steps:[['heart','דופק למעלה'],['steps','הליכה במקום נסיעה'],['sun','הליכה יזומה']],bowl:[['chat','בואי נכיר אותך'],['drop','מים'],['check','את מגדירה הצלחה']],dumbbell:[['play','ספריית אימונים'],['dumbbell','אימון בסטודיו']],flame:[['spark','כמה דקות ביום'],['user','משקל גוף'],['home','בבית או בסטודיו']]};
+const TSUB={steps:'הולכות כל יום עד 10,000 צעדים',bowl:'בונות 2 עד 3 הרגלי מים ואוכל קטנים',dumbbell:'זזות כל יום, ועוד 2 או 3 אימונים בסטודיו',flame:'כמה דקות של תרגילי כוח ביום'};
+const MTIP={steps:[['heart','קצב שמעלה דופק'],['steps','ברגל במקום ברכב'],['sun','הליכה יזומה של 20 דקות'],['users','שיחת טלפון בהליכה'],['home','מדרגות במקום מעלית']],bowl:[['drop','בקבוק מים גלוי'],['bowl','חלבון בכל ארוחה'],['apple','חצי צלחת ירקות'],['moon','ארוחת ערב בישיבה']],dumbbell:[['user','בגדי אימון מוכנים מערב'],['dumbbell','שיעור בסטודיו'],['play','10 דקות מהספרייה'],['glass','מים ומגבת בתיק']],flame:[['spark','טיימר על 10 דקות'],['home','פינה קבועה בבית'],['user','סקוואט וגשר ישבן'],['heart','מתיחה קצרה בסוף']]};
 const mission=(u,it)=>{const c=it.c;if(!c)return it.title;if(c.kind==='number'||c.kind==='count')return `להגיע ל־${Number(c.target).toLocaleString('en-US')}${c.unit?' '+c.unit:''}`;if(c.kind==='habits'){const pl=planOf(u,c.id);return pl&&pl.habits.length?pl.habits.map(h=>h.t||h).slice(0,3).join(' · '):'מים וההרגלים שלך'}if(c.kind==='train')return 'אימון אחד';return it.title};
 const VOD=[{t:'כל הגוף',m:20,p:'gym'},{t:'פילאטיס מזרן',m:15,p:'mirror'},{t:'בטן וגב',m:10,p:'class'},{t:'רגליים וישבן',m:15,p:'gym'},{t:'מתיחות',m:10,p:'mirror'}];
 const ckOf=(u,cid,d=today())=>(db.checks||{})[lk(u,cid,d)]||[];
@@ -429,12 +430,13 @@ function tracks3(){if(live||!db||db.tr3||!db.studios)return;for(const s of Objec
  const nl={};for(const k in db.logs||{}){const q=k.split('|');if(mp[q[1]]){q[1]=mp[q[1]];const nk=q.join('|');nl[nk]=Math.max(nl[nk]||0,1)}else nl[k]=db.logs[k]}db.logs=nl;
  for(const id in db.path||{}){const P=db.path[id];if(P&&P.cids){P.cids=[...new Set(P.cids.map(c=>mp[c]||c))].slice(0,1);P.multi=false}}}
  db.tr3=1;try{localStorage.setItem(K,JSON.stringify(db))}catch(e){}}
+function tracks4(){if(live||!db||db.tr4||!db.studios)return;for(const s of Object.values(db.studios)){const L=s.challenges||[];if(!L.length)continue;let t=L.find(c=>c.kind==='habits'&&c.plan==='toning');if(t){t.archived=false;t.title='אתגר חיטוב'}else{const b=L.find(c=>!c.archived)||L[0];L.push({id:uid(),title:'אתגר חיטוב',icon:'flame',kind:'habits',plan:'toning',target:3,unit:'הרגלים',days:21,start:b.start})}}db.tr4=1;try{localStorage.setItem(K,JSON.stringify(db))}catch(e){}}
 
 const TASKS={
-steps:['הליכה של 10 דקות אחרי ארוחת הצהריים','לעלות במדרגות במקום במעלית','שיחת טלפון אחת בהליכה','לחנות רחוק מהכניסה','סיבוב קצר עם הילדים אחרי ארוחת הערב','15 דקות הליכה בבוקר','לקום ולהסתובב 5 דקות כל שעה'],
+steps:['הליכה של 10 דקות אחרי ארוחת הצהריים','לעלות במדרגות במקום במעלית','שיחת טלפון אחת בהליכה','לחנות רחוק מהכניסה','סיבוב קצר אחרי ארוחת הערב','15 דקות הליכה בבוקר','לקום ולהסתובב 5 דקות כל שעה'],
 drop:['כוס מים לפני הקפה','בקבוק מים על השולחן מהבוקר','כוס מים לפני כל ארוחה','תזכורת לשתייה בשעה 12:00','לימון או נענע בבקבוק','כוס מים אחרי האימון','למלא בקבוק לפני שיוצאים מהבית'],
 dumbbell:['לקבוע את האימונים של השבוע','להכין את התיק לאימון מהערב','להגיע 5 דקות לפני השיעור','להביא חברה לשיעור','לרשום איך הרגשת אחרי האימון','5 דקות מתיחות אחרי השיעור','לנסות שיעור שעוד לא ניסית'],
-home:['לפנות פינה קבועה לאימון','להכין מזרן מהערב','20 דקות לפני שהבית מתעורר','טיימר על 10 דקות ולהתחיל','אימון עם מוזיקה שאת אוהבת','לקבוע מתי האימון הבא','להזמין את הילדים לחימום'],
+home:['לפנות פינה קבועה לאימון','להכין מזרן מהערב','20 דקות לפני שהבית מתעורר','טיימר על 10 דקות ולהתחיל','אימון עם מוזיקה שאת אוהבת','לקבוע מתי האימון הבא','להזמין מישהו מהבית לחימום'],
 sun:['מתיחת גב ליד המיטה','3 נשימות עמוקות לפני שקמים','מתיחת צוואר וכתפיים','30 שניות מתיחה לכל רגל','חתול־פרה 10 פעמים','מתיחה עם הקפה הראשון','2 דקות מתיחה לפני השינה'],
 bowl:['ירק אחד בארוחת הבוקר','קופסת חטיף לפני שיוצאים','ארוחה אחת בישיבה, בלי מסך','פרי במקום מתוק אחר הצהריים','חצי צלחת ירקות בערב','רשימת קניות לשבוע','כוס מים לפני נשנוש'],
 flame:['20 סקוואטים בזמן שהקומקום רותח','פלאנק של 30 שניות','10 שכיבות סמיכה על הקיר','לעלות במדרגות פעמיים','15 גשרי ישבן','לשבת זקופה בכל ארוחה','שיעור כוח בסטודיו'],
@@ -487,7 +489,7 @@ const planDefaults=start=>[
 const QUIZ={
 nutrition:[
  {k:'goal',q:'מה הכי חשוב לך עכשיו?',o:[['energy','יותר אנרגיה במשך היום'],['order','ארוחות מסודרות'],['sweet','פחות נשנושים מתוקים'],['veg','יותר ירקות וחלבון']]},
- {k:'hard',q:'מתי הכי קשה לך עם האוכל?',o:[['morning','בבוקר, אין זמן'],['noon','בצהריים'],['evening','בערב, אחרי שהילדים נרדמים'],['none','אין שעה קשה במיוחד']]},
+ {k:'hard',q:'מתי הכי קשה לך עם האוכל?',o:[['morning','בבוקר, אין זמן'],['noon','בצהריים'],['evening','בערב, בסוף היום'],['none','אין שעה קשה במיוחד']]},
  {k:'cook',q:'כמה את מבשלת בבית?',o:[['yes','כמעט כל יום'],['some','לפעמים'],['no','כמעט לא']]},
  {k:'diet',q:'יש לך תזונה מיוחדת?',o:[['none','לא'],['veg','צמחונית'],['vegan','טבעונית'],['gf','בלי גלוטן']]},
  {k:'succ',q:'מה ייחשב בשבילך יום מוצלח?',o:[['2','2 הרגלים'],['3','3 הרגלים'],['all','כל ההרגלים']]},
@@ -662,7 +664,7 @@ async function pull(){
  n.stories=sr.map(x=>({id:x.id,sid:x.studio_id,uid:x.user_id,kind:x.kind,meta:x.meta||{},img:stImgs[x.id]||null,at:Date.parse(x.created_at),rx:srx.filter(r=>r.story_id===x.id).map(r=>({uid:r.user_id,e:r.emoji}))}));
  for(const x of pl)n.plans[me_+'|'+x.challenge_id]=x.plan;
  for(const x of ck)n.checks[lk(me_,x.challenge_id,x.day)]=x.items||[];
- try{const mp=await rows(sb.from('member_prefs').select('age_band,goals,cheer,bar,best_time,blockers,share_asked').eq('user_id',me_));if(n.users[me_])n.users[me_].prefs=mp[0]||{}}catch(e){}
+ try{const mp=await rows(sb.from('member_prefs').select('life,age_band,goals,cheer,bar,best_time,blockers,share_asked').eq('user_id',me_));if(n.users[me_])n.users[me_].prefs=mp[0]||{}}catch(e){}
  db=n;live=true;backfillPath();return true;
 }
 let imgBusy=false;
@@ -914,7 +916,7 @@ if(active){const items=[...cs.map(c=>({id:c,t:chById(c).title,i:chById(c).icon})
  return `${demoBar()}<div class="hd">${brand(s)}<h1 style="font-size:30px;line-height:1.1;margin-top:10px">האזור שלי</h1></div><div class="pad">${items.map(x=>`<button type="button" class="card row" ${x.id?`data-act="tinfo" data-arg="${x.id}"`:''} style="padding:12px;border:2px solid var(--gold);width:100%;font:inherit;text-align:start;cursor:pointer"><span class="tile">${ic(x.i,24)}</span><span class="f1 r" style="font-size:16px">${esc(x.t)}</span><span class="okc">${ic('check',18,'#fff',2.8)}</span></button>`).join('')}${(()=>{const left=Math.max(1,22-pathDay(P)),lt=left===1?'עוד יום':left===2?'עוד יומיים':`עוד ${left} ימים`;return TRK().filter(c=>!cs.includes(c.id)).map(c=>`<button type="button" class="card row lockd" data-act="tinfo" data-arg="${c.id}" style="width:100%;font:inherit;text-align:start;cursor:pointer"><span class="tile">${ic(c.icon,24,'#8A968F')}</span><span class="f1 r"><b>${esc(c.title)}</b><small>ייפתח לבחירה ${lt}</small></span><span class="lkc">${ic('lock',18,'#8A968F',2.2)}</span></button>`).join('')})()}</div>${tinfoHTML()}${nav('challenges')}`}
 if(add)return V.oldpick();
 const T=TRK(),sel=tmp.tk&&T.find(c=>c.id===tmp.tk),wk=tmp.wk||3;
-const card=c=>{const on=sel&&sel.id===c.id,rec=c.icon==='steps';return `<div class="trk${on?' on':''}"><button type="button" class="trb" data-act="tk" data-arg="${c.id}" aria-pressed="${on}"><span class="tile" style="width:58px;height:58px">${ic(c.icon,30)}</span><span class="f1"><b>${esc(c.title)}</b>${rec?'<em class="rec">מומלץ</em>':''}<span class="tch">${(TCH[c.icon]||[]).map(([i,t])=>`<span>${ic(i,14,'#0F4C3A',2)}${t}</span>`).join('')}</span></span><span class="okc${on?'':' no'}">${on?ic('check',18,'#fff',2.8):''}</span></button>${on&&c.kind==='train'?`<div class="wkp" role="radiogroup" aria-label="אימונים בסטודיו בשבוע">${[3,2].map(n=>`<button type="button" role="radio" aria-checked="${wk===n}" class="${wk===n?'on':''}" data-act="wk" data-arg="${n}" aria-label="${n} אימונים בסטודיו בשבוע">${[...Array(n)].map(()=>ic('dumbbell',18,wk===n?'#0F4C3A':'#F0C46C',2)).join('')}<span>×${n}</span>${n===3?'<em class="rec">מומלץ</em>':''}</button>`).join('')}</div>`:''}</div>`};
+const card=c=>{const on=sel&&sel.id===c.id,rec=c.icon==='steps';return `<div class="trk${on?' on':''}"><button type="button" class="trb" data-act="tk" data-arg="${c.id}" aria-pressed="${on}"><span class="tile" style="width:58px;height:58px">${ic(c.icon,30)}</span><span class="f1"><b>${esc(c.title)}</b>${rec?'<em class="rec">מומלץ</em>':''}${TSUB[c.icon]?`<small class="tsub">${TSUB[c.icon]}</small>`:''}<span class="tch">${(TCH[c.icon]||[]).map(([i,t])=>`<span>${ic(i,14,'#0F4C3A',2)}${t}</span>`).join('')}</span></span><span class="okc${on?'':' no'}">${on?ic('check',18,'#fff',2.8):''}</span></button>${on&&c.kind==='train'?`<div class="wkp" role="radiogroup" aria-label="אימונים בסטודיו בשבוע">${[3,2].map(n=>`<button type="button" role="radio" aria-checked="${wk===n}" class="${wk===n?'on':''}" data-act="wk" data-arg="${n}" aria-label="${n} אימונים בסטודיו בשבוע">${[...Array(n)].map(()=>ic('dumbbell',18,wk===n?'#0F4C3A':'#F0C46C',2)).join('')}<span>×${n}</span>${n===3?'<em class="rec">מומלץ</em>':''}</button>`).join('')}</div>`:''}</div>`};
 return `${demoBar()}<div class="hd">${brand(s)}<h1 style="font-size:30px;line-height:1.1;margin-top:10px">האתגר שלך</h1></div>
 <div class="pad" style="padding-bottom:110px">${T.map(card).join('')}</div>
 <div class="cartb"><button type="button" class="btn g f1" data-act="tkgo" ${sel?'':'disabled'}>יאללה, 21 יום</button></div>${nav('challenges')}`};
@@ -1003,7 +1005,7 @@ ${tmp.img?`<img src="${esc(tmp.img)}" alt="התמונה שבחרת" style="width
 V.quiz=()=>{const c=chById(arg);if(!c||!c.plan)return V.challenges();const u=me();const prev=planOf(u.id,c.id);const a=tmp.ans||(tmp.ans={...((prev&&prev.answers)||{})});
 return `<div class="hd"><button type="button" class="bk" data-go="group" data-arg="${c.id}" aria-label="חזרה">${ic('back',24,'#fff')}</button><h1 style="font-size:26px;line-height:1.15">${esc(c.title)}</h1><p class="sub">כמה שאלות קצרות, ואת מקבלת תכנית הרגלים שמתאימה לך.</p></div>
 <form class="pad" data-form="quiz" data-arg="${c.id}">
-${QUIZ[c.plan].map(q=>`<fieldset style="border:0;padding:0;margin:0 0 6px"><legend class="r" style="font-size:16px;margin-bottom:8px">${esc(q.q)}</legend><div style="display:flex;flex-wrap:wrap;gap:8px">${q.o.map(([v,l])=>`<button type="button" class="chip${a[q.k]===v?' on':''}" data-act="ans" data-k="${q.k}" data-v="${v}" aria-pressed="${a[q.k]===v}" style="min-height:42px;white-space:normal;text-align:start">${esc(l)}</button>`).join('')}</div></fieldset>`).join('')}
+${QUIZ[c.plan].map(q=>`<fieldset style="border:0;padding:0;margin:0 0 6px"><legend class="r" style="font-size:16px;margin-bottom:8px">${esc(q.q)}</legend><div style="display:flex;flex-wrap:wrap;gap:8px">${q.o.map(([v,l])=>[v,q.k==='hard'&&v==='evening'&&isMom(prefsOf(u))?'בערב, אחרי שהילדים נרדמים':l]).map(([v,l])=>`<button type="button" class="chip${a[q.k]===v?' on':''}" data-act="ans" data-k="${q.k}" data-v="${v}" aria-pressed="${a[q.k]===v}" style="min-height:42px;white-space:normal;text-align:start">${esc(l)}</button>`).join('')}</div></fieldset>`).join('')}
 <label class="row" style="flex-direction:row;align-items:flex-start;gap:10px;font-weight:400;background:var(--soft);border-radius:14px;padding:12px"><input type="checkbox" id="q-ok" style="width:22px;height:22px;flex:none;margin-top:2px"${tmp.ok?' checked':''}><span>${esc(DISC)}</span></label>
 <p class="err" id="q-err" role="alert"></p>
 <button class="btn g w" type="submit">לתכנית שלי</button></form>`};
@@ -1035,6 +1037,7 @@ ${row('pedit','goals','🎯','המטרות שלי',labs('goals',p.goals))}
 ${row('pedit','push','👏','איך לדחוף אותי',p.cheer&&p.bar?`כפיים ${p.cheer==='lot'?'הרבה':'קצת'} · רף ${p.bar==='high'?'גבוה':'עדין'}`:'')}
 ${row('pedit','time','⏰','השעה שלי',lab('time',p.best_time))}
 ${row('pedit','block','💭','מה עוצר אותי',labs('block',p.blockers))}
+${row('pedit','life','🏡','המצב שלי',lab('life',p.life))}
 ${row('pedit','age','🎂','גיל',lab('age',p.age_band))}
 </section>
 <section class="card"><h2 style="font-size:17px">התגים שלי</h2>${bd}</section>`};
@@ -1080,7 +1083,7 @@ return `<div class="hd"><button type="button" class="bk" data-go="admin" aria-la
 ${arg?`<button type="button" class="btn o w" data-act="archive" data-arg="${c.id}" style="border-width:1px;font-weight:500">הסרת האתגר מהאפליקציה</button>`:''}
 </form>`};
 
-function render(){tracks3();if(!db.session||!me()){if(!['welcome','create','join','email'].includes(view))view='welcome'}else if(['welcome','create','join','email'].includes(view))view='home';
+function render(){tracks3();tracks4();if(!db.session||!me()){if(!['welcome','create','join','email'].includes(view))view='welcome'}else if(['welcome','create','join','email'].includes(view))view='home';
 if(['admin','editch'].includes(view)&&me().role!=='owner')view='profile';
 if(db.session&&me()&&!coachProfLoaded)coachProfLoad();if(db.session&&me()&&view==='home'){const k=onbStep();if(k==='track')view='challenges';else if(k==='pers')view='coach';else if(k){view='onb';arg=k}}document.getElementById('main').innerHTML=(V[view]||V.home)();const _s=db.session&&me()&&studio();document.title=_s?_s.name:'MamaFitness';if(live)fetchImgs();}
 
@@ -1147,19 +1150,21 @@ async function coachLoad(){coachLoaded=true;if(!live)return;try{const {data}=awa
 
 /* ---------- onboarding ---------- */
 const G21=false;
-const OB=['age','goals','push','time','block','share','home'];let obEdit=false,csBack=false;
+const OB=['life','age','goals','push','time','block','share','home'];const isMom=p=>/^mom/.test((p||{}).life||'');let obEdit=false,csBack=false;
 const standalone=()=>{try{return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches}catch(e){return false}};
 const prefsOf=u=>u.prefs||(u.prefs={});
 function onbStep(){const u=me();if(!u)return null;
- if(u.role!=='owner'&&!pathCids(u.id).length&&!pathOwn(u.id).length)return 'track';
- if(coachProfLoaded&&!coachProf)return 'pers';
  const p=prefsOf(u);let homeOk=false;try{homeOk=!!localStorage.getItem('fh_home_ok')}catch(e){}
- const need={age:!p.age_band,goals:!p.goals,push:!p.cheer||!p.bar,time:!p.best_time,block:!p.blockers,share:!p.share_asked&&!u.shareOk,home:!standalone()&&!homeOk};
+ const need={life:!p.life,age:!p.age_band,goals:!p.goals,push:!p.cheer||!p.bar,time:!p.best_time,block:!p.blockers,share:!p.share_asked&&!u.shareOk,home:!standalone()&&!homeOk};
+ if(u.role!=='owner'){const k=['life','age','goals','push','time','block'].find(k=>need[k]);if(k)return k;
+  if(!pathCids(u.id).length&&!pathOwn(u.id).length)return 'track'}
+ if(coachProfLoaded&&!coachProf)return 'pers';
  return OB.find(k=>need[k])||null}
 function savePrefs(patch){const u=me();const p=Object.assign(prefsOf(u),patch);if(db.users[u.id])db.users[u.id].prefs=p;save();
- if(live)W(sb.from('member_prefs').upsert({user_id:authUser?.id||u.id,age_band:p.age_band||null,goals:p.goals||null,cheer:p.cheer||null,bar:p.bar||null,best_time:p.best_time||null,blockers:p.blockers||null,share_asked:!!p.share_asked,updated_at:new Date().toISOString()},{onConflict:'user_id'}))}
+ if(live)W(sb.from('member_prefs').upsert({user_id:authUser?.id||u.id,life:p.life||null,age_band:p.age_band||null,goals:p.goals||null,cheer:p.cheer||null,bar:p.bar||null,best_time:p.best_time||null,blockers:p.blockers||null,share_asked:!!p.share_asked,updated_at:new Date().toISOString()},{onConflict:'user_id'}))}
 const onbNext=()=>{if(obEdit){obEdit=false;go('profile');return}const k=onbStep();if(k==='track')go('challenges');else if(k==='pers')go('coach');else if(k)go('onb',k);else{go('home');toast('הכל מוכן. יאללה!')}};
 const OQ={
+ life:{q:'מה המצב שלך עכשיו?',o:[['mom_small','אמא לילדים קטנים','','👶'],['mom_big','אמא לילדים גדולים','','🧒'],['nokids','בלי ילדים','','🌿'],['student','תלמידה או סטודנטית','','🎒']]},
  age:{q:'בת כמה את?',o:[['u18','עד 17'],['18-29','18 עד 29'],['30-39','30 עד 39'],['40-49','40 עד 49'],['50+','50 ומעלה']]},
  goals:{q:'מה את רוצה מעצמך?',m:1,o:[['persist','להתמיד','הליכה כל יום ו־3 אימונים בשבוע','🔁'],['strength','כוח','','💪'],['tone','חיטוב','','✨'],['energy','אנרגיה וכושר','','⚡'],['weight','ירידה במשקל','','🎯']]},
  time:{q:'מתי הכי קל לך לזוז?',o:[['morning','בוקר','','🌅'],['noon','צהריים','','☀️'],['evening','ערב','','🌇'],['night','לילה','','🌙']]},
@@ -1170,8 +1175,8 @@ let instEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefa
 V.onb=()=>{const u=me(),p=prefsOf(u),k=arg&&OB.includes(arg)?arg:onbStep()||'home';const pc=coachProf?persOf(coachProf.avatar):null;
  const head=t=>`<div class="hd obh">${obEdit?`<button type="button" class="bk obx" data-act="obx" aria-label="חזרה">${ic('back',24,'#fff')}</button>`:onbDots(k)}${pc?`<span class="cav obav" aria-hidden="true">${avh(coachProf.avatar)}</span>`:''}<h1>${t}</h1></div>`;
  const opt=(o,on,act)=>`<button type="button" class="obo${on?' on':''}" data-act="${act}" data-arg="${o[0]}" aria-pressed="${on}">${o[3]?`<span class="obe" aria-hidden="true">${o[3]}</span>`:''}<span class="f1"><b>${o[1]}</b>${o[2]?`<small>${o[2]}</small>`:''}</span><span class="okc${on?'':' no'}">${on?ic('check',16,'#fff',2.8):''}</span></button>`;
- if(k==='age'||k==='time'){const Q=OQ[k],cur=k==='age'?p.age_band:p.best_time;return `${head(Q.q)}<div class="pad obl">${Q.o.map(o=>opt(o,cur===o[0],'ob1')).join('')}</div>`}
- if(k==='goals'||k==='block'){const Q=OQ[k],sel=tmp.ms||(k==='goals'?p.goals:p.blockers)||[];const os=Q.o.filter(o=>!(o[0]==='weight'&&p.age_band==='u18'));
+ if(k==='age'||k==='time'||k==='life'){const Q=OQ[k],cur=k==='age'?p.age_band:k==='life'?p.life:p.best_time;return `${head(Q.q)}<div class="pad obl">${Q.o.map(o=>opt(o,cur===o[0],'ob1')).join('')}</div>`}
+ if(k==='goals'||k==='block'){const Q=OQ[k],sel=tmp.ms||(k==='goals'?p.goals:p.blockers)||[];const os=Q.o.filter(o=>!(o[0]==='weight'&&p.age_band==='u18')&&!(o[0]==='kids'&&!isMom(p)));
   return `${head(Q.q)}<div class="pad obl">${os.map(o=>opt(o,sel.includes(o[0]),'obm')).join('')}<button type="button" class="btn g w" data-act="obgo" ${sel.length?'':'disabled'}>המשך</button></div>`}
  if(k==='push'){const c=tmp.cheer||p.cheer,b=tmp.bar||p.bar;
   const pair=(key,cur,a,bb)=>`<div class="obp" role="radiogroup">${[a,bb].map(o=>`<button type="button" role="radio" aria-checked="${cur===o[0]}" class="obo obh2${cur===o[0]?' on':''}" data-act="obpush" data-arg="${key}:${o[0]}"><span class="obe big" aria-hidden="true">${o[2]}</span><b>${o[1]}</b></button>`).join('')}</div>`;
@@ -1310,7 +1315,7 @@ case'arboxhook':if(!live)break;Promise.all([sb.rpc('get_arbox_hook'),sb.rpc('arb
  hk={token:a.data,recent:b.data||[],copy:[{l:'כתובת (URL), שיטה POST',v:SB_URL+'/rest/v1/rpc/arbox_checkin'},{l:'כותרת: apikey',v:SB_KEY},{l:'כותרת: Content-Type',v:'application/json'},
  {l:'גוף הבקשה (Body). במקום הסוגריים ממפים את הטלפון, השיעור והשעה מארבוקס',v:JSON.stringify({p_token:a.data,p_payload:{phone:'[טלפון]',class:'[שיעור]',time:'[שעה]'}},null,1)}]};render()}).catch(()=>toast('לא הצלחתי לטעון את פרטי החיבור'));break;
 case'copytxt':{const x=hk.copy&&hk.copy[+id];if(x)navigator.clipboard?.writeText(x.v).then(()=>toast('הועתק')).catch(()=>toast('לא הצלחתי להעתיק'));break}
-case'ob1':{const k=arg;if(k==='age'){const pa={age_band:id};if(id==='u18'&&(prefsOf(u).goals||[]).includes('weight'))pa.goals=prefsOf(u).goals.filter(x=>x!=='weight');savePrefs(pa)}else savePrefs({best_time:id});setTimeout(onbNext,180);{const y=window.scrollY;render();window.scrollTo(0,y)}break}
+case'ob1':{const k=arg;if(k==='age'){const pa={age_band:id};if(id==='u18'&&(prefsOf(u).goals||[]).includes('weight'))pa.goals=prefsOf(u).goals.filter(x=>x!=='weight');savePrefs(pa)}else if(k==='life'){const pa={life:id};if(!/^mom/.test(id)&&(prefsOf(u).blockers||[]).includes('kids'))pa.blockers=prefsOf(u).blockers.filter(x=>x!=='kids');savePrefs(pa)}else savePrefs({best_time:id});setTimeout(onbNext,180);{const y=window.scrollY;render();window.scrollTo(0,y)}break}
 case'mcard':{tmp.mc=id;{const y=window.scrollY;render();window.scrollTo(0,y)}break}
 case'mcx':{tmp.mc=null;{const y=window.scrollY;render();window.scrollTo(0,y)}break}
 case'pedit':{obEdit=true;go('onb',id);break}
