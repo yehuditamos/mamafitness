@@ -127,6 +127,11 @@ nav{background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(12px);backdrop
 nav button.on::after{background:#E9B24F}
 .bub.ai{background:#fff;border-color:#DFE8E2}
 /* home+report */
+.tdy{margin-top:22px}.tdy h2{font-size:20px;margin:0 0 10px}
+.tr{width:100%;display:flex;align-items:center;gap:12px;background:var(--card,#fff);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:10px;font:inherit;color:inherit;text-align:start;cursor:pointer}
+.tr b{display:block;font-size:16px}.tr small{display:block;color:var(--mute);font-size:13px;margin-top:2px;direction:rtl}
+.tr .ck{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;flex:none}
+.tr.on{border-color:#F0C46C}.tr.on .ck{background:#0F4C3A;border-color:#0F4C3A}
 .d21{display:flex;flex-direction:row;gap:4px;margin-top:14px;background:none;border:0;padding:0;cursor:pointer;direction:rtl}.d21 i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.12)}.d21 i.on{background:#F0C46C}.d21 i.m{background:rgba(214,214,206,.38)}.d21 i.t{box-shadow:0 0 0 2px #fff}
 .hh .hi{font-size:15px;color:#D7E6DE}.hh h1{font-size:30px;line-height:1.1}
 .dayp{background:rgba(255,255,255,.1);border:1px solid rgba(240,196,108,.35);color:#F0C46C;border-radius:20px;padding:6px 12px;font:inherit;font-size:14px;direction:ltr;cursor:pointer}.dayp b{font-size:18px}
@@ -333,6 +338,10 @@ sleep:['בלי מסך חצי שעה לפני השינה','הולכת לישון 
 mind:['3 דברים שאני מודה עליהם','10 דקות בלי טלפון','5 דקות נשימות','משפט טוב אחד על עצמי','5 דקות בחוץ, באוויר']};
 const pathOwn=id=>{const p=pathOf(id);return p&&p.own?p.own:[]};
 const ownDone=(id,d=today())=>(((pathOf(id)||{}).done||{})[d]||[]);
+function backfillPath(){const u=me();if(!u||pathOf(u.id))return;const cs=chs().filter(c=>!c.archived&&isIn(u.id,c.id)).slice(0,3).map(c=>c.id);if(!cs.length)return;
+ let st=today();for(let k=20;k>0;k--){const d=addDays(today(),-k);if(cs.some(c=>val(u.id,c,d)>0)){st=d;break}}
+ savePath(u,{cids:cs,own:[],done:{},start:st,title:'',icons:cs.map(c=>chById(c).icon),badges:[]})}
+const goalTxt=(u,it)=>{if(!it.c)return '';const c=it.c;if(c.kind==='weekly')return `${weekSum(u,c.id)}/${c.target}`;if(c.kind==='count'||c.kind==='number'){const n=Number(c.target).toLocaleString('en-US');return it.title.includes(n)?'':`${n}${c.unit?' '+c.unit:''}`}if(c.kind==='habits'){const pl=planOf(u,c.id);const n=pl?pl.habits.length:c.target;return `${((db.checks||{})[lk(u,c.id,today())]||[]).length}/${n}`}return ''};
 const myItems=id=>[...pathCids(id).map(c=>{const x=chById(c);return {key:'c:'+c,cid:c,c:x,title:x.title,icon:x.icon}}),...pathOwn(id).map(o=>({key:'h:'+o.id,tag:o.id,title:o.title,icon:o.icon}))];
 const itemDone=(id,it)=>it.cid?doneDay(id,it.c):ownDone(id).includes(it.tag);
 const postKey=p=>p.cid?'c:'+p.cid:'h:'+p.tag;
@@ -522,7 +531,7 @@ async function pull(){
  n.stories=sr.map(x=>({id:x.id,sid:x.studio_id,uid:x.user_id,kind:x.kind,meta:x.meta||{},img:stImgs[x.id]||null,at:Date.parse(x.created_at),rx:srx.filter(r=>r.story_id===x.id).map(r=>({uid:r.user_id,e:r.emoji}))}));
  for(const x of pl)n.plans[me_+'|'+x.challenge_id]=x.plan;
  for(const x of ck)n.checks[lk(me_,x.challenge_id,x.day)]=x.items||[];
- db=n;live=true;return true;
+ db=n;live=true;backfillPath();return true;
 }
 let imgBusy=false;
 async function fetchImgs(){if(imgBusy||!live||!sb)return;imgBusy=true;try{
@@ -559,7 +568,7 @@ let view='home',arg=null,flt='all',tmp={};
 const go=(v,a=null)=>{view=v;arg=a;tmp={};try{location.hash=v+(a?'-'+a:'')}catch(e){}render();window.scrollTo(0,0)};
 function toast(t){const el=document.createElement('div');el.className='toast';el.setAttribute('role','status');el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),2600)}
 
-const NAV=[['home','home','האתגרים שלי'],['challenges','trophy','אתגרים'],['coach','spark','המאמנת AI'],['feed','feed','פיד'],['profile','user','פרופיל']];
+const NAV=[['home','home','האזור שלי'],['feed','feed','פיד'],['coach','spark','המאמנת AI'],['challenges','trophy','אתגרים'],['profile','user','פרופיל']];
 const nav=a=>`<nav aria-label="ניווט">${NAV.map(([v,i,l])=>`<button type="button" data-go="${v}" class="${a===v?'on':''}${v==='coach'?' ai':''}" ${a===v?'aria-current="page"':''}>${v==='coach'?`<b class="aib">${coachProf?`<span style="font-size:24px;line-height:1">${coachProf.avatar}</span>`:ic(i,24,'#0F4C3A',2)}${coachUnread?'<i class="udot" aria-label="הודעה חדשה"></i>':''}</b>`:ic(i,22)}<span>${v==='coach'?esc(cName()):l}</span></button>`).join('')}</nav>`;
 const demoBar=()=>db.demo&&!live?`<p class="demo">סטודיו לדוגמה: נשמר רק בטלפון הזה</p>`:'';
 
@@ -713,7 +722,7 @@ return `${demoBar()}<div class="hd hh"><div class="row sp"><div><p class="hi">${
 ${tmp.why21?`<div class="why21" style="margin-top:14px"><p class="r">21 יום זה ההתחלה, לא הסוף.</p><p>המספר הגיע מד״ר מקסוול מולץ, 1960: הוא ראה שלוקח לפחות כ־21 יום להתרגל לשינוי.</p><p>מחקר של UCL מ־2009 מצא שהרגל חדש נבנה בממוצע תוך 66 יום, ואצל כל אחת זה שונה.</p></div>`:''}</div>
 ${stripHTML()}
 <div class="pad" style="padding-top:6px">${coachUnread&&coachNote&&coachProf?`<button type="button" class="card row" data-go="coach" style="text-align:start;cursor:pointer;border-color:var(--gold)"><span class="cav sm" aria-hidden="true">${coachProf.avatar}</span><span class="f1 s" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(coachNote)}</span>${ic('fwd',20,'#5E5A52')}</button>`:''}
-${ended?`<section class="card" style="text-align:center;border:2px solid var(--gold)"><p style="font-size:44px;line-height:1">🏅</p><p class="r" style="font-size:26px;margin:6px 0 14px;direction:ltr">21/21</p><button type="button" class="btn g w" data-act="keepch">${ic('plus',20,'#0F4C3A',2.2)}לשמור ולהוסיף</button><button type="button" class="btn o w" data-act="newch" style="margin-top:10px">חדש</button></section>`:n?`<div class="hero"><button type="button" class="plus${all?' all':''}" data-go="report" aria-label="${all?'הכל הושלם היום':'הצלחתי'}"><svg class="pring" viewBox="0 0 128 128" aria-hidden="true">${ring}</svg><span class="pc">${all?ic('check',44,'#0F4C3A',3):ic('plus',48,'#0F4C3A',3)}</span></button><div class="hit">${items.map(it=>`<span class="${itemDone(u.id,it)?'on':''}" title="${esc(it.title)}">${ic(it.icon,18,itemDone(u.id,it)?'#0F4C3A':'#0F4C3A',2)}</span>`).join('')}</div></div>`:`<button type="button" class="hero" data-go="challenges" style="border:0;background:none;cursor:pointer"><span class="plus"><span class="pc">${ic('plus',48,'#0F4C3A',3)}</span></span></button>`}
+${ended?`<section class="card" style="text-align:center;border:2px solid var(--gold)"><p style="font-size:44px;line-height:1">🏅</p><p class="r" style="font-size:26px;margin:6px 0 14px;direction:ltr">21/21</p><button type="button" class="btn g w" data-act="keepch">${ic('plus',20,'#0F4C3A',2.2)}לשמור ולהוסיף</button><button type="button" class="btn o w" data-act="newch" style="margin-top:10px">חדש</button></section>`:n?`<div class="hero"><button type="button" class="plus${all?' all':''}" data-go="report" aria-label="${all?'הכל הושלם היום':'הצלחתי'}"><svg class="pring" viewBox="0 0 128 128" aria-hidden="true">${ring}</svg><span class="pc">${all?ic('check',44,'#0F4C3A',3):ic('plus',48,'#0F4C3A',3)}</span></button></div><section class="tdy" aria-label="היום"><h2>היום</h2>${items.map(it=>{const on=itemDone(u.id,it),g=goalTxt(u.id,it);return `<button type="button" class="tr${on?' on':''}" data-act="rnow" data-arg="${esc(it.key)}"><span class="tile">${ic(it.icon,22,'#F0C46C',2)}</span><span class="f1"><b>${esc(it.title)}</b>${g?`<small>${esc(g)}</small>`:''}</span><span class="ck">${on?ic('check',16,'#fff',3):''}</span></button>`}).join('')}</section>`:`<button type="button" class="hero" data-go="challenges" style="border:0;background:none;cursor:pointer"><span class="plus"><span class="pc">${ic('plus',48,'#0F4C3A',3)}</span></span></button>`}
 </div>${posts.map(postHTML).join('')}<div style="height:24px"></div>${nav('home')}`};
 
 V.report=()=>{const u=me(),items=myItems(u.id),P=pathOf(u.id);if(!items.length)return V.challenges();const step=tmp.rp||'pick',it=items.find(x=>x.key===tmp.rk);
@@ -742,7 +751,7 @@ function repMark(it,num){const u=me();if(it.tag){const P=pathOf(u.id);const d=Ob
  const c=it.c;if(c.kind==='count')setLog(c.id,Math.max(val(u.id,c.id),c.target));else if(c.kind==='number')setLog(c.id,num||c.target);else if(c.kind==='habits'){const pl=planOf(u.id,c.id);const arr=pl?pl.habits.map((_,i)=>i):[];db.checks=db.checks||{};db.checks[lk(u.id,c.id,today())]=arr;W(live&&sb.from('checks').upsert({user_id:u.id,challenge_id:c.id,day:today(),items:arr}));setLog(c.id,arr.length||c.target)}else setLog(c.id,1)}
 V.challenges=()=>{const u=me(),s=studio(),P=pathOf(u.id),cs=pathCids(u.id),ow=pathOwn(u.id),ended=pathEnded(u.id),active=(cs.length||ow.length)&&!ended,add=P&&P.mode==='add';
 if(active){const items=[...cs.map(c=>({t:chById(c).title,i:chById(c).icon})),...ow.map(o=>({t:o.title,i:o.icon}))];
- return `${demoBar()}<div class="hd"><p class="logo">${esc(s.name)}</p><h1 style="font-size:30px;line-height:1.1;margin-top:10px">שלי</h1></div><div class="pad">${items.map(x=>`<div class="card row" style="padding:12px;border:2px solid var(--gold)"><span class="tile">${ic(x.i,24)}</span><span class="f1 r" style="font-size:16px">${esc(x.t)}</span><span class="okc">${ic('check',18,'#fff',2.8)}</span></div>`).join('')}<p class="row" style="justify-content:center;gap:8px;color:var(--mute);margin-top:8px" aria-label="נפתח אחרי 21 יום">${ic('lock',18,'#5B6B64')}<span style="direction:ltr">${Math.min(21,pathDay(P))} / 21</span></p></div>${nav('challenges')}`}
+ return `${demoBar()}<div class="hd"><p class="logo">${esc(s.name)}</p><h1 style="font-size:30px;line-height:1.1;margin-top:10px">האזור שלי</h1></div><div class="pad">${items.map(x=>`<div class="card row" style="padding:12px;border:2px solid var(--gold)"><span class="tile">${ic(x.i,24)}</span><span class="f1 r" style="font-size:16px">${esc(x.t)}</span><span class="okc">${ic('check',18,'#fff',2.8)}</span></div>`).join('')}<p class="row" style="justify-content:center;gap:8px;color:var(--mute);margin-top:8px" aria-label="נפתח אחרי 21 יום">${ic('lock',18,'#5B6B64')}<span style="direction:ltr">${Math.min(21,pathDay(P))} / 21</span></p></div>${nav('challenges')}`}
 if(!tmp.cart)tmp.cart=add?[...(P.keep||[]).filter(c=>chById(c)).map(c=>({k:'c:'+c,cid:c,title:chById(c).title,icon:chById(c).icon})),...(P.keepOwn||[]).map(o=>({...o,k:'o:'+o.id}))].slice(0,3):[];
 const cat=tmp.cat||'move',cart=tmp.cart,full=cart.length>=3,has=k=>cart.some(x=>x.k===k);
 const opts=[...chs().filter(c=>catOf(c)===cat).map(c=>({k:'c:'+c.id,act:'cartc',arg:c.id,title:c.title,icon:c.icon})),...(HAB[cat]||[]).map((t,n)=>({k:'o:'+cat+n,act:'cartt',arg:cat+'|'+n,title:t,icon:CATS.find(x=>x[0]===cat)[2]}))];
@@ -961,6 +970,7 @@ case'pick':{const b=bundles()[+id];if(!b)break;const P=pathOf(u.id)||{badges:[],
  for(const c of cids)if(!isIn(u.id,c)){db.members.push({uid:u.id,cid:c});W(live&&sb.from('memberships').insert({user_id:u.id,challenge_id:c}))}save();
  const hb=cids.map(chById).find(c=>c.kind==='habits'&&!planOf(u.id,c.id));if(hb){go('quiz',hb.id);break}go('home');toast('יאללה, 21 יום');break}
 case'cat':tmp.cat=id;render();break;
+case'rnow':view='report';tmp={};try{location.hash='report'}catch(e){}
 case'rpick':{const it=myItems(u.id).find(x=>x.key===id);if(!it)break;tmp.rk=id;if(it.c&&it.c.kind==='number'){tmp.rp='num';render();break}if(it.c&&it.c.kind==='habits'&&!planOf(u.id,it.cid)){go('quiz',it.cid);break}repMark(it);tmp.rp='photo';render();break}
 case'rpclear':tmp.simg=null;render();break;
 case'rpsave':{const it=myItems(u.id).find(x=>x.key===tmp.rk);if(!it)break;if(tmp.simg){const P=pathOf(u.id),d=Math.min(21,pathDay(P)),pid=newId(),txt=`יום ${d}`;imgs[pid]=tmp.simg;
