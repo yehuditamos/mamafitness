@@ -398,16 +398,15 @@ const demoBar=()=>db.demo&&!live?`<p class="demo">סטודיו לדוגמה: נ�
 
 /* ---------- screens ---------- */
 const V={};
-V.welcome=()=>`<div class="hd" style="padding:28px 20px 26px"><p class="logo">Fit Happens</p><h1 style="font-size:34px;line-height:1.08;margin-top:12px">אתגרים שעושים ביחד</h1><p class="sub" style="font-size:15px">בוחרות אתגר, מסמנות כל יום, ומעודדות אחת את השנייה בקבוצה.</p></div>
+V.welcome=()=>`<div class="hd" style="padding:28px 20px 26px"><p class="logo">Fit Happens</p><h1 style="font-size:34px;line-height:1.08;margin-top:12px">אתגרים שעושים ביחד</h1></div>
 <div class="pad">
-<button type="button" class="card row" data-go="join" style="text-align:start;cursor:pointer"><span class="tile">${ic('users',24)}</span><span class="f1"><span class="r" style="font-size:17px;display:block">קיבלתי קוד מהסטודיו שלי</span><span class="s">מצטרפות פעם אחת ונשארות מחוברות</span></span>${ic('fwd',20,'#5E5A52')}</button>
-<button type="button" class="card row" data-go="create" style="text-align:start;cursor:pointer"><span class="tile">${ic('store',24)}</span><span class="f1"><span class="r" style="font-size:17px;display:block">יש לי סטודיו, אני רוצה לפתוח</span><span class="s">חמישה אתגרים מוכנים, ואפשר לשנות הכל</span></span>${ic('fwd',20,'#5E5A52')}</button>
-<button type="button" class="btn o w" data-act="seed" style="margin-top:6px">לנסות עם סטודיו לדוגמה</button>
-<button type="button" class="s" data-act="emaillogin" style="background:none;border:0;text-decoration:underline;min-height:44px;cursor:pointer;width:100%">כבר נרשמתי עם מייל ואני בטלפון חדש</button>
-<p class="s" style="text-align:center">הסטודיו לדוגמה נשמר רק בטלפון הזה</p>
+<button type="button" class="card row" data-go="join" style="text-align:start;cursor:pointer"><span class="tile">${ic('users',24)}</span><span class="f1"><span class="r" style="font-size:17px;display:block">יש לי קוד</span></span>${ic('fwd',20,'#5E5A52')}</button>
+<button type="button" class="card row" data-go="create" style="text-align:start;cursor:pointer"><span class="tile">${ic('store',24)}</span><span class="f1"><span class="r" style="font-size:17px;display:block">פתיחת סטודיו</span></span>${ic('fwd',20,'#5E5A52')}</button>
+<button type="button" class="btn o w" data-act="seed" style="margin-top:6px">סטודיו לדוגמה</button>
+<button type="button" class="s" data-act="emaillogin" style="background:none;border:0;text-decoration:underline;min-height:44px;cursor:pointer;width:100%">כניסה עם מייל</button>
 </div>`;
 
-V.create=()=>`<div class="hd"><button type="button" class="bk" data-go="welcome" aria-label="חזרה">${ic('back',24,'#fff')}</button><h1 style="font-size:28px">פתיחת סטודיו</h1><p class="sub">אחרי זה תקבלי קוד וקישור לשלוח למתאמנות.</p></div>
+V.create=()=>`<div class="hd"><button type="button" class="bk" data-go="welcome" aria-label="חזרה">${ic('back',24,'#fff')}</button><h1 style="font-size:28px">פתיחת סטודיו</h1></div>
 <form class="pad" data-form="create">
 <label>שם הסטודיו<input id="c-studio" required maxlength="40" autocomplete="organization"></label>
 <label>השם שלך<input id="c-name" required maxlength="30" autocomplete="given-name"></label>
@@ -416,14 +415,14 @@ V.create=()=>`<div class="hd"><button type="button" class="bk" data-go="welcome"
 <button class="btn g w" type="submit">פתיחת הסטודיו</button>
 </form>`;
 
-V.join=()=>{const st=tmp.step||1;return `<div class="hd"><button type="button" class="bk" data-go="welcome" aria-label="חזרה">${ic('back',24,'#fff')}</button><h1 style="font-size:28px">הצטרפות לסטודיו</h1><p class="sub">את הקוד מקבלים מבעלת הסטודיו.</p></div>
+V.join=()=>{const st=tmp.step||1;return `<div class="hd"><button type="button" class="bk" data-go="welcome" aria-label="חזרה">${ic('back',24,'#fff')}</button><h1 style="font-size:28px">הצטרפות לסטודיו</h1></div>
 ${st===1?`<form class="pad" data-form="join1">
 <label>קוד הסטודיו<input id="j-code" required maxlength="10" dir="ltr" style="text-align:right;text-transform:uppercase" value="${esc(tmp.code||'')}" autocapitalize="characters"></label>
 <label>השם שלך<input id="j-name" required maxlength="30" autocomplete="given-name" value="${esc(tmp.name||'')}"></label>
 <label>מספר טלפון<input id="j-phone" required inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:right" placeholder="050-1234567" value="${esc(tmp.phone||'')}"></label>
 <p class="err" id="j-err" role="alert"></p>
 <button class="btn g w" type="submit">כניסה</button>
-<p class="s">לניסיון: הקוד של הסטודיו לדוגמה הוא MAMA21.</p>
+
 </form>`:`<form class="pad" data-form="join2">
 <label>קוד אימות<input id="j-otp" required inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr" style="text-align:center;font-size:22px;letter-spacing:6px"></label>
 <p class="err" id="j-err" role="alert"></p>
@@ -431,7 +430,7 @@ ${st===1?`<form class="pad" data-form="join1">
 <p class="s">בגרסת ההדגמה לא נשלח SMS. הקוד הוא 1234.</p>
 </form>`}`};
 
-V.email=()=>`<div class="hd"><button type="button" class="bk" data-go="welcome" aria-label="חזרה">${ic('back',24,'#fff')}</button><h1 style="font-size:28px">כניסה עם מייל</h1><p class="sub">נכנסים פעם אחת ונשארות מחוברות בטלפון הזה.</p></div>
+V.email=()=>`<div class="hd"><button type="button" class="bk" data-go="welcome" aria-label="חזרה">${ic('back',24,'#fff')}</button><h1 style="font-size:28px">כניסה עם מייל</h1></div>
 ${!em.sent?`<form class="pad" data-form="email">
 <label>כתובת המייל שלך<input id="m-email" type="email" required autocomplete="email" inputmode="email" dir="ltr" style="text-align:right" value="${esc(em.email||'')}"></label>
 <p class="err" id="m-err" role="alert"></p>
@@ -440,7 +439,7 @@ ${!em.sent?`<form class="pad" data-form="email">
 <p class="err" id="m-err" role="alert"></p><button class="btn g w" type="submit">כניסה</button></form>
 <button type="button" class="btn o w" data-act="resend" style="border-width:1px;font-weight:500;margin-top:12px">שליחה מחדש או מייל אחר</button></div>`}`;
 
-V.created=()=>{const s=studio();return `<div class="hd"><p class="logo">${esc(s.name)}</p><h1 style="font-size:28px;margin-top:8px">הסטודיו פתוח</h1><p class="sub">שלחי למתאמנות את הקוד. כל אחת נכנסת פעם אחת ונשארת מחוברת.</p></div>
+V.created=()=>{const s=studio();return `<div class="hd"><p class="logo">${esc(s.name)}</p><h1 style="font-size:28px;margin-top:8px">הסטודיו פתוח</h1></div>
 <div class="pad"><p class="code">${esc(s.code)}</p>
 <button type="button" class="btn o w" data-act="copyinvite">${ic('copy',20)}העתקת הודעת הזמנה</button>
 <p class="s">כל מתאמנת שנכנסת עם הקוד רואה את האתגרים של הסטודיו שלך, והבנות בכל קבוצה רואות אחת את השנייה.</p>
