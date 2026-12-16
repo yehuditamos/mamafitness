@@ -181,7 +181,8 @@ nav button.on::after{background:#E9B24F}
 .cats button.on{background:#F0C46C;color:#0F4C3A;border-color:#F0C46C}
 .cats button.on span{background:rgba(15,76,58,.08)}
 .cartb{position:fixed;bottom:calc(80px + env(safe-area-inset-bottom,0px));left:0;right:0;max-width:408px;margin:0 auto;background:#0F4C3A;border-radius:24px;padding:10px;display:flex;gap:8px;align-items:center;box-shadow:0 12px 30px rgba(15,76,58,.3);z-index:6}
-.cartb .slot{width:48px;height:48px;border-radius:50%;border:2px dashed rgba(240,196,108,.45);flex:none;display:flex;align-items:center;justify-content:center;position:relative;background:none;padding:0}
+.cartb .upg{flex-basis:100%;padding:2px 2px 8px;border-bottom:1px solid rgba(240,196,108,.2);margin-bottom:2px;gap:8px;color:#fff}.upg p{color:#fff;font-size:14px;margin:4px 2px 10px;display:flex;gap:6px;align-items:center}.upb{display:flex;align-items:center;gap:8px;background:none;border:0;color:#F0C46C;font:inherit;font-size:14px;font-weight:600;padding:6px 2px;cursor:pointer;text-align:start}.upb svg{background:#F0C46C;border-radius:50%;padding:3px;box-sizing:content-box}.upx{background:none;border:0;color:rgba(255,255,255,.6);font:inherit;font-size:14px;padding:6px 4px;cursor:pointer}.cartb{flex-wrap:wrap}
+.slot{width:48px;height:48px;border-radius:50%;border:2px dashed rgba(240,196,108,.45);flex:none;display:flex;align-items:center;justify-content:center;position:relative;background:none;padding:0}
 .cartb .slot.on{border:0;background:rgba(255,255,255,.1);cursor:pointer;animation:pop .25s ease}
 .cartb .slot i{position:absolute;top:-3px;left:-3px;width:18px;height:18px;border-radius:50%;background:#F0C46C;display:flex;align-items:center;justify-content:center}
 .cartb .btn{min-height:48px}.cartb .btn[disabled]{opacity:.45}
@@ -311,7 +312,7 @@ const fmt=n=>Number(n||0).toLocaleString('he-IL');
 
 let db,mem=null,live=false;
 const blank=()=>({studios:{},users:{},members:[],logs:{},posts:[],stories:[],plans:{},checks:{},session:null,demo:false,v:2});
-const load=()=>{try{const s=localStorage.getItem(K);db=s?JSON.parse(s):blank()}catch(e){db=mem||blank()}};
+const load=()=>{try{const s=localStorage.getItem(K);db=s?JSON.parse(s):blank()}catch(e){db=mem||blank()}if(db.demo)demoPhotos()};
 const save=()=>{if(live)return;try{localStorage.setItem(K,JSON.stringify(db))}catch(e){mem=db;toast('הזיכרון בדפדפן מלא. תמונות גדולות לא יישמרו בגרסת ההדגמה.')}};
 
 const me=()=>db.session&&db.users[db.session];
@@ -338,11 +339,13 @@ sleep:['בלי מסך חצי שעה לפני השינה','הולכת לישון 
 mind:['3 דברים שאני מודה עליהם','10 דקות בלי טלפון','5 דקות נשימות','משפט טוב אחד על עצמי','5 דקות בחוץ, באוויר']};
 const pathOwn=id=>{const p=pathOf(id);return p&&p.own?p.own:[]};
 const ownDone=(id,d=today())=>(((pathOf(id)||{}).done||{})[d]||[]);
-function backfillPath(){const u=me();if(!u||pathOf(u.id))return;const cs=chs().filter(c=>!c.archived&&isIn(u.id,c.id)).slice(0,3).map(c=>c.id);if(!cs.length)return;
+function backfillPath(){const u=me();if(!u||pathOf(u.id))return;const cs=chs().filter(c=>!c.archived&&isIn(u.id,c.id)).slice(0,1).map(c=>c.id);if(!cs.length)return;
  let st=today();for(let k=20;k>0;k--){const d=addDays(today(),-k);if(cs.some(c=>val(u.id,c,d)>0)){st=d;break}}
  savePath(u,{cids:cs,own:[],done:{},start:st,title:'',icons:cs.map(c=>chById(c).icon),badges:[]})}
 const goalTxt=(u,it)=>{if(!it.c)return '';const c=it.c;if(c.kind==='weekly')return `${weekSum(u,c.id)}/${c.target}`;if(c.kind==='count'||c.kind==='number'){const n=Number(c.target).toLocaleString('en-US');return it.title.includes(n)?'':`${n}${c.unit?' '+c.unit:''}`}if(c.kind==='habits'){const pl=planOf(u,c.id);const n=pl?pl.habits.length:c.target;return `${((db.checks||{})[lk(u,c.id,today())]||[]).length}/${n}`}return ''};
-const myItems=id=>[...pathCids(id).map(c=>{const x=chById(c);return {key:'c:'+c,cid:c,c:x,title:x.title,icon:x.icon}}),...pathOwn(id).map(o=>({key:'h:'+o.id,tag:o.id,title:o.title,icon:o.icon}))];
+const myItems=id=>{const P=pathOf(id);const a=[...pathCids(id).map(c=>{const x=chById(c);return {key:'c:'+c,cid:c,c:x,title:x.title,icon:x.icon}}),...pathOwn(id).map(o=>({key:'h:'+o.id,tag:o.id,title:o.title,icon:o.icon}))];return P&&P.multi?a:a.slice(0,1)};
+const itemDoneOn=(id,it,d)=>it.cid?doneDay(id,it.c,d):ownDone(id,d).includes(it.tag);
+const dayGold=(u,d)=>{const its=myItems(u);return its.length?its.every(it=>itemDoneOn(u,it,d)):anyLog(u,d)};
 const itemDone=(id,it)=>it.cid?doneDay(id,it.c):ownDone(id).includes(it.tag);
 const postKey=p=>p.cid?'c:'+p.cid:'h:'+p.tag;
 const pathEnded=(id)=>{const p=pathOf(id),cs=pathCids(id),ow=pathOwn(id);if(!cs.length&&!ow.length)return false;const d=pathDay(p);return d>21||(d===21&&cs.every(c=>doneDay(id,chById(c)))&&ow.every(o=>ownDone(id).includes(o.id)))};
@@ -360,7 +363,7 @@ const tgt=(u,ch)=>ch.kind==='daily'?1:ch.kind==='habits'?((planOf(u,ch.id)||{}).
 const doneDay=(u,ch,d=today())=>ch.kind==='weekly'?weekSum(u,ch.id,d)>=ch.target:val(u,ch.id,d)>=tgt(u,ch);
 const dayNo=ch=>Math.min(ch.days,Math.max(1,diffDays(ch.start,today())+1));
 const anyLog=(u,d)=>ownDone(u,d).length>0||Object.keys(db.logs).some(k=>{const p=k.split('|');return p[0]===u&&p[2]===d&&db.logs[k]>0});
-const streak=u=>{let n=0,g=1,d=today();if(!anyLog(u,d))d=addDays(d,-1);for(;;){if(anyLog(u,d))n++;else if(g&&n&&anyLog(u,addDays(d,-1)))g=0;else break;d=addDays(d,-1)}return n};
+const streak=u=>{let n=0,g=1,d=today();if(!dayGold(u,d))d=addDays(d,-1);for(;;){if(dayGold(u,d))n++;else if(g&&n&&dayGold(u,addDays(d,-1)))g=0;else break;d=addDays(d,-1)}return n};
 const lastActive=u=>{let best=null;for(const k in db.logs){const p=k.split('|');if(p[0]===u&&db.logs[k]>0&&(!best||p[2]>best))best=p[2]}for(const p of db.posts)if(p.uid===u){const d=dstr(new Date(p.at));if(!best||d>best)best=d}return best};
 const pct=(a,b)=>Math.max(0,Math.min(100,Math.round(b?a/b*100:0)));
 const subtitle=ch=>({count:`${ch.target} ${ch.unit} ביום`,number:`${fmt(ch.target)} ${ch.unit} ביום`,daily:'כל יום',weekly:`${ch.target} ${ch.unit} בשבוע`,habits:'תכנית אישית לפי שאלון'}[ch.kind])+` · ${ch.days} יום`;
@@ -433,6 +436,14 @@ const newCode=name=>{const base=(name.replace(/[^A-Za-z]/g,'').slice(0,4)||'FIT'
 
 const photo=(kind)=>{const s=kind==='bottle'?`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 358 220"><rect width="358" height="220" fill="#F1E7D6"/><rect x="200" y="20" width="120" height="100" rx="6" fill="#CFE3EE" stroke="#E2D4BC" stroke-width="6"/><path d="M260 20v100M200 70h120" stroke="#E2D4BC" stroke-width="4"/><rect y="156" width="358" height="64" fill="#B98C5E"/><rect y="156" width="358" height="6" fill="#CFA478"/><ellipse cx="128" cy="160" rx="34" ry="5" fill="#8E6842"/><rect x="104" y="62" width="48" height="98" rx="14" fill="#9FC9E3"/><rect x="104" y="62" width="18" height="98" rx="9" fill="#C3DFEF"/><rect x="112" y="96" width="32" height="60" rx="9" fill="#6FAED6"/><rect x="114" y="46" width="28" height="18" rx="5" fill="#0F4C3A"/><path d="M184 112h32l-4 48h-24z" fill="#DCEDF6" stroke="#A9CFE4" stroke-width="2"/><path d="M186.5 128h27l-2.6 32h-21.8z" fill="#8EC1E0"/><path d="M44 160c-4-22 4-36 14-42M58 160c2-20 12-30 22-34" stroke="#4E8A5A" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M36 144h40l-5 18H41z" fill="#0F4C3A"/></svg>`:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 358 220"><rect width="358" height="220" fill="#F4D9B8"/><circle cx="270" cy="70" r="34" fill="#F7B267"/><path d="M0 150c60-30 120-30 180 0s120 30 178 0v70H0z" fill="#C9A27A"/><path d="M0 175c70-20 140-20 210 0s100 15 148 0v45H0z" fill="#A9825B"/><path d="M120 214c-10-60 6-120 40-160" stroke="#E8DCC8" stroke-width="10" fill="none" stroke-linecap="round"/><g transform="translate(150 150) rotate(-12)"><path d="M0 20c0-12 8-20 22-20l20 4c10 2 18 10 18 20v6H0z" fill="#0F4C3A"/><path d="M0 30h60v6H0z" fill="#F0C46C"/></g></svg>`;return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)};
 
+const UPH=(id,st)=>`https://images.unsplash.com/${id}?auto=format&fit=crop&q=70&${st?'w=720&h=1280':'w=900&h=1100'}`;
+const PH={mirror:'photo-1733685372797-112de3c3dc42',gym:'photo-1742522197044-8596f75b0aaf',watch:'photo-1659366100463-9e29a63adcc2',walk:'photo-1428790031246-698d71b6fe3f',bottle:'photo-1740905328413-a2d11b9ec7fb',class:'photo-1658314755811-73c806249f31',salad:'photo-1580916846078-19be39005e32'};
+function demoPhotos(){if(db.ph2)return;const sv=x=>typeof x==='string'&&x.startsWith('data:image/svg');const SK={mirror:'mirror',pulse:'watch',arrived:'class',day:'walk'};
+ (db.stories||[]).forEach((t,i)=>{if(sv(t.img))t.img=UPH(PH[t.kind==='arrived'&&i%2?'gym':(SK[t.kind]||'gym')],1)});
+ const P=['bottle','walk','salad','gym','watch','class'];(db.posts||[]).forEach((p,i)=>{if(sv(p.img))p.img=UPH(PH[chById(p.cid)?.icon==='drop'?'bottle':chById(p.cid)?.icon==='steps'?'walk':P[i%P.length]])});
+ const st=chs().find(c=>c.icon==='steps'),ms=Object.values(db.users).filter(u=>u.role==='member');const now=Date.now();
+ if(st&&ms.length>3)db.posts.push({id:uid(),sid:studio().id,cid:st.id,uid:ms[0].id,text:'',img:UPH(PH.watch),at:now-40*6e4,cheers:[ms[2].id,ms[3].id],comments:[]},{id:uid(),sid:studio().id,cid:st.id,uid:ms[2].id,text:'',img:UPH(PH.gym),at:now-2*36e5,cheers:[ms[0].id,ms[1].id,ms[3].id],comments:[]});
+ db.ph2=1;try{localStorage.setItem(K,JSON.stringify(db))}catch(e){}}
 function seed(){
 db=blank();db.demo=true;
 const start=addDays(today(),-8);
@@ -461,21 +472,26 @@ us.forEach((u,i)=>{
   if(isIn(u.id,tone.id)&&r()>.25)db.logs[lk(u.id,tone.id,day)]=1+Math.floor(r()*3);}
 });
 db.members.push({uid:owner.id,cid:water.id},{uid:owner.id,cid:steps.id});
-for(let d=-6;d<0;d++){db.logs[lk(owner.id,water.id,addDays(today(),d))]=8;db.logs[lk(owner.id,steps.id,addDays(today(),d))]=9000+d*300}
-db.path={[owner.id]:{cids:[steps.id,water.id],own:[{id:'food0',title:'בלי מתוק אחרי 20:00',icon:'bowl',cat:'food'}],done:Object.fromEntries([-6,-5,-4,-2,-1].map(k=>[addDays(today(),k),['food0']])),title:steps.title+' + '+water.title+' + בלי מתוק אחרי 20:00',icons:['steps','drop','bowl'],start,tasks:{},badges:[{t:'10 דקות מתיחות בבוקר',icons:['sun'],end:addDays(today(),-10)}]}};
+for(let d=-8;d<0;d++){db.logs[lk(owner.id,water.id,addDays(today(),d))]=8;if(d!==-3)db.logs[lk(owner.id,steps.id,addDays(today(),d))]=10200+Math.abs((d*137)%9)*210}
+db.path={[owner.id]:{cids:[steps.id],own:[],done:{},title:steps.title,icons:['steps'],start,tasks:{},badges:[{t:'10 דקות מתיחות בבוקר',icons:['sun'],end:addDays(today(),-10)}]}};
 db.logs[lk(owner.id,water.id,today())]=5;db.logs[lk(owner.id,steps.id,today())]=6240;
 const now=Date.now();
 db.stories=[
- {id:uid(),sid,uid:us[1].id,kind:'mirror',meta:{},img:sphoto('mirror'),at:now-35*6e4,rx:[{uid:us[0].id,e:'🔥'},{uid:us[3].id,e:'🔥'},{uid:us[4].id,e:'💪'}]},
- {id:uid(),sid,uid:us[2].id,kind:'pulse',meta:{bpm:'156'},img:sphoto('watch'),at:now-80*6e4,rx:[{uid:us[1].id,e:'💪'}]},
- {id:uid(),sid,uid:us[2].id,kind:'arrived',meta:{},img:sphoto('gym'),at:now-75*6e4,rx:[]},
- {id:uid(),sid,uid:us[5].id,kind:'day',meta:{day:12,title:'10,000 צעדים'},img:sphoto('walk'),at:now-3*36e5,rx:[{uid:us[2].id,e:'👏'}]},
- {id:uid(),sid,uid:us[7].id,kind:'arrived',meta:{},img:sphoto('gym'),at:now-5*36e5,rx:[]}];
+ {id:uid(),sid,uid:us[1].id,kind:'mirror',meta:{},img:UPH(PH.mirror,1),at:now-35*6e4,rx:[{uid:us[0].id,e:'🔥'},{uid:us[3].id,e:'🔥'},{uid:us[4].id,e:'💪'}]},
+ {id:uid(),sid,uid:us[2].id,kind:'pulse',meta:{bpm:'156'},img:UPH(PH.watch,1),at:now-80*6e4,rx:[{uid:us[1].id,e:'💪'}]},
+ {id:uid(),sid,uid:us[2].id,kind:'arrived',meta:{},img:UPH(PH.gym,1),at:now-75*6e4,rx:[]},
+ {id:uid(),sid,uid:us[5].id,kind:'day',meta:{day:12,title:'10,000 צעדים'},img:UPH(PH.walk,1),at:now-3*36e5,rx:[{uid:us[2].id,e:'👏'}]},
+ {id:uid(),sid,uid:us[7].id,kind:'arrived',meta:{},img:UPH(PH.class,1),at:now-5*36e5,rx:[]}];
 db.posts.push(
- {id:uid(),sid,cid:water.id,uid:us[0].id,text:'סיימתי בקבוק שני לפני הצהריים, והילדים שתו איתי.',img:photo('bottle'),at:now-20*6e4,cheers:[us[1].id,us[2].id,us[3].id,us[5].id],comments:[{uid:us[1].id,text:'אלופה! מחר אני מנסה באותה שעה',at:now-15*6e4},{uid:us[2].id,text:'הילדים ששותים איתך זה הכי',at:now-9*6e4}]},
+ {id:uid(),sid,cid:water.id,uid:us[0].id,text:'סיימתי בקבוק שני לפני הצהריים, והילדים שתו איתי.',img:UPH(PH.bottle),at:now-20*6e4,cheers:[us[1].id,us[2].id,us[3].id,us[5].id],comments:[{uid:us[1].id,text:'אלופה! מחר אני מנסה באותה שעה',at:now-15*6e4},{uid:us[2].id,text:'הילדים ששותים איתך זה הכי',at:now-9*6e4}]},
  {id:uid(),sid,cid:water.id,uid:us[4].id,type:'win',text:'9 ימים ברצף',sub:'השלימה 8 מתוך 8 כל יום מתחילת האתגר',at:now-65*6e4,cheers:us.slice(0,7).map(u=>u.id),comments:[]},
- {id:uid(),sid,cid:steps.id,uid:us[3].id,text:'הליכה עם העגלה עד הים וחזרה. 11,200 צעדים והשמש עוד לא שקעה.',img:photo('walk'),at:now-3*36e5,cheers:[us[0].id,us[6].id],comments:[{uid:us[6].id,text:'איזה נוף!',at:now-2*36e5}]});
-db.session=owner.id;save();
+ {id:uid(),sid,cid:steps.id,uid:us[3].id,text:'הליכה עם העגלה עד הים וחזרה. 11,200 צעדים והשמש עוד לא שקעה.',img:UPH(PH.walk),at:now-3*36e5,cheers:[us[0].id,us[6].id],comments:[{uid:us[6].id,text:'איזה נוף!',at:now-2*36e5}]});
+db.posts.push(
+ {id:uid(),sid,cid:steps.id,uid:us[0].id,text:'',img:UPH(PH.watch),at:now-40*6e4,cheers:[us[2].id,us[3].id,us[4].id],comments:[]},
+ {id:uid(),sid,cid:steps.id,uid:us[2].id,text:'',img:UPH(PH.gym),at:now-2*36e5,cheers:[us[0].id,us[1].id,us[5].id,us[6].id],comments:[{uid:us[0].id,text:'🔥🔥',at:now-100*6e4}]},
+ {id:uid(),sid,cid:steps.id,uid:us[6].id,text:'',img:UPH(PH.class),at:now-6*36e5,cheers:[us[1].id,us[2].id],comments:[]},
+ {id:uid(),sid,cid:nutri.id,uid:us[4].id,text:'',img:UPH(PH.salad),at:now-90*6e4,cheers:[us[0].id,us[3].id],comments:[]});
+db.ph2=1;db.session=owner.id;save();
 }
 
 
@@ -718,7 +734,7 @@ const h=new Date().getHours();const hi=h<12?'בוקר טוב':h<18?'צהריים
 const keys=items.map(x=>x.key);const posts=db.posts.filter(p=>p.sid===u.studioId&&keys.includes(postKey(p))).sort((a,b)=>b.at-a.at);
 const R=54,L=2*Math.PI*R,gap=n>1?8:0,seg=n?(L-gap*n)/n:L;
 const ring=n?items.map((it,k)=>`<circle cx="64" cy="64" r="${R}" fill="none" stroke="${itemDone(u.id,it)?'#F0C46C':'rgba(255,255,255,.18)'}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${seg} ${L-seg}" stroke-dashoffset="${-k*(seg+gap)}" transform="rotate(-90 64 64)"/>`).join(''):'';
-return `${demoBar()}<div class="hd hh"><div class="row sp"><div><p class="hi">${hi},</p><h1>${esc(u.name)}</h1></div></div>${day?(()=>{const t=today(),on=x=>anyLog(u.id,x);return `<button type="button" class="d21" data-act="why21" aria-expanded="${!!tmp.why21}" aria-label="יום ${day} מתוך 21">${[...Array(21)].map((_,k)=>{const x=addDays(P.start,k);return `<i class="${on(x)?'on':x<t?'m':''}${x===t?' t':''}"></i>`}).join('')}</button>`})():''}${badgeRow(P)}
+return `${demoBar()}<div class="hd hh"><div class="row sp"><div><p class="hi">${hi},</p><h1>${esc(u.name)}</h1></div></div>${day?(()=>{const t=today(),on=x=>dayGold(u.id,x);return `<button type="button" class="d21" data-act="why21" aria-expanded="${!!tmp.why21}" aria-label="יום ${day} מתוך 21">${[...Array(21)].map((_,k)=>{const x=addDays(P.start,k);return `<i class="${on(x)?'on':x<t?'m':''}${x===t?' t':''}"></i>`}).join('')}</button>`})():''}${badgeRow(P)}
 ${tmp.why21?`<div class="why21" style="margin-top:14px"><p class="r">21 יום זה ההתחלה, לא הסוף.</p><p>המספר הגיע מד״ר מקסוול מולץ, 1960: הוא ראה שלוקח לפחות כ־21 יום להתרגל לשינוי.</p><p>מחקר של UCL מ־2009 מצא שהרגל חדש נבנה בממוצע תוך 66 יום, ואצל כל אחת זה שונה.</p></div>`:''}</div>
 ${stripHTML()}
 <div class="pad" style="padding-top:6px">${coachUnread&&coachNote&&coachProf?`<button type="button" class="card row" data-go="coach" style="text-align:start;cursor:pointer;border-color:var(--gold)"><span class="cav sm" aria-hidden="true">${coachProf.avatar}</span><span class="f1 s" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(coachNote)}</span>${ic('fwd',20,'#5E5A52')}</button>`:''}
@@ -753,14 +769,14 @@ V.challenges=()=>{const u=me(),s=studio(),P=pathOf(u.id),cs=pathCids(u.id),ow=pa
 if(active){const items=[...cs.map(c=>({t:chById(c).title,i:chById(c).icon})),...ow.map(o=>({t:o.title,i:o.icon}))];
  return `${demoBar()}<div class="hd"><p class="logo">${esc(s.name)}</p><h1 style="font-size:30px;line-height:1.1;margin-top:10px">האזור שלי</h1></div><div class="pad">${items.map(x=>`<div class="card row" style="padding:12px;border:2px solid var(--gold)"><span class="tile">${ic(x.i,24)}</span><span class="f1 r" style="font-size:16px">${esc(x.t)}</span><span class="okc">${ic('check',18,'#fff',2.8)}</span></div>`).join('')}<p class="row" style="justify-content:center;gap:8px;color:var(--mute);margin-top:8px" aria-label="נפתח אחרי 21 יום">${ic('lock',18,'#5B6B64')}<span style="direction:ltr">${Math.min(21,pathDay(P))} / 21</span></p></div>${nav('challenges')}`}
 if(!tmp.cart)tmp.cart=add?[...(P.keep||[]).filter(c=>chById(c)).map(c=>({k:'c:'+c,cid:c,title:chById(c).title,icon:chById(c).icon})),...(P.keepOwn||[]).map(o=>({...o,k:'o:'+o.id}))].slice(0,3):[];
-const cat=tmp.cat||'move',cart=tmp.cart,full=cart.length>=3,has=k=>cart.some(x=>x.k===k);
+const cat=tmp.cat||'move',cart=tmp.cart,cap=add?3:tmp.up?2:1,full=cap>1&&cart.length>=cap,has=k=>cart.some(x=>x.k===k);
 const opts=[...chs().filter(c=>catOf(c)===cat).map(c=>({k:'c:'+c.id,act:'cartc',arg:c.id,title:c.title,icon:c.icon})),...(HAB[cat]||[]).map((t,n)=>({k:'o:'+cat+n,act:'cartt',arg:cat+'|'+n,title:t,icon:CATS.find(x=>x[0]===cat)[2]}))];
 const row=o=>{const on=has(o.k),off=full&&!on;return `<button type="button" class="card row opt" data-act="${o.act}" data-arg="${esc(o.arg)}" aria-pressed="${on}" ${off?'disabled':''} style="padding:12px;text-align:start;width:100%;cursor:pointer;${on?'border:2px solid var(--gold)':''}${off?';opacity:.4':''}"><span class="tile" style="width:44px;height:44px">${ic(o.icon,22)}</span><span class="f1 r" style="font-size:16px;line-height:1.25">${esc(o.title)}</span><span class="okc${on?'':' no'}">${on?ic('check',18,'#fff',2.8):ic('plus',16,'#5B6B64',2.4)}</span></button>`};
-return `${demoBar()}<div class="hd"><p class="logo">${esc(s.name)}</p><h1 style="font-size:30px;line-height:1.1;margin-top:10px">${add?'מה מוסיפים?':'בוחרות עד 3'}</h1>
+return `${demoBar()}<div class="hd"><p class="logo">${esc(s.name)}</p><h1 style="font-size:30px;line-height:1.1;margin-top:10px">${add?'מה מוסיפים?':'האתגר שלך'}</h1>
 <div class="cats" role="tablist">${CATS.map(([k,l,i])=>`<button type="button" role="tab" aria-selected="${k===cat}" class="${k===cat?'on':''}" data-act="cat" data-arg="${k}"><span>${ic(i,26,k===cat?'#0F4C3A':'#F0C46C',2)}</span>${l}</button>`).join('')}</div></div>
 <div class="pad" style="padding-bottom:110px">${opts.map(row).join('')}
 <div class="card row" style="padding:10px 12px;${full?'opacity:.4':''}"><span class="tile" style="width:44px;height:44px">${ic('plus',22)}</span><input id="own-t" class="f1" maxlength="60" placeholder="משלי" aria-label="אתגר משלי" ${full?'disabled':''} style="min-width:0"><button type="button" class="btn g sm" data-act="cartown" ${full?'disabled':''}>הוספה</button></div></div>
-<div class="cartb" aria-label="נבחרו ${cart.length} מתוך 3">${[0,1,2].map(n=>{const x=cart[n];return x?`<button type="button" class="slot on" data-act="cartx" data-arg="${esc(x.k)}" aria-label="הסרה: ${esc(x.title)}">${ic(x.icon,22,'#F0C46C',2)}<i>${ic('x',10,'#0F4C3A',3)}</i></button>`:'<span class="slot"></span>'}).join('')}<button type="button" class="btn g f1" data-act="cartgo" ${cart.length?'':'disabled'}>יאללה, 21 יום</button></div>${nav('challenges')}`};
+<div class="cartb" aria-label="נבחרו ${cart.length} מתוך ${cap}">${!add&&cart.length===1&&!tmp.up&&!tmp.noup?(tmp.upw?`<div class="upg"><p class="r">${ic('info',16,'#F0C46C',2.2)} יום ייחשב בוצע רק אם עמדת בשתיהן</p><div class="row" style="gap:8px"><button type="button" class="btn g sm f1" data-act="upgo">יאללה, שתיים</button><button type="button" class="btn o sm" data-act="upno">עוד לא</button></div></div>`:`<div class="upg row"><button type="button" class="upb f1" data-act="upw">${ic('plus',16,'#0F4C3A',2.6)}<span>להוסיף עוד התחייבות?</span></button><button type="button" class="upx" data-act="upno">עוד לא</button></div>`):''}${[...Array(cap).keys()].map(n=>{const x=cart[n];return x?`<button type="button" class="slot on" data-act="cartx" data-arg="${esc(x.k)}" aria-label="הסרה: ${esc(x.title)}">${ic(x.icon,22,'#F0C46C',2)}<i>${ic('x',10,'#0F4C3A',3)}</i></button>`:'<span class="slot"></span>'}).join('')}<button type="button" class="btn g f1" data-act="cartgo" ${cart.length?'':'disabled'}>יאללה, 21 יום</button></div>${nav('challenges')}`};
 
 function checkin(u,c){const v=val(u.id,c.id);const done=doneDay(u.id,c);
 if(c.kind==='habits'){const pl=planOf(u.id,c.id);if(!pl)return `<button type="button" class="btn g w" data-go="quiz" data-arg="${c.id}">${ic('list',20,'#0F4C3A')}בניית התכנית שלי</button>`;
@@ -843,7 +859,6 @@ ${pl.tips.length?`<section class="card"><h2 style="font-size:17px">טיפים ב
 V.profile=()=>{const u=me(),s=studio();const mine=chs().filter(c=>isIn(u.id,c.id));
 return `${demoBar()}<div class="hd"><div class="row">${av(u,56)}<div><h1 style="font-size:26px">${esc(u.name)}</h1><p class="sub" style="margin-top:2px">${esc(s.name)}${u.role==='owner'?' · בעלת הסטודיו':''}</p></div></div></div>
 <div class="pad">
-${myStats(u)}
 ${u.role==='owner'?`<button type="button" class="card row" data-go="admin" style="text-align:start;cursor:pointer"><span class="tile">${ic('gear',24)}</span><span class="f1 r" style="font-size:16px">ניהול הסטודיו</span>${ic('fwd',20,'#5E5A52')}</button>`:''}
 ${live&&authUser&&authUser.is_anonymous?`<p class="s">החשבון שלך שמור בטלפון הזה. אם תצאי, לא תהיה דרך לחזור אליו.</p>`:''}
 <button type="button" class="btn o w" data-act="logout">${tmp.sure==='out'?'לחיצה נוספת ליציאה':'יציאה מהחשבון'}</button>
@@ -982,11 +997,14 @@ case'cartc':case'cartt':case'cartown':{const c=tmp.cart=tmp.cart||[];let it;
  if(a.dataset.act==='cartc'){const x=chById(id);if(!x)break;it={k:'c:'+id,cid:id,title:x.title,icon:x.icon}}
  else if(a.dataset.act==='cartt'){const [k,n]=id.split('|');const t=(HAB[k]||[])[+n];if(!t)break;it={k:'o:'+k+n,id:k+n,title:t,icon:CATS.find(x=>x[0]===k)[2],cat:k}}
  else{const el=document.getElementById('own-t');const t=(el&&el.value||'').trim().slice(0,60);if(!t){el&&el.focus();break}const k=tmp.cat||'move',oid='u'+Date.now().toString(36);it={k:'o:'+oid,id:oid,title:t,icon:CATS.find(x=>x[0]===k)[2],cat:k}}
- const i=c.findIndex(x=>x.k===it.k);if(i>=0)c.splice(i,1);else if(c.length<3)c.push(it);else{toast('עד 3');break}
+ const cap=(pathOf(u.id)||{}).mode==='add'?3:tmp.up?2:1;const i=c.findIndex(x=>x.k===it.k);if(i>=0)c.splice(i,1);else if(c.length<cap)c.push(it);else if(cap===1)c.splice(0,1,it);else{toast('עד '+cap);break}
  const y=window.scrollY;render();window.scrollTo(0,y);break}
+case'upw':tmp.upw=true;{const y=window.scrollY;render();window.scrollTo(0,y)}break;
+case'upgo':tmp.up=true;tmp.upw=false;{const y=window.scrollY;render();window.scrollTo(0,y)}break;
+case'upno':tmp.noup=true;tmp.upw=false;{const y=window.scrollY;render();window.scrollTo(0,y)}break;
 case'cartx':{tmp.cart=(tmp.cart||[]).filter(x=>x.k!==id);const y=window.scrollY;render();window.scrollTo(0,y);break}
 case'cartgo':{const cart=tmp.cart||[];if(!cart.length)break;const P=pathOf(u.id)||{badges:[],tasks:{}};const cids=cart.filter(x=>x.cid).map(x=>x.cid),own=cart.filter(x=>!x.cid).map(x=>({id:x.id,title:x.title,icon:x.icon,cat:x.cat}));
- savePath(u,{...P,cids,own,title:cart.map(x=>x.title).join(' + '),icons:cart.map(x=>x.icon),start:today(),mode:null,keep:null,keepOwn:null,tasks:{},done:{}});
+ savePath(u,{...P,multi:P.mode==='add'||cart.length>1,cids,own,title:cart.map(x=>x.title).join(' + '),icons:cart.map(x=>x.icon),start:today(),mode:null,keep:null,keepOwn:null,tasks:{},done:{}});
  for(const c of cids)if(!isIn(u.id,c)){db.members.push({uid:u.id,cid:c});W(live&&sb.from('memberships').insert({user_id:u.id,challenge_id:c}))}save();
  const hb=cids.map(chById).find(c=>c.kind==='habits'&&!planOf(u.id,c.id));if(hb){go('quiz',hb.id);break}go('home');toast('יאללה, 21 יום');break}
 case'owndo':{const P=pathOf(u.id);if(!P)break;const d=Object.assign({},P.done||{}),t=today(),l=[...(d[t]||[])];const i=l.indexOf(id);if(i>=0)l.splice(i,1);else l.push(id);d[t]=l;
