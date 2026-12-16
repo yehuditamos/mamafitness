@@ -127,6 +127,7 @@ nav{background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(12px);backdrop
 nav button.on::after{background:#E9B24F}
 .bub.ai{background:#fff;border-color:#DFE8E2}
 /* home+report */
+.d21{display:flex;flex-direction:row;gap:4px;margin-top:14px;background:none;border:0;padding:0;cursor:pointer;direction:rtl}.d21 i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.12)}.d21 i.on{background:#F0C46C}.d21 i.m{background:rgba(214,214,206,.38)}.d21 i.t{box-shadow:0 0 0 2px #fff}
 .hh .hi{font-size:15px;color:#D7E6DE}.hh h1{font-size:30px;line-height:1.1}
 .dayp{background:rgba(255,255,255,.1);border:1px solid rgba(240,196,108,.35);color:#F0C46C;border-radius:20px;padding:6px 12px;font:inherit;font-size:14px;direction:ltr;cursor:pointer}.dayp b{font-size:18px}
 .flm{display:inline-flex;align-items:center;gap:4px;color:#F0C46C;font-weight:800;font-size:18px}
@@ -708,7 +709,7 @@ const h=new Date().getHours();const hi=h<12?'בוקר טוב':h<18?'צהריים
 const keys=items.map(x=>x.key);const posts=db.posts.filter(p=>p.sid===u.studioId&&keys.includes(postKey(p))).sort((a,b)=>b.at-a.at);
 const R=54,L=2*Math.PI*R,gap=n>1?8:0,seg=n?(L-gap*n)/n:L;
 const ring=n?items.map((it,k)=>`<circle cx="64" cy="64" r="${R}" fill="none" stroke="${itemDone(u.id,it)?'#F0C46C':'rgba(255,255,255,.18)'}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${seg} ${L-seg}" stroke-dashoffset="${-k*(seg+gap)}" transform="rotate(-90 64 64)"/>`).join(''):'';
-return `${demoBar()}<div class="hd hh"><div class="row sp"><div><p class="hi">${hi},</p><h1>${esc(u.name)}</h1></div><div class="row" style="gap:8px">${day?`<button type="button" class="dayp" data-act="why21" aria-expanded="${!!tmp.why21}" aria-label="יום ${day} מתוך 21"><b>${day}</b>/21</button>`:''}<span class="flm" aria-label="${st} ימים ברצף">${ic('flame',18,'#F0C46C',2)}${st}</span></div></div>${badgeRow(P)}
+return `${demoBar()}<div class="hd hh"><div class="row sp"><div><p class="hi">${hi},</p><h1>${esc(u.name)}</h1></div></div>${day?(()=>{const t=today(),on=x=>anyLog(u.id,x);return `<button type="button" class="d21" data-act="why21" aria-expanded="${!!tmp.why21}" aria-label="יום ${day} מתוך 21">${[...Array(21)].map((_,k)=>{const x=addDays(P.start,k);return `<i class="${on(x)?'on':x<t?'m':''}${x===t?' t':''}"></i>`}).join('')}</button>`})():''}${badgeRow(P)}
 ${tmp.why21?`<div class="why21" style="margin-top:14px"><p class="r">21 יום זה ההתחלה, לא הסוף.</p><p>המספר הגיע מד״ר מקסוול מולץ, 1960: הוא ראה שלוקח לפחות כ־21 יום להתרגל לשינוי.</p><p>מחקר של UCL מ־2009 מצא שהרגל חדש נבנה בממוצע תוך 66 יום, ואצל כל אחת זה שונה.</p></div>`:''}</div>
 ${stripHTML()}
 <div class="pad" style="padding-top:6px">${coachUnread&&coachNote&&coachProf?`<button type="button" class="card row" data-go="coach" style="text-align:start;cursor:pointer;border-color:var(--gold)"><span class="cav sm" aria-hidden="true">${coachProf.avatar}</span><span class="f1 s" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(coachNote)}</span>${ic('fwd',20,'#5E5A52')}</button>`:''}
