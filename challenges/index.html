@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fit Happens</title>
+<title>MamaFitness</title>
 <meta name="claude:search" content="Fit Happens: אפליקציית אתגרים לסטודיו כושר לנשים, בעברית. בעלת סטודיו פותחת סטודיו ומקבלת קוד הצטרפות, מתאמנות מצטרפות לאתגרים כמו שתיית מים או 10,000 צעדים, מסמנות התקדמות יומית ומשתפות תמונות, מחיאות כפיים ותגובות בפיד של כל קבוצה. עיצוב שחור וזהב בסגנון אפליקציית טלפון, גרסת הדגמה שנשמרת בדפדפן.">
 <meta name="theme-color" content="#0F4C3A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Fit Happens">
+<meta name="apple-mobile-web-app-title" content="MamaFitness">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap">
 <style>
@@ -258,10 +258,12 @@ span.rxb{font-size:15px;font-weight:700}
 .rxpop{position:fixed;left:50%;bottom:120px;font-size:64px;transform:translateX(-50%);z-index:60;pointer-events:none;animation:rxp .9s ease-out forwards}
 @keyframes rxp{0%{opacity:0;transform:translate(-50%,20px) scale(.6)}30%{opacity:1;transform:translate(-50%,-20px) scale(1.15)}100%{opacity:0;transform:translate(-50%,-120px) scale(1)}}
 @media(prefers-reduced-motion:reduce){.rxpop{animation:none;opacity:0}}
+.logo.brand{display:flex;align-items:center;gap:8px;direction:rtl;font-style:normal;text-transform:none}.logo.brand{font-size:16px}.logo.brand img{height:42px;width:auto;object-fit:contain}
+.lgpick{display:flex;justify-content:center;margin:4px 0 14px;cursor:pointer}.lgpick>span,.lgpick.sm{width:84px;height:84px;border-radius:50%;background:#F7FAF5;border:2px dashed #C9D6CC;display:grid;place-items:center;overflow:hidden}.lgpick img{width:100%;height:100%;object-fit:contain;padding:8px}.lgpick.sm{width:52px;height:52px;margin:0;border-style:solid}
 </style>
 </head>
 <body>
-<div id="app"><main id="main"><div class="hd"><p class="logo">Fit Happens</p><h1 style="font-size:30px;margin-top:10px">אתגרים שעושים ביחד</h1><p class="sub">טוען...</p></div></main></div>
+<div id="app"><main id="main"><div class="hd"><p class="logo brand"><img src="mf-logo.png" alt=""><span>MamaFitness</span></p><h1 style="font-size:30px;margin-top:10px">אתגרים שעושים ביחד</h1><p class="sub">טוען...</p></div></main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script>
 <script>
 {
@@ -317,6 +319,13 @@ const save=()=>{if(live)return;try{localStorage.setItem(K,JSON.stringify(db))}ca
 
 const me=()=>db.session&&db.users[db.session];
 const studio=()=>{const u=me();return u&&db.studios[u.studioId]};
+const MF=/mama\s*fitness|מאמא\s*פיטנס/i;
+const logoSrc=s=>{if(!s)return 'mf-logo.png';const l=s.logo||'';if(l.startsWith('data:image/'))return l;if(l==='brand:mf'||MF.test(s.name||''))return 'mf-logo.png';return ''};
+const brand=s=>{const src=logoSrc(s),nm=s?s.name:'MamaFitness';return `<p class="logo brand">${src?`<img src="${src}" alt="">`:''}<span>${esc(nm)}</span></p>`};
+function logoFile(file,cb){const img=new Image();const url=URL.createObjectURL(file);
+ img.onload=()=>{const m=256,r=Math.min(1,m/Math.max(img.width,img.height));const cv=document.createElement('canvas');cv.width=Math.round(img.width*r);cv.height=Math.round(img.height*r);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+  let d=cv.toDataURL('image/png');if(d.length>300000)d=cv.toDataURL('image/jpeg',.85);URL.revokeObjectURL(url);cb(d)};
+ img.onerror=()=>URL.revokeObjectURL(url);img.src=url}
 const chs=()=>{const s=studio();return s?s.challenges.filter(c=>!c.archived):[]};
 const chById=id=>{const s=studio();return s&&s.challenges.find(c=>c.id===id)};
 
@@ -517,7 +526,7 @@ async function pull(){
  if(!prof.length)return false;
  const since=addDays(today(),-60);
  const [st,pr,ct,ch,mb,lg,po,pl,ck,pa,sr]=await Promise.all([
-  rows(sb.from('studios').select('id,name,code,owner_id,created_at')),
+  rows(sb.from('studios').select('id,name,code,owner_id,created_at,logo')),
   rows(sb.from('profiles').select('id,studio_id,name,role')),
   rows(sb.from('contacts').select('id,phone')),
   rows(sb.from('challenges').select('id,studio_id,title,icon,kind,plan,target,unit,days,start_date,arbox,archived,sort,created_at').order('sort').order('created_at')),
@@ -534,7 +543,7 @@ async function pull(){
   inChunks(pids,ids=>rows(sb.from('comments').select('id,post_id,user_id,body,created_at').in('post_id',ids).order('created_at')))]):[[],[]];
  const n=blank();n.session=me_;n.path=pa.length?{[me_]:pa[0].data}:{};
  const phone=Object.fromEntries(ct.map(x=>[x.id,x.phone]));
- for(const x of st)n.studios[x.id]={id:x.id,name:x.name,code:x.code,ownerId:x.owner_id,createdAt:Date.parse(x.created_at),challenges:[]};
+ for(const x of st)n.studios[x.id]={id:x.id,name:x.name,code:x.code,logo:x.logo||null,ownerId:x.owner_id,createdAt:Date.parse(x.created_at),challenges:[]};
  for(const c of ch){const x=n.studios[c.studio_id];if(x)x.challenges.push({id:c.id,title:c.title,icon:c.icon,kind:c.kind,plan:c.plan||undefined,target:c.target,unit:c.unit||'',days:c.days,start:c.start_date,arbox:c.arbox,archived:c.archived})}
  for(const x of pr)n.users[x.id]={id:x.id,name:x.name,studioId:x.studio_id,role:x.role,phone:phone[x.id]||''};
  n.members=mb.map(m=>({uid:m.user_id,cid:m.challenge_id}));
@@ -559,7 +568,7 @@ async function fetchImgs(){if(imgBusy||!live||!sb)return;imgBusy=true;try{
 async function signIn(){const {data:{session}}=await sb.auth.getSession();if(session)return true;
  const {error}=await sb.auth.signInAnonymously();return !error}
 async function finishPending(){const x=getPending();if(!x)return null;
- try{if(x.mode==='create'){const {error}=await sb.rpc('create_studio',{p_studio:x.studio,p_name:x.name,p_phone:x.phone});if(error)throw error}
+ try{if(x.mode==='create'){const {error}=await sb.rpc('create_studio',{p_studio:x.studio,p_name:x.name,p_phone:x.phone});if(error)throw error;if(x.logo){try{const {data:{session}}=await sb.auth.getSession();await sb.from('studios').update({logo:x.logo}).eq('owner_id',session.user.id)}catch(e){console.warn(e)}}}
   else{const {error}=await sb.rpc('join_studio',{p_code:x.code,p_name:x.name,p_phone:x.phone});if(error)throw error}
   setPending(null);await pull();return x.mode}
  catch(e){const m=String(e&&e.message||e);setPending(null);if(m.includes('bad code'))return 'badcode';if(m.includes('already in a studio')){await pull();return 'already'}throw e}}
@@ -607,7 +616,7 @@ const storyGroups=()=>{const u=me(),g={};for(const s of storiesNow())(g[s.uid]=g
 const hhmm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
 const ddmm=t=>{const d=new Date(t);return d.getDate()+'.'+(d.getMonth()+1)};
 const ECG='M0 40 H70 L82 40 L90 14 L100 66 L110 4 L120 52 L128 40 H170 L180 40 L186 28 L194 52 L200 40 H300';
-function storyFace(st,src){const s=studio(),nm=esc((s&&s.name)||'Fit Happens'),m=st.meta||{};let k='';
+function storyFace(st,src){const s=studio(),nm=esc((s&&s.name)||'MamaFitness'),m=st.meta||{};let k='';
  if(st.kind==='mirror')k=`<i class="sty-fr"></i><div class="sty-b"><b class="sty-big">אחרי אימון</b><span class="sty-g">${hhmm(st.at)}</span></div>`;
  else if(st.kind==='pulse')k=`<div class="sty-b"><svg class="sty-ecg" viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true"><path d="${ECG}"/></svg><span class="sty-num">${esc(m.bpm||'—')}<small>BPM</small></span></div>`;
  else if(st.kind==='arrived')k=`<div class="sty-stamp"><span>הגעתי</span><small>${ddmm(st.at)}</small></div>`;
@@ -657,7 +666,7 @@ async function stBake(st,src){await (document.fonts&&document.fonts.ready);const
  const g0=x.createLinearGradient(0,0,0,H_);g0.addColorStop(0,'#16634C');g0.addColorStop(1,'#0B3A2C');x.fillStyle=g0;x.fillRect(0,0,W_,H_);
  if(src){const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});const r=Math.max(W_/im.width,H_/im.height),w=im.width*r,h=im.height*r;x.drawImage(im,(W_-w)/2,(H_-h)/2,w,h)}
  let gr=x.createLinearGradient(0,0,0,H_);gr.addColorStop(0,'rgba(8,40,30,.55)');gr.addColorStop(.22,'rgba(8,40,30,0)');gr.addColorStop(.55,'rgba(8,40,30,0)');gr.addColorStop(1,'rgba(8,40,30,.85)');x.fillStyle=gr;x.fillRect(0,0,W_,H_);
- const s=studio();const gold='#F0C46C';x.textAlign='center';x.fillStyle=gold;x.font='700 38px Heebo, sans-serif';x.letterSpacing='10px';x.fillText(((s&&s.name)||'Fit Happens').toUpperCase(),W_/2,140);x.letterSpacing='0px';
+ const s=studio();const gold='#F0C46C';x.textAlign='center';x.fillStyle=gold;x.font='700 38px Heebo, sans-serif';x.letterSpacing='10px';x.fillText(((s&&s.name)||'MamaFitness').toUpperCase(),W_/2,140);x.letterSpacing='0px';
  x.direction='rtl';const m=st.meta||{};
  if(st.kind==='mirror'){x.strokeStyle=gold;x.lineWidth=4;x.beginPath();x.roundRect(48,48,W_-96,H_-96,40);x.stroke();x.fillStyle='#fff';x.font='800 150px Heebo, sans-serif';x.fillText('אחרי אימון',W_/2,H_-300);x.fillStyle=gold;x.font='600 64px Heebo, sans-serif';x.fillText(hhmm(st.at),W_/2,H_-190)}
  else if(st.kind==='pulse'){x.save();x.translate(0,H_-560);x.scale(W_/300,3);x.strokeStyle=gold;x.lineWidth=1.6;x.lineJoin='round';x.stroke(new Path2D(ECG));x.restore();x.fillStyle='#fff';x.font='800 280px Heebo, sans-serif';x.direction='ltr';x.fillText(String(m.bpm||'—'),W_/2,H_-260);x.fillStyle=gold;x.font='700 60px Heebo, sans-serif';x.letterSpacing='12px';x.fillText('BPM',W_/2,H_-160);x.letterSpacing='0px'}
@@ -679,7 +688,7 @@ function stReact(e){const u=me();const {g}=storyGroups();const list=g[arg]||[];c
  if(!live)save();render();if(!has){const el=document.createElement('div');el.className='rxpop';el.textContent=e;document.body.appendChild(el);setTimeout(()=>el.remove(),900)}}
 function stDelete(id){db.stories=(db.stories||[]).filter(s=>s.id!==id);if(live)W(sb.from('stories').delete().eq('id',id));else save();const {g}=storyGroups();if(g[arg]&&g[arg].length){tmp.si=Math.min(tmp.si||0,g[arg].length-1);render()}else go('feed')}
 
-V.welcome=()=>`<div class="hd" style="padding:28px 20px 26px"><p class="logo">Fit Happens</p><h1 style="font-size:34px;line-height:1.08;margin-top:12px">אתגרים שעושים ביחד</h1><p class="s21">21 יום זה ההתחלה, לא הסוף.</p></div>
+V.welcome=()=>`<div class="hd" style="padding:28px 20px 26px">${brand(null)}<h1 style="font-size:34px;line-height:1.08;margin-top:12px">אתגרים שעושים ביחד</h1><p class="s21">21 יום זה ההתחלה, לא הסוף.</p></div>
 <div class="pad">
 <button type="button" class="card row" data-go="join" style="text-align:start;cursor:pointer"><span class="tile">${ic('users',24)}</span><span class="f1"><span class="r" style="font-size:17px;display:block">יש לי קוד</span></span>${ic('fwd',20,'#5E5A52')}</button>
 <button type="button" class="card row" data-go="create" style="text-align:start;cursor:pointer"><span class="tile">${ic('store',24)}</span><span class="f1"><span class="r" style="font-size:17px;display:block">פתיחת סטודיו</span></span>${ic('fwd',20,'#5E5A52')}</button>
@@ -689,6 +698,7 @@ V.welcome=()=>`<div class="hd" style="padding:28px 20px 26px"><p class="logo">Fi
 
 V.create=()=>`<div class="hd"><button type="button" class="bk" data-go="welcome" aria-label="חזרה">${ic('back',24,'#fff')}</button><h1 style="font-size:28px">פתיחת סטודיו</h1></div>
 <form class="pad" data-form="create">
+<label class="lgpick" aria-label="לוגו הסטודיו"><input type="file" accept="image/*" id="c-logo" hidden><span id="c-logo-prev">${tmp.clogo?`<img src="${tmp.clogo}" alt="">`:ic('plus',28,'#0F4C3A',2)}</span></label>
 <label>שם הסטודיו<input id="c-studio" required maxlength="40" autocomplete="organization"></label>
 <label>השם שלך<input id="c-name" required maxlength="30" autocomplete="given-name"></label>
 <label>מספר טלפון<input id="c-phone" required inputmode="tel" autocomplete="tel" placeholder="050-1234567" dir="ltr" style="text-align:right"></label>
@@ -720,10 +730,9 @@ ${!em.sent?`<form class="pad" data-form="email">
 <p class="err" id="m-err" role="alert"></p><button class="btn g w" type="submit">כניסה</button></form>
 <button type="button" class="btn o w" data-act="resend" style="border-width:1px;font-weight:500;margin-top:12px">שליחה מחדש או מייל אחר</button></div>`}`;
 
-V.created=()=>{const s=studio();return `<div class="hd"><p class="logo">${esc(s.name)}</p><h1 style="font-size:28px;margin-top:8px">הסטודיו פתוח</h1></div>
+V.created=()=>{const s=studio();return `<div class="hd">${brand(s)}<h1 style="font-size:28px;margin-top:8px">הסטודיו פתוח</h1></div>
 <div class="pad"><p class="code">${esc(s.code)}</p>
 <button type="button" class="btn o w" data-act="copyinvite">${ic('copy',20)}העתקת הודעת הזמנה</button>
-<p class="s">כל מתאמנת שנכנסת עם הקוד רואה את האתגרים של הסטודיו שלך, והבנות בכל קבוצה רואות אחת את השנייה.</p>
 <button type="button" class="btn g w" data-go="home">לאתגרים של הסטודיו</button></div>`};
 
 function myStats(u){const t=today();const p=pathOf(u.id),cs=pathCids(u.id);if(!p||(!cs.length&&!pathOwn(u.id).length))return '';const days=[...Array(21)].map((_,k)=>addDays(p.start,k));const on=d=>ownDone(u.id,d).length>0||cs.some(c=>val(u.id,c,d)>0||((db.checks||{})[lk(u.id,c,d)]||[]).length);const n=Math.min(21,pathDay(p));
@@ -734,7 +743,7 @@ const h=new Date().getHours();const hi=h<12?'בוקר טוב':h<18?'צהריים
 const keys=items.map(x=>x.key);const posts=db.posts.filter(p=>p.sid===u.studioId&&keys.includes(postKey(p))).sort((a,b)=>b.at-a.at);
 const R=54,L=2*Math.PI*R,gap=n>1?8:0,seg=n?(L-gap*n)/n:L;
 const ring=n?items.map((it,k)=>`<circle cx="64" cy="64" r="${R}" fill="none" stroke="${itemDone(u.id,it)?'#F0C46C':'rgba(255,255,255,.18)'}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${seg} ${L-seg}" stroke-dashoffset="${-k*(seg+gap)}" transform="rotate(-90 64 64)"/>`).join(''):'';
-return `${demoBar()}<div class="hd hh"><div class="row sp"><div><p class="hi">${hi},</p><h1>${esc(u.name)}</h1></div></div>${day?(()=>{const t=today(),on=x=>dayGold(u.id,x);return `<button type="button" class="d21" data-act="why21" aria-expanded="${!!tmp.why21}" aria-label="יום ${day} מתוך 21">${[...Array(21)].map((_,k)=>{const x=addDays(P.start,k);return `<i class="${on(x)?'on':x<t?'m':''}${x===t?' t':''}"></i>`}).join('')}</button>`})():''}${badgeRow(P)}
+return `${demoBar()}<div class="hd hh">${brand(studio())}<div class="row sp" style="margin-top:10px"><div><p class="hi">${hi},</p><h1>${esc(u.name)}</h1></div></div>${day?(()=>{const t=today(),on=x=>dayGold(u.id,x);return `<button type="button" class="d21" data-act="why21" aria-expanded="${!!tmp.why21}" aria-label="יום ${day} מתוך 21">${[...Array(21)].map((_,k)=>{const x=addDays(P.start,k);return `<i class="${on(x)?'on':x<t?'m':''}${x===t?' t':''}"></i>`}).join('')}</button>`})():''}${badgeRow(P)}
 ${tmp.why21?`<div class="why21" style="margin-top:14px"><p class="r">21 יום זה ההתחלה, לא הסוף.</p><p>המספר הגיע מד״ר מקסוול מולץ, 1960: הוא ראה שלוקח לפחות כ־21 יום להתרגל לשינוי.</p><p>מחקר של UCL מ־2009 מצא שהרגל חדש נבנה בממוצע תוך 66 יום, ואצל כל אחת זה שונה.</p></div>`:''}</div>
 ${stripHTML()}
 <div class="pad" style="padding-top:6px">${coachUnread&&coachNote&&coachProf?`<button type="button" class="card row" data-go="coach" style="text-align:start;cursor:pointer;border-color:var(--gold)"><span class="cav sm" aria-hidden="true">${coachProf.avatar}</span><span class="f1 s" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(coachNote)}</span>${ic('fwd',20,'#5E5A52')}</button>`:''}
@@ -767,12 +776,12 @@ function repMark(it,num){const u=me();if(it.tag){const P=pathOf(u.id);const d=Ob
  const c=it.c;if(c.kind==='count')setLog(c.id,Math.max(val(u.id,c.id),c.target));else if(c.kind==='number')setLog(c.id,num||c.target);else if(c.kind==='habits'){const pl=planOf(u.id,c.id);const arr=pl?pl.habits.map((_,i)=>i):[];db.checks=db.checks||{};db.checks[lk(u.id,c.id,today())]=arr;W(live&&sb.from('checks').upsert({user_id:u.id,challenge_id:c.id,day:today(),items:arr}));setLog(c.id,arr.length||c.target)}else setLog(c.id,1)}
 V.challenges=()=>{const u=me(),s=studio(),P=pathOf(u.id),cs=pathCids(u.id),ow=pathOwn(u.id),ended=pathEnded(u.id),active=(cs.length||ow.length)&&!ended,add=P&&P.mode==='add';
 if(active){const items=[...cs.map(c=>({t:chById(c).title,i:chById(c).icon})),...ow.map(o=>({t:o.title,i:o.icon}))];
- return `${demoBar()}<div class="hd"><p class="logo">${esc(s.name)}</p><h1 style="font-size:30px;line-height:1.1;margin-top:10px">האזור שלי</h1></div><div class="pad">${items.map(x=>`<div class="card row" style="padding:12px;border:2px solid var(--gold)"><span class="tile">${ic(x.i,24)}</span><span class="f1 r" style="font-size:16px">${esc(x.t)}</span><span class="okc">${ic('check',18,'#fff',2.8)}</span></div>`).join('')}<p class="row" style="justify-content:center;gap:8px;color:var(--mute);margin-top:8px" aria-label="נפתח אחרי 21 יום">${ic('lock',18,'#5B6B64')}<span style="direction:ltr">${Math.min(21,pathDay(P))} / 21</span></p></div>${nav('challenges')}`}
+ return `${demoBar()}<div class="hd">${brand(s)}<h1 style="font-size:30px;line-height:1.1;margin-top:10px">האזור שלי</h1></div><div class="pad">${items.map(x=>`<div class="card row" style="padding:12px;border:2px solid var(--gold)"><span class="tile">${ic(x.i,24)}</span><span class="f1 r" style="font-size:16px">${esc(x.t)}</span><span class="okc">${ic('check',18,'#fff',2.8)}</span></div>`).join('')}<p class="row" style="justify-content:center;gap:8px;color:var(--mute);margin-top:8px" aria-label="נפתח אחרי 21 יום">${ic('lock',18,'#5B6B64')}<span style="direction:ltr">${Math.min(21,pathDay(P))} / 21</span></p></div>${nav('challenges')}`}
 if(!tmp.cart)tmp.cart=add?[...(P.keep||[]).filter(c=>chById(c)).map(c=>({k:'c:'+c,cid:c,title:chById(c).title,icon:chById(c).icon})),...(P.keepOwn||[]).map(o=>({...o,k:'o:'+o.id}))].slice(0,3):[];
 const cat=tmp.cat||'move',cart=tmp.cart,cap=add?3:tmp.up?2:1,full=cap>1&&cart.length>=cap,has=k=>cart.some(x=>x.k===k);
 const opts=[...chs().filter(c=>catOf(c)===cat).map(c=>({k:'c:'+c.id,act:'cartc',arg:c.id,title:c.title,icon:c.icon})),...(HAB[cat]||[]).map((t,n)=>({k:'o:'+cat+n,act:'cartt',arg:cat+'|'+n,title:t,icon:CATS.find(x=>x[0]===cat)[2]}))];
 const row=o=>{const on=has(o.k),off=full&&!on;return `<button type="button" class="card row opt" data-act="${o.act}" data-arg="${esc(o.arg)}" aria-pressed="${on}" ${off?'disabled':''} style="padding:12px;text-align:start;width:100%;cursor:pointer;${on?'border:2px solid var(--gold)':''}${off?';opacity:.4':''}"><span class="tile" style="width:44px;height:44px">${ic(o.icon,22)}</span><span class="f1 r" style="font-size:16px;line-height:1.25">${esc(o.title)}</span><span class="okc${on?'':' no'}">${on?ic('check',18,'#fff',2.8):ic('plus',16,'#5B6B64',2.4)}</span></button>`};
-return `${demoBar()}<div class="hd"><p class="logo">${esc(s.name)}</p><h1 style="font-size:30px;line-height:1.1;margin-top:10px">${add?'מה מוסיפים?':'האתגר שלך'}</h1>
+return `${demoBar()}<div class="hd">${brand(s)}<h1 style="font-size:30px;line-height:1.1;margin-top:10px">${add?'מה מוסיפים?':'האתגר שלך'}</h1>
 <div class="cats" role="tablist">${CATS.map(([k,l,i])=>`<button type="button" role="tab" aria-selected="${k===cat}" class="${k===cat?'on':''}" data-act="cat" data-arg="${k}"><span>${ic(i,26,k===cat?'#0F4C3A':'#F0C46C',2)}</span>${l}</button>`).join('')}</div></div>
 <div class="pad" style="padding-bottom:110px">${opts.map(row).join('')}
 <div class="card row" style="padding:10px 12px;${full?'opacity:.4':''}"><span class="tile" style="width:44px;height:44px">${ic('plus',22)}</span><input id="own-t" class="f1" maxlength="60" placeholder="משלי" aria-label="אתגר משלי" ${full?'disabled':''} style="min-width:0"><button type="button" class="btn g sm" data-act="cartown" ${full?'disabled':''}>הוספה</button></div></div>
@@ -869,6 +878,7 @@ V.admin=()=>{const s=studio();const ms=Object.values(db.users).filter(x=>x.studi
 const rows=ms.map(m=>{const la=lastActive(m.id);const d=la?diffDays(la,today()):null;return {m,d}}).sort((a,b)=>(b.d??999)-(a.d??999));
 return `<div class="hd"><button type="button" class="bk" data-go="profile" aria-label="חזרה">${ic('back',24,'#fff')}</button><h1 style="font-size:28px">ניהול ${esc(s.name)}</h1></div>
 <div class="pad">
+<label class="card row lgrow" style="cursor:pointer"><input type="file" accept="image/*" id="a-logo" hidden><span class="lgpick sm">${logoSrc(s)?`<img src="${logoSrc(s)}" alt="">`:ic('plus',22,'#0F4C3A',2)}</span><span class="f1 r">${esc(s.name)}</span>${ic('camera',20,'#5E5A52')}</label>
 <section class="card"><h2 style="font-size:17px">קוד הצטרפות</h2><p class="code" style="margin:10px 0">${esc(s.code)}</p><button type="button" class="btn o w sm" data-act="copyinvite">${ic('copy',18)}העתקת הודעת הזמנה</button></section>
 <section class="card"><div class="row sp"><h2 style="font-size:17px">האתגרים</h2><button type="button" class="btn g sm" data-go="editch">${ic('plus',18,'#0F4C3A',2.2)}חדש</button></div>
 ${s.challenges.filter(c=>!c.archived).map(c=>`<div class="row" style="margin-top:12px"><span class="tile" style="width:40px;height:40px;border-radius:12px">${ic(c.icon,20)}</span><span class="f1"><span style="display:block;font-weight:700">${esc(c.title)}</span><span class="s">${membersOf(c.id).length} בנות · ${esc(subtitle(c))}</span></span><button type="button" class="btn o sm" data-go="editch" data-arg="${c.id}" style="border-width:1px">עריכה</button></div>`).join('')}</section>
@@ -896,7 +906,7 @@ ${arg?`<button type="button" class="btn o w" data-act="archive" data-arg="${c.id
 
 function render(){if(!db.session||!me()){if(!['welcome','create','join','email'].includes(view))view='welcome'}else if(['welcome','create','join','email'].includes(view))view='home';
 if(['admin','editch'].includes(view)&&me().role!=='owner')view='profile';
-if(db.session&&me()&&!coachProfLoaded)coachProfLoad();document.getElementById('main').innerHTML=(V[view]||V.home)();if(live)fetchImgs();}
+if(db.session&&me()&&!coachProfLoaded)coachProfLoad();document.getElementById('main').innerHTML=(V[view]||V.home)();const _s=db.session&&me()&&studio();document.title=_s?_s.name:'MamaFitness';if(live)fetchImgs();}
 
 
 let coachMsgs=[],coachBusy=false,coachLoaded=false,coachImg=null;
@@ -924,10 +934,10 @@ function coachDemo(q,img){const u=me();const m=(q||'').replace(/,/g,'').match(/\
  if(mine===2)return {ans:'מעולה. ומה בדרך כלל הכי עוצר אותך? זמן, עייפות, או משהו אחר?',logged:[]};
  return {ans:'הבנתי אותך. בסטודיו אמיתי אני זוכרת הכל ועונה לך באמת, ממש כמו צ׳אט, רק שמכיר אותך ואת האתגרים שלך.',logged:[]}}
 const COACH_ERR={no_key:'המאמנת עוד לא הופעלה. בעלת הסטודיו צריכה לחבר אותה, וזה כבר בדרך.',limit:'דיברנו המון היום 💚 נמשיך מחר.',bad_key:'משהו בחיבור של המאמנת לא תקין. בעלת הסטודיו כבר יכולה לבדוק.',busy:'המאמנת עמוסה רגע. נסי שוב עוד דקה.',auth:'צריך להתחבר מחדש כדי לדבר עם המאמנת.',bad_image:'לא הצלחתי לקרוא את התמונה. נסי צילום מסך אחר.'};
-const GREET=n=>`היי${n?' '+n:''}! אני ${cName()}, המלווה האישית שלך ב־Fit Happens. אני כאן כל יום, זוכרת מה סיפרת לי, ויכולה גם לרשום בשבילך צעדים, כוסות מים ואימונים. בואי נכיר: מה הכי חשוב לך להשיג בתקופה הקרובה?`;
+const GREET=n=>`היי${n?' '+n:''}! אני ${cName()}, המלווה האישית שלך. אני כאן כל יום, זוכרת מה סיפרת לי, ויכולה גם לרשום בשבילך צעדים, כוסות מים ואימונים. בואי נכיר: מה הכי חשוב לך להשיג בתקופה הקרובה?`;
 async function coachLoad(){coachLoaded=true;if(!live)return;try{const {data}=await sb.from('coach_messages').select('role,content').order('at',{ascending:false}).limit(40);if(data&&data.length&&!coachMsgs.length){coachMsgs=data.reverse();render();scrollChat()}}catch(e){}}
 V.coachSetup=()=>{const av=tmp.av||coachProf?.avatar||'🌿';const nm=tmp.nm??(coachProf?.name||'');
-return `${demoBar()}<div class="hd"><p class="logo">Fit Happens</p><h1 style="font-size:28px;line-height:1.1;margin-top:10px">${coachProf?'עריכת המלווה שלך':'בואי נבנה את המלווה שלך'}</h1></div>
+return `${demoBar()}<div class="hd">${brand(studio())}<h1 style="font-size:28px;line-height:1.1;margin-top:10px">${coachProf?'עריכת המלווה שלך':'בואי נבנה את המלווה שלך'}</h1></div>
 <form class="pad" data-form="coachsetup">
 <div class="card" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px"><span class="cav big" aria-hidden="true">${av}</span><p class="r" style="font-size:20px" id="cs-prev">${esc(nm||'המלווה שלך')}</p><p class="s">המלווה האישית שלך</p></div>
 <label>איך קוראים לה?<input id="cs-name" maxlength="24" placeholder="למשל: נועה" value="${esc(nm)}" autocomplete="off" required></label>
@@ -1022,7 +1032,7 @@ case'toggle':setLog(id,val(u.id,id)?0:1);break;
 case'sharewin':{const c=chById(id);const st=streak(u.id);const P={id:newId(),sid:u.studioId,cid:id,uid:u.id,type:'win',text:st>1?`${st} ימים ברצף`:'השלמתי את היעד היום',sub:c.title,at:Date.now(),cheers:[],comments:[]};db.posts.push(P);W(live&&sb.from('posts').insert({id:P.id,studio_id:P.sid,challenge_id:id,user_id:u.id,type:'win',body:P.text,sub:P.sub}));save();go('feed',id);break}
 case'cheer':{const p=db.posts.find(x=>x.id===id);const i=p.cheers.indexOf(u.id);i<0?p.cheers.push(u.id):p.cheers.splice(i,1);W(live&&(i<0?sb.from('cheers').insert({post_id:id,user_id:u.id}):sb.from('cheers').delete().match({post_id:id,user_id:u.id})));save();render();break}
 case'opencm':tmp.open=tmp.open===id?null:id;render();if(tmp.open){const el=document.getElementById('cm-'+id);el&&el.focus()}break;
-case'copyinvite':{const s=studio();const t=`הצטרפי לאתגרים של ${s.name} ב־Fit Happens! נכנסים כאן: https://yehuditamos.github.io/mamafitness/challenges/ ומכניסים את הקוד ${s.code}`;navigator.clipboard?.writeText(t).then(()=>toast('ההודעה הועתקה')).catch(()=>toast(t));break}
+case'copyinvite':{const s=studio();const t=`הצטרפי לאתגרים של ${s.name}! נכנסים כאן: https://yehuditamos.github.io/mamafitness/challenges/ ומכניסים את הקוד ${s.code}`;navigator.clipboard?.writeText(t).then(()=>toast('ההודעה הועתקה')).catch(()=>toast(t));break}
 case'archive':{const c=studio().challenges.find(x=>x.id===id);c.archived=true;W(live&&sb.from('challenges').update({archived:true}).eq('id',id));save();go('admin');break}
 case'logout':coachMsgs=[];coachLoaded=false;coachImg=null;coachProf=null;coachProfLoaded=false;coachEdit=false;coachUnread=false;coachNote='';if(live){if(authUser&&authUser.is_anonymous&&tmp.sure!=='out'){tmp.sure='out';render();break}sb.auth.signOut().catch(()=>{}).finally(()=>{live=false;load();db.session=null;go('welcome')});break}db.session=null;save();go('welcome');break;
 case'arboxhook':if(!live)break;Promise.all([sb.rpc('get_arbox_hook'),sb.rpc('arbox_recent')]).then(([a,b])=>{if(a.error)throw a.error;
@@ -1036,7 +1046,9 @@ case'reset':try{localStorage.removeItem(K)}catch(e){}db=blank();mem=null;go('wel
 
 document.addEventListener('input',e=>{if(e.target.id==='st-bpm'){const v=e.target.value.replace(/\D/g,'').slice(0,3);e.target.value=v;tmp.bpm=v;const n=document.querySelector('.stc-prev .sty-num');if(n)n.innerHTML=(v?esc(v):'—')+'<small>BPM</small>'}});
 document.addEventListener('keydown',e=>{if(view!=='stv')return;if(e.key==='Escape')go('feed');else if(e.key==='ArrowLeft')stStep(1);else if(e.key==='ArrowRight')stStep(-1)});
-document.addEventListener('change',e=>{if((e.target.id==='st-cam'||e.target.id==='st-gal'||e.target.id==='rp-cam'||e.target.id==='rp-gal')&&e.target.files[0]){stPick(e.target.files[0]);return}
+document.addEventListener('change',e=>{if(e.target.id==='c-logo'&&e.target.files[0]){logoFile(e.target.files[0],d=>{tmp.clogo=d;const el=document.getElementById('c-logo-prev');if(el)el.innerHTML=`<img src="${d}" alt="">`});return}
+if(e.target.id==='a-logo'&&e.target.files[0]){logoFile(e.target.files[0],d=>{const st=studio();st.logo=d;if(live)W(sb.from('studios').update({logo:d}).eq('id',st.id));else save();render()});return}
+if((e.target.id==='st-cam'||e.target.id==='st-gal'||e.target.id==='rp-cam'||e.target.id==='rp-gal')&&e.target.files[0]){stPick(e.target.files[0]);return}
 if(e.target.id==='co-img'&&e.target.files[0]){coachPick(e.target.files[0]);return}
 if(e.target.id==='p-img'&&e.target.files[0]){const file=e.target.files[0];tmp.text=document.getElementById('p-text').value;tmp.cid=document.getElementById('p-ch').value;
 const img=new Image();const url=URL.createObjectURL(file);img.onload=()=>{const m=900,r=Math.min(1,m/Math.max(img.width,img.height));const cv=document.createElement('canvas');cv.width=Math.round(img.width*r);cv.height=Math.round(img.height*r);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);tmp.img=cv.toDataURL('image/jpeg',.72);URL.revokeObjectURL(url);render()};img.onerror=()=>err('p-err','לא הצלחתי לפתוח את התמונה. נסי תמונה אחרת.');img.src=url}});
@@ -1048,7 +1060,7 @@ if(f==='coachsetup'){const name=v('cs-name').slice(0,24);if(!name)return err('cs
  if(live){W(sb.from('coach_profile').upsert({user_id:authUser?.id||u.id,name,avatar},{onConflict:'user_id'}))}else{db.coach={name,avatar};save()}
  render();if(first)toast(`${name} כאן בשבילך 💚`);return}
 if(f==='create'){if(!v('c-studio')||!v('c-name'))return err('c-err','צריך שם סטודיו ושם שלך');if(!phoneOk(v('c-phone')))return err('c-err','מספר הטלפון לא נראה תקין');
- startLive({mode:'create',studio:v('c-studio'),name:v('c-name'),phone:normPhone(v('c-phone'))},'c-err');return}
+ startLive({mode:'create',studio:v('c-studio'),name:v('c-name'),phone:normPhone(v('c-phone')),logo:tmp.clogo||(MF.test(v('c-studio'))?'brand:mf':null)},'c-err');return}
 if(f==='join1'){const code=v('j-code').toUpperCase().replace(/[\s-]/g,'');tmp={code,name:v('j-name'),phone:v('j-phone')};
  if(code!=='MAMA21'){if(!/^[A-Z0-9]{5,8}$/.test(code))return err('j-err','לא מצאתי סטודיו עם הקוד הזה. בדקי מול הסטודיו.');if(!tmp.name)return err('j-err','מה השם שלך?');if(!phoneOk(tmp.phone))return err('j-err','מספר הטלפון לא נראה תקין');
   startLive({mode:'join',code,name:tmp.name,phone:normPhone(tmp.phone)},'j-err');return}
