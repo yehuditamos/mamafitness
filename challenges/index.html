@@ -274,7 +274,34 @@ span.rxb{font-size:15px;font-weight:700}
 @media(prefers-reduced-motion:reduce){.rxpop{animation:none;opacity:0}}
 .logo.brand{display:flex;align-items:center;gap:8px;direction:rtl;font-style:normal;text-transform:none}.logo.brand{font-size:16px}.logo.brand img{height:42px;width:auto;object-fit:contain}
 .lgpick{display:flex;justify-content:center;width:100%;margin:4px 0 14px;cursor:pointer}.lgpick>span,.lgpick.sm{width:84px;height:84px;border-radius:50%;background:#F7FAF5;border:2px dashed #C9D6CC;display:grid;place-items:center;overflow:hidden}.lgpick img{width:100%;height:100%;object-fit:contain;padding:8px}.lgpick.sm{width:52px;height:52px;margin:0;border-style:solid}
-.lockd{padding:12px;background:#EEF1EF;border:2px dashed #C9D1CC;box-shadow:none;filter:grayscale(1)}.lockd .tile{background:#DDE3DF}.lockd b{display:block;font-size:16px;color:#6B7A73}.lockd small{display:block;font-size:13px;color:#8A968F;margin-top:2px}.lkc{width:34px;height:34px;border-radius:50%;background:#DDE3DF;display:grid;place-items:center}</style>
+.lockd{padding:12px;background:#EEF1EF;border:2px dashed #C9D1CC;box-shadow:none;filter:grayscale(1)}.lockd .tile{background:#DDE3DF}.lockd b{display:block;font-size:16px;color:#6B7A73}.lockd small{display:block;font-size:13px;color:#8A968F;margin-top:2px}.lkc{width:34px;height:34px;border-radius:50%;background:#DDE3DF;display:grid;place-items:center}.cdone{position:relative}.cdone b{position:absolute;bottom:-4px;left:-4px;width:38px;height:38px;border-radius:50%;background:#0F4C3A;display:grid;place-items:center;box-shadow:0 0 0 3px #F0C46C;animation:pop .45s .45s cubic-bezier(.3,1.6,.5,1) both}
+.g21 i{display:grid;place-items:center}.g21 i.t.on{animation:stamp .6s .7s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes stamp{0%{transform:scale(2.2);opacity:0}100%{transform:scale(1);opacity:1}}
+.cfeed{position:relative;width:96px;height:120px;border-radius:14px;overflow:visible;border:3px solid #fff;padding:0;background:none;transform:rotate(-4deg);box-shadow:0 10px 24px rgba(0,0,0,.3);animation:rise .5s .9s ease both}.cfeed img{width:100%;height:100%;object-fit:cover;border-radius:11px;display:block}.cfeed b{position:absolute;top:-10px;right:-10px;width:30px;height:30px;border-radius:50%;background:#F0C46C;display:grid;place-items:center}
+.cstory{gap:10px;font-size:18px;padding:14px 26px;border-radius:999px}
+.chv{display:block;width:100%;height:100%}.chv *{transform-box:fill-box}
+.chv .ey{transform-origin:center;animation:chbl 4.2s infinite}.chv .ey.wk{animation:chwk 3.6s infinite}
+.chv .hd{transform-origin:50% 100%;animation:chbob 2.6s ease-in-out infinite}
+.chv .hd-maya{animation:chtl 3.4s ease-in-out infinite}.chv .hd-tal{animation:chnd 2.2s ease-in-out infinite}.chv .hd-noga{animation:chbob 1.3s ease-in-out infinite}
+.chv .pt{transform-origin:0% 20%;animation:chsw 1.4s ease-in-out infinite}
+.chv .fw{transform-origin:center;animation:chrt 6s linear infinite}
+.chv .bn{transform-origin:center;animation:chsq 1.3s ease-in-out infinite}
+.chv .spk{transform-origin:center;animation:chsp 1.4s ease-in-out infinite}
+.chv .gl{animation:chgl 3s ease-in-out infinite}
+@keyframes chbl{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}}
+@keyframes chwk{0%,70%,82%,100%{transform:scaleY(1)}74%,78%{transform:scaleY(.12)}}
+@keyframes chbob{50%{transform:translateY(-2.5px)}}
+@keyframes chtl{0%,100%{transform:rotate(0)}50%{transform:rotate(-5deg)}}
+@keyframes chnd{0%,60%,100%{transform:translateY(0)}70%{transform:translateY(2px)}80%{transform:translateY(-1px)}}
+@keyframes chsw{50%{transform:rotate(14deg)}}
+@keyframes chsq{50%{transform:translateY(-2px) scale(1.06)}}
+@keyframes chsp{50%{transform:scale(.4);opacity:.3}}
+@keyframes chgl{0%,70%{opacity:0}80%{opacity:.9}100%{opacity:0}}
+@keyframes chrt{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.chv *{animation:none!important}}
+.cav{overflow:hidden}.cav .chv{width:100%;height:100%}
+.pgrid{display:grid;gap:10px}.pcard{display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:20px;background:#fff;border:2px solid transparent;box-shadow:0 2px 10px rgba(15,76,58,.06);text-align:right;width:100%;font:inherit}.pcard.on{border-color:var(--gold);background:#FFFBF1}.pcard .cav{width:68px;height:68px}.pcard b{display:block;font-size:18px;color:#0F4C3A}.pcard small{display:block;font-size:14px;color:#5B6B64;margin-top:2px}
+</style>
 </head>
 <body>
 <div id="app"><main id="main"><div class="hd"><p class="logo brand"><img src="mf-logo.png" alt=""><span>MamaFitness</span></p><h1 style="font-size:30px;margin-top:10px">אתגרים שעושים ביחד</h1><p class="sub">טוען...</p></div></main></div>
@@ -629,7 +656,7 @@ const go=(v,a=null)=>{view=v;arg=a;tmp={};try{location.hash=v+(a?'-'+a:'')}catch
 function toast(t){const el=document.createElement('div');el.className='toast';el.setAttribute('role','status');el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),2600)}
 
 const NAV=[['home','home','האזור שלי'],['feed','feed','פיד'],['coach','spark','המאמנת AI'],['challenges','trophy','אתגרים'],['profile','user','פרופיל']];
-const nav=a=>`<nav aria-label="ניווט">${NAV.map(([v,i,l])=>`<button type="button" data-go="${v}" class="${a===v?'on':''}${v==='coach'?' ai':''}" ${a===v?'aria-current="page"':''}>${v==='coach'?`<b class="aib">${coachProf?`<span style="font-size:24px;line-height:1">${coachProf.avatar}</span>`:ic(i,24,'#0F4C3A',2)}${coachUnread?'<i class="udot" aria-label="הודעה חדשה"></i>':''}</b>`:ic(i,22)}<span>${v==='coach'?esc(cName()):l}</span></button>`).join('')}</nav>`;
+const nav=a=>`<nav aria-label="ניווט">${NAV.map(([v,i,l])=>`<button type="button" data-go="${v}" class="${a===v?'on':''}${v==='coach'?' ai':''}" ${a===v?'aria-current="page"':''}>${v==='coach'?`<b class="aib">${coachProf?`<span class="cav" style="width:30px;height:30px;box-shadow:none">${avh(coachProf.avatar)}</span>`:ic(i,24,'#0F4C3A',2)}${coachUnread?'<i class="udot" aria-label="הודעה חדשה"></i>':''}</b>`:ic(i,22)}<span>${v==='coach'?esc(cName()):l}</span></button>`).join('')}</nav>`;
 const demoBar=()=>db.demo&&!live?`<p class="demo">סטודיו לדוגמה: נשמר רק בטלפון הזה</p>`:'';
 
 /* ---------- screens ---------- */
@@ -781,7 +808,7 @@ const ring=n?items.map((it,k)=>`<circle cx="64" cy="64" r="${R}" fill="none" str
 return `${demoBar()}<div class="hd hh">${brand(studio())}<div class="row sp" style="margin-top:10px"><div><p class="hi">${hi},</p><h1>${esc(u.name)}</h1></div></div>${day?(()=>{const t=today(),on=x=>dayGold(u.id,x);return `<button type="button" class="d21" data-act="why21" aria-expanded="${!!tmp.why21}" aria-label="יום ${day} מתוך 21">${[...Array(21)].map((_,k)=>{const x=addDays(P.start,k);return `<i class="${on(x)?'on':x<t?'m':''}${x===t?' t':''}"></i>`}).join('')}</button>`})():''}${badgeRow(P)}
 ${tmp.why21?`<div class="why21" style="margin-top:14px"><p class="r">21 יום זה ההתחלה, לא הסוף.</p><p>המספר הגיע מד״ר מקסוול מולץ, 1960: הוא ראה שלוקח לפחות כ־21 יום להתרגל לשינוי.</p><p>מחקר של UCL מ־2009 מצא שהרגל חדש נבנה בממוצע תוך 66 יום, ואצל כל אחת זה שונה.</p></div>`:''}</div>
 ${stripHTML()}
-<div class="pad" style="padding-top:6px">${coachUnread&&coachNote&&coachProf?`<button type="button" class="card row" data-go="coach" style="text-align:start;cursor:pointer;border-color:var(--gold)"><span class="cav sm" aria-hidden="true">${coachProf.avatar}</span><span class="f1 s" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(coachNote)}</span>${ic('fwd',20,'#5E5A52')}</button>`:''}
+<div class="pad" style="padding-top:6px">${coachUnread&&coachNote&&coachProf?`<button type="button" class="card row" data-go="coach" style="text-align:start;cursor:pointer;border-color:var(--gold)"><span class="cav sm" aria-hidden="true">${avh(coachProf.avatar)}</span><span class="f1 s" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(coachNote)}</span>${ic('fwd',20,'#5E5A52')}</button>`:''}
 ${ended?`<section class="card" style="text-align:center;border:2px solid var(--gold)"><p style="font-size:44px;line-height:1">🏅</p><p class="r" style="font-size:26px;margin:6px 0 14px;direction:ltr">21/21</p><button type="button" class="btn g w" data-act="keepch">${ic('plus',20,'#0F4C3A',2.2)}לשמור ולהוסיף</button><button type="button" class="btn o w" data-act="newch" style="margin-top:10px">חדש</button></section>`:n?`<div class="hero"><button type="button" class="plus${all?' all':''}" data-go="report" aria-label="${all?'הכל הושלם היום':'הצלחתי'}"><svg class="pring" viewBox="0 0 128 128" aria-hidden="true">${ring}</svg><span class="pc">${all?ic('check',44,'#0F4C3A',3):ic('plus',48,'#0F4C3A',3)}</span></button></div><section class="tdy" aria-label="היום"><h2>היום</h2>${items.map(it=>{const on=itemDone(u.id,it),g=goalTxt(u.id,it);return `<button type="button" class="tr${on?' on':''}" data-act="rnow" data-arg="${esc(it.key)}"><span class="tile">${ic(it.icon,22,'#F0C46C',2)}</span><span class="f1"><b>${esc(it.title)}</b>${g?`<small>${esc(g)}</small>`:''}</span><span class="ck">${on?ic('check',16,'#fff',3):''}</span></button>`}).join('')}</section>`:`<button type="button" class="hero" data-go="challenges" style="border:0;background:none;cursor:pointer"><span class="plus"><span class="pc">${ic('plus',48,'#0F4C3A',3)}</span></span></button>`}
 </div>${posts.map(postHTML).join('')}<div style="height:24px"></div>${nav('home')}`};
 
@@ -792,9 +819,11 @@ if(step==='num'&&it)return `<div class="rp">${top}<form class="rpn" data-form="r
 if(step==='tr'&&it)return `<div class="rp">${top}<div class="rpg">${[['s','dumbbell','בסטודיו'],['h','play','בבית']].map(([k,i,t])=>`<button type="button" class="rpi" data-act="rptr" data-arg="${k}"><span class="ri">${ic(i,40,'#F0C46C',1.8)}</span><span class="rt">${t}</span></button>`).join('')}</div></div>`;
 if(step==='photo'&&it){const img=tmp.simg;return `<div class="rp">${top}${img?`<div class="rpv"><img src="${esc(img)}" alt=""><span class="tagx">${ic(it.icon,18,'#0F4C3A',2)}יום ${Math.min(21,pathDay(P))}</span></div><div class="rpb"><button type="button" class="sq" data-act="rpclear" aria-label="תמונה אחרת">${ic('x',26,'#fff',2.2)}</button><button type="button" class="go" data-act="rpsave" aria-label="לפיד">${ic('send',30,'#0F4C3A',2.4)}</button></div>`:`<div class="rpc"><label class="cam" aria-label="צילום">${ic('camera',54,'#0F4C3A',1.8)}<input id="rp-cam" type="file" accept="image/*" capture="environment"></label><div class="rpb"><label class="sq" aria-label="גלריה">${ic('feed',26,'#fff',2)}<input id="rp-gal" type="file" accept="image/*"></label><button type="button" class="sq" data-act="rpsave" aria-label="בלי תמונה">${ic('fwd',26,'#fff',2.2)}</button></div></div>`}<p class="err" id="st-err" role="alert" style="text-align:center"></p></div>`}
 if(step==='done'){const days=[...Array(21)].map((_,k)=>addDays(P.start,k)),t=today(),d=Math.min(21,pathDay(P));const on=x=>ownDone(u.id,x).length>0||pathCids(u.id).some(c=>val(u.id,c,x)>0);
+ const stIc=`<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><defs><linearGradient id="igr" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#F7B733"/><stop offset=".5" stop-color="#E1306C"/><stop offset="1" stop-color="#833AB4"/></linearGradient></defs><circle cx="15" cy="15" r="13" fill="none" stroke="url(#igr)" stroke-width="3"/><path d="M15 9.5v11M9.5 15h11" stroke="#0F4C3A" stroke-width="2.6" stroke-linecap="round"/></svg>`;
  return `<div class="rp cel">${top}<div class="conf" aria-hidden="true">${[...Array(28)].map((_,k)=>`<i style="--x:${(k*37)%100}%;--d:${(k%7)*.12}s;--r:${(k*53)%360}deg;--c:${['#F0C46C','#fff','#7FD1A8','#F7DFA6'][k%4]}"></i>`).join('')}</div>
- <div class="celc"><span class="ri big">${it?ic(it.icon,44,'#0F4C3A',2):ic('check',44,'#0F4C3A',3)}</span><p class="cd">יום ${d}</p><div class="g21">${days.map((x,k)=>`<i class="${on(x)?'on':x<t?'m':''}${x===t?' t':''}${x>t?' f':''}" style="--k:${k}"></i>`).join('')}</div><p class="cst">${ic('flame',20,'#F0C46C',2)}${streak(u.id)}</p></div>
- <div class="rpb"><button type="button" class="sq" data-act="rpshare" aria-label="שיתוף לסטורי">${ic('send',24,'#fff',2.2)}</button><button type="button" class="go" data-go="home" aria-label="סיום">${ic('check',34,'#0F4C3A',3)}</button></div></div>`}
+ <div class="celc"><span class="ri big cdone">${it?ic(it.icon,44,'#0F4C3A',2):ic('check',44,'#0F4C3A',3)}<b>${ic('check',20,'#F0C46C',3.4)}</b></span><p class="cd">יום ${d}</p><div class="g21">${days.map((x,k)=>`<i class="${on(x)?'on':x<t?'m':''}${x===t?' t':''}${x>t?' f':''}" style="--k:${k}">${x===t&&on(x)?ic('check',18,'#0F4C3A',3.2):''}</i>`).join('')}</div>
+ ${tmp.simg?`<button type="button" class="cfeed" data-go="feed" aria-label="לפיד"><img src="${esc(tmp.simg)}" alt=""><b>${ic('feed',16,'#0F4C3A',2.2)}</b></button>`:''}</div>
+ <div class="rpb"><button type="button" class="btn g cstory" data-act="rpshare">${stIc}לסטורי</button></div></div>`}
 tmp.rp='pick';return V.report()};
 async function repBake(){const u=me(),P=pathOf(u.id),s=studio(),it=myItems(u.id).find(x=>x.key===tmp.rk),d=Math.min(21,pathDay(P));const W_=1080,H=1920;const cv=document.createElement('canvas');cv.width=W_;cv.height=H;const x=cv.getContext('2d');
  try{await document.fonts.load('800 80px Heebo')}catch(e){}
@@ -959,6 +988,38 @@ if(db.session&&me()&&!coachProfLoaded)coachProfLoad();document.getElementById('m
 let coachMsgs=[],coachBusy=false,coachLoaded=false,coachImg=null;
 let coachProf=null,coachProfLoaded=false,coachEdit=false,coachUnread=false,coachNote='';
 const COACH_AV=['🌿','⚡','🦋','🔥','🌸','💪','☀️','🌙'];
+const PERS=[
+{k:'roni',n:'רוני',w:'הקשוחה · בלי תירוצים',s:'#F1C7A3',h:'#2B1D14',t:'#0F4C3A'},
+{k:'maya',n:'מאיה',w:'המאפשרת · בלי אשמה',s:'#E9B892',h:'#6B3E26',t:'#1F7A5A'},
+{k:'noga',n:'נגה',w:'האנרגטית · כל צעד חגיגה',s:'#F5D2B5',h:'#B5562B',t:'#F0C46C'},
+{k:'tal',n:'טל',w:'המסודרת · עם תוכנית',s:'#C98E6B',h:'#1A1A1A',t:'#0F4C3A'},
+{k:'shira',n:'שירה',w:'המצחיקה · עם הומור',s:'#8D5A3B',h:'#2A1A12',t:'#1F7A5A'}];
+const PSV=p=>{const S=p.s,H=p.h,D='#2A1A12',ck=`<circle cx="39" cy="58" r="3.4" fill="#F49C8E" opacity=".55"/><circle cx="61" cy="58" r="3.4" fill="#F49C8E" opacity=".55"/>`,
+eye=(x,c='')=>`<g class="ey${c}"><ellipse cx="${x}" cy="51" rx="2.5" ry="3.2" fill="${D}"/><circle cx="${x+.9}" cy="49.8" r=".9" fill="#fff"/></g>`,
+body=`<path d="M16 100 C18 82 32 75 50 75 C68 75 82 82 84 100Z" fill="${p.t}"/><path d="M44 62 h12 v14 c-2 3 -10 3 -12 0Z" fill="${S}" filter="brightness(.9)"/>`,
+head=`<circle cx="29.5" cy="52" r="3.6" fill="${S}"/><circle cx="70.5" cy="52" r="3.6" fill="${S}"/><ellipse cx="50" cy="49" rx="20.5" ry="22.5" fill="${S}"/>`;
+let back='',front='',face='',extra='';
+if(p.k==='roni'){back=`<g class="pt"><path d="M60 27 C82 20 90 44 80 66 C76 52 72 42 62 37Z" fill="${H}"/></g>`;
+ front=`<path d="M29 47 C27 27 39 20 50 20 C62 20 73 26 71 47 C67 35 58 31 50 31 C42 31 33 35 29 47Z" fill="${H}"/><path d="M30.5 39 C38 30 62 30 69.5 39" stroke="#F0C46C" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+ face=`<path d="M39 44.5 l6.5 1.8 M61 44.5 l-6.5 1.8" stroke="${D}" stroke-width="2.2" stroke-linecap="round"/>${eye(42)}${eye(58)}${ck}<path d="M45 61 q5 3 10 -1" stroke="${D}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+ extra=`<path d="M40 82 l10 8 10 -8" stroke="#F0C46C" stroke-width="2" fill="none"/><circle cx="50" cy="91" r="3" fill="#F0C46C"/>`}
+if(p.k==='maya'){back=`<path d="M26 50 C23 25 39 16 50 16 C62 16 77 25 74 52 C76 68 72 82 66 86 L34 86 C28 82 24 68 26 50Z" fill="${H}"/>`;
+ front=`<path d="M30 45 C29 27 43 20 55 22 C47 27 41 35 38 45 C36 39 33 41 30 45Z" fill="${H}"/><path d="M55 22 C67 23 72 33 70 45 C66 35 61 29 54 25Z" fill="${H}"/><g class="fw"><g fill="#F0C46C">${[0,72,144,216,288].map(a=>`<ellipse cx="70" cy="28" rx="2.6" ry="4.6" transform="rotate(${a} 70 32)"/>`).join('')}</g><circle cx="70" cy="32" r="2.4" fill="#fff"/></g>`;
+ face=`<path d="M38.5 45.5 q3.5 -2 7 0 M54.5 45.5 q3.5 -2 7 0" stroke="${D}" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M39.5 52 q2.5 2.5 5 0 M55.5 52 q2.5 2.5 5 0" stroke="${D}" stroke-width="2.2" fill="none" stroke-linecap="round"/>${ck}<path d="M45 60 q5 4 10 0" stroke="${D}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`}
+if(p.k==='noga'){back=`<g class="bn"><circle cx="33" cy="25" r="9.5" fill="${H}"/><circle cx="67" cy="25" r="9.5" fill="${H}"/></g>`;
+ front=`<path d="M29 47 C27 28 39 21 50 21 C61 21 73 28 71 47 C67 36 59 31 50 31 C41 31 33 36 29 47Z" fill="${H}"/>`;
+ face=`<path d="M38.5 44 q3.5 -2.5 7 0 M54.5 44 q3.5 -2.5 7 0" stroke="${D}" stroke-width="1.8" fill="none" stroke-linecap="round"/>${eye(42)}${eye(58)}${ck}<path d="M43 57.5 q7 9 14 0Z" fill="${D}"/><path d="M46.5 61 q3.5 2.5 7 0" fill="#F49C8E"/>`;
+ extra=`<g class="spk"><path d="M84 16 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z" fill="#F0C46C"/><path d="M14 40 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6Z" fill="#fff"/></g>`}
+if(p.k==='tal'){back=`<path d="M27 50 C25 27 38 18 50 18 C62 18 75 27 73 50 L74 63 C69 66 65 63 65 58 L35 58 C35 63 31 66 26 63Z" fill="${H}"/>`;
+ front=`<path d="M29 43 C30 27 40 22 50 22 C60 22 70 27 71 43 C62 38 56 33 50 33 C45 37 38 41 29 43Z" fill="${H}"/>`;
+ face=`${eye(42)}${eye(58)}<g fill="none" stroke="#F0C46C" stroke-width="2"><circle cx="42" cy="51" r="6.3"/><circle cx="58" cy="51" r="6.3"/><path d="M48.3 50.5 h3.4"/></g><path class="gl" d="M38 48 l4 -4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>${ck}<path d="M45 60.5 q5 3.2 10 0" stroke="${D}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`}
+if(p.k==='shira'){back=`<g fill="${H}">${[[30,30,9],[38,20,9],[50,16,10],[62,20,9],[70,30,9],[26,42,8],[74,42,8],[25,54,7],[75,54,7]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`;
+ front=`<g fill="${H}"><circle cx="38" cy="30" r="7"/><circle cx="50" cy="27" r="7.5"/><circle cx="62" cy="30" r="7"/></g>`;
+ face=`<path d="M38.5 44.5 q3.5 -2.5 7 0 M54.5 43.5 q3.5 -3 7 0" stroke="${D}" stroke-width="1.8" fill="none" stroke-linecap="round"/>${eye(42)}${eye(58,' wk')}${ck}<path d="M42 57 q8 10 16 0Z" fill="${D}"/><path d="M44 57.6 h12 v1.8 h-12Z" fill="#fff"/>`}
+return `<svg class="chv" viewBox="0 0 100 100" aria-hidden="true">${body}${extra&&p.k==='roni'?extra:''}<g class="hd hd-${p.k}">${back}${head}${front}${face}</g>${p.k==='noga'?extra:''}</svg>`};
+const persOf=a=>a&&a.startsWith('p:')?PERS.find(p=>p.k===a.slice(2)):null;
+const avh=a=>{const p=persOf(a);return p?PSV(p):esc(a||'🌿')};
+
 const cName=()=>coachProf?.name||'המלווה';
 async function coachProfLoad(){coachProfLoaded=true;
  if(!live){coachProf=db.coach||null;if(coachProf)coachCheckin();return}
@@ -981,24 +1042,21 @@ function coachDemo(q,img){const u=me();const m=(q||'').replace(/,/g,'').match(/\
  if(mine===2)return {ans:'מעולה. ומה בדרך כלל הכי עוצר אותך? זמן, עייפות, או משהו אחר?',logged:[]};
  return {ans:'הבנתי אותך. בסטודיו אמיתי אני זוכרת הכל ועונה לך באמת, ממש כמו צ׳אט, רק שמכיר אותך ואת האתגרים שלך.',logged:[]}}
 const COACH_ERR={no_key:'המאמנת עוד לא הופעלה. בעלת הסטודיו צריכה לחבר אותה, וזה כבר בדרך.',limit:'דיברנו המון היום 💚 נמשיך מחר.',bad_key:'משהו בחיבור של המאמנת לא תקין. בעלת הסטודיו כבר יכולה לבדוק.',busy:'המאמנת עמוסה רגע. נסי שוב עוד דקה.',auth:'צריך להתחבר מחדש כדי לדבר עם המאמנת.',bad_image:'לא הצלחתי לקרוא את התמונה. נסי צילום מסך אחר.'};
-const GREET=n=>`היי${n?' '+n:''}! אני ${cName()}, המלווה האישית שלך. אני כאן כל יום, זוכרת מה סיפרת לי, ויכולה גם לרשום בשבילך צעדים, כוסות מים ואימונים. בואי נכיר: מה הכי חשוב לך להשיג בתקופה הקרובה?`;
+const GREET=n=>{const p=persOf(coachProf?.avatar),N=n?' '+n:'';const G={roni:`${n||'היי'}, אני רוני. אצלי אין תירוצים, יש צעד הבא. אז בלי הקדמות: מה המטרה שלך ל־21 הימים האלה?`,maya:`היי${N}, אני מאיה. אצלי אין יום כושל, יש רק יום שבו עשית קצת. ספרי לי, מה הכי חשוב לך עכשיו?`,noga:`${n||'היי'}!! אני נגה, ואני כבר מתרגשת בשבילך! כל צעד שלך פה הוא חגיגה. מה המטרה הגדולה שלך?`,tal:`היי${N}, אני טל. נבנה יחד תוכנית קטנה וברורה ונעקוב אחריה. נתחיל מהמטרה: מה את רוצה להשיג?`,shira:`היי${N}, אני שירה. אני פה כדי שזה יהיה גם מצחיק, לא רק מזיע. אז מה המטרה, ומי בדרך כלל מנצחת אצלך, את או הספה?`};
+return p&&G[p.k]||`היי${N}! אני ${cName()}, המלווה האישית שלך. אני כאן כל יום, זוכרת מה סיפרת לי, ויכולה גם לרשום בשבילך צעדים, כוסות מים ואימונים. בואי נכיר: מה הכי חשוב לך להשיג בתקופה הקרובה?`};
 async function coachLoad(){coachLoaded=true;if(!live)return;try{const {data}=await sb.from('coach_messages').select('role,content').order('at',{ascending:false}).limit(40);if(data&&data.length&&!coachMsgs.length){coachMsgs=data.reverse();render();scrollChat()}}catch(e){}}
-V.coachSetup=()=>{const av=tmp.av||coachProf?.avatar||'🌿';const nm=tmp.nm??(coachProf?.name||'');
-return `${demoBar()}<div class="hd">${brand(studio())}<h1 style="font-size:28px;line-height:1.1;margin-top:10px">${coachProf?'עריכת המלווה שלך':'בואי נבנה את המלווה שלך'}</h1></div>
-<form class="pad" data-form="coachsetup">
-<div class="card" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px"><span class="cav big" aria-hidden="true">${av}</span><p class="r" style="font-size:20px" id="cs-prev">${esc(nm||'המלווה שלך')}</p><p class="s">המלווה האישית שלך</p></div>
-<label>איך קוראים לה?<input id="cs-name" maxlength="24" placeholder="למשל: נועה" value="${esc(nm)}" autocomplete="off" required></label>
-<p style="font-weight:500;font-size:14px">סמל</p>
-<div class="avgrid" role="radiogroup" aria-label="סמל למלווה">${COACH_AV.map(a=>`<button type="button" role="radio" aria-checked="${a===av}" class="avb${a===av?' on':''}" data-act="coachav" data-arg="${a}">${a}</button>`).join('')}</div>
+V.coachSetup=()=>{const cur=tmp.av||coachProf?.avatar||'';const sel=persOf(cur);
+return `${demoBar()}<div class="hd">${brand(studio())}<h1 style="font-size:28px;line-height:1.1;margin-top:10px">${coachProf?'המלווה שלך':'מי תלווה אותך?'}</h1></div>
+<form class="pad" data-form="coachsetup"><div class="pgrid" role="radiogroup" aria-label="המלווה">${PERS.map(p=>{const on=sel&&sel.k===p.k;return `<button type="button" role="radio" aria-checked="${on}" class="pcard${on?' on':''}" data-act="coachav" data-arg="p:${p.k}"><span class="cav">${PSV(p)}</span><span class="f1"><b>${p.n}</b><small>${p.w}</small></span><span class="okc${on?'':' no'}">${on?ic('check',18,'#fff',2.8):''}</span></button>`}).join('')}</div>
 <p class="s" id="cs-err" role="alert"></p>
-<button class="btn w" type="submit">${coachProf?'שמירה':'יאללה, נתחיל'}</button>
+<button class="btn w" type="submit" ${sel?'':'disabled'}>${sel?`יאללה, ${sel.n}`:'יאללה'}</button>
 ${coachProf?'<button type="button" class="btn o w" data-act="coachcancel">ביטול</button>':''}
 </form>${nav('coach')}`};
 V.coach=()=>{const u=me();if(!coachProfLoaded)coachProfLoad();if(!coachProf||coachEdit)return V.coachSetup();if(!coachLoaded)coachLoad();coachUnread=false;
 const sug=coachMsgs.length?[]:['לחזור לשגרה קבועה','מה לאכול היום?','הלכתי היום 6,000 צעדים'];
-return `${demoBar()}<div class="hd"><div class="row" style="gap:14px"><span class="cav" aria-hidden="true">${coachProf.avatar}</span><span class="f1"><h1 style="font-size:26px;line-height:1.1">${esc(coachProf.name)}</h1><p class="sub" style="margin-top:4px">המלווה האישית שלך</p></span><button type="button" data-act="coachedit" class="bk" aria-label="עריכת המלווה" style="margin:0">${ic('edit',20,'#fff')}</button></div></div>
-<div class="chatw" id="chatw"><div class="bub ai"><b class="bav">${coachProf.avatar}</b>${esc(GREET(u.name))}</div>${sug.length?`<div class="sugg">${sug.map(q=>`<button type="button" class="chip" data-act="coachq" data-arg="${esc(q)}">${esc(q)}</button>`).join('')}</div>`:''}
-${coachMsgs.map(m=>`<div class="bub ${m.role==='user'?'me':'ai'}">${m.role==='user'?'':`<b class="bav">${coachProf.avatar}</b>`}${m.img?`<img src="${m.img}" alt="צילום מסך ששלחת" style="display:block;max-width:160px;border-radius:12px;margin-bottom:6px">`:''}${esc(m.content)}${(m.logged||[]).map(l=>`<span style="display:block;margin-top:6px;font-size:13px;font-weight:700;color:#9A6B12">${ic('check',14,'#9A6B12',2.6)} נרשם: ${esc(l.title)}, ${fmt(l.value)}</span>`).join('')}</div>`).join('')}
+return `${demoBar()}<div class="hd"><div class="row" style="gap:14px"><span class="cav" aria-hidden="true">${avh(coachProf.avatar)}</span><span class="f1"><h1 style="font-size:26px;line-height:1.1">${esc(coachProf.name)}</h1><p class="sub" style="margin-top:4px">המלווה האישית שלך</p></span><button type="button" data-act="coachedit" class="bk" aria-label="עריכת המלווה" style="margin:0">${ic('edit',20,'#fff')}</button></div></div>
+<div class="chatw" id="chatw"><div class="bub ai"><b class="bav">${avh(coachProf.avatar)}</b>${esc(GREET(u.name))}</div>${sug.length?`<div class="sugg">${sug.map(q=>`<button type="button" class="chip" data-act="coachq" data-arg="${esc(q)}">${esc(q)}</button>`).join('')}</div>`:''}
+${coachMsgs.map(m=>`<div class="bub ${m.role==='user'?'me':'ai'}">${m.role==='user'?'':`<b class="bav">${avh(coachProf.avatar)}</b>`}${m.img?`<img src="${m.img}" alt="צילום מסך ששלחת" style="display:block;max-width:160px;border-radius:12px;margin-bottom:6px">`:''}${esc(m.content)}${(m.logged||[]).map(l=>`<span style="display:block;margin-top:6px;font-size:13px;font-weight:700;color:#9A6B12">${ic('check',14,'#9A6B12',2.6)} נרשם: ${esc(l.title)}, ${fmt(l.value)}</span>`).join('')}</div>`).join('')}
 ${coachBusy?'<div class="bub ai" aria-live="polite">רגע, חושבת...</div>':''}</div>
 <form class="chatf" data-form="coach">${coachImg?`<span style="position:absolute;bottom:62px;right:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px;display:flex;align-items:center;gap:6px"><img src="${coachImg}" alt="התמונה שתישלח" style="height:48px;border-radius:10px"><button type="button" data-act="coachimgx" aria-label="הסרת התמונה" style="border:0;background:none;padding:6px;cursor:pointer">${ic('x',16,'#0F4C3A',2.4)}</button></span>`:''}<label class="btn o sm" style="cursor:pointer;flex:none" aria-label="שליחת צילום מסך">${ic('camera',20,'#0F4C3A')}<input id="co-img" type="file" accept="image/*" hidden${coachBusy?' disabled':''}></label><input id="co-in" placeholder="${coachImg?'מה בתמונה? (לא חובה)':'כתבי לי משהו'}" maxlength="1500" aria-label="הודעה למלווה" autocomplete="off"${coachBusy?' disabled':''}><button class="btn sm" type="submit" aria-label="שליחה"${coachBusy?' disabled':''}>${ic('send',20,'#F0C46C',2)}</button></form>${nav('coach')}`};
 async function coachAsk(q){q=(q||'').trim();const img=coachImg;if((!q&&!img)||coachBusy)return;
@@ -1110,7 +1168,7 @@ const img=new Image();const url=URL.createObjectURL(file);img.onload=()=>{const 
 
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.form;const v=id=>(document.getElementById(id)?.value||'').trim();const u=me();
 if(f==='coach'){coachAsk(v('co-in'));return}
-if(f==='coachsetup'){const name=v('cs-name').slice(0,24);if(!name)return err('cs-err','צריך לתת לה שם');const avatar=tmp.av||coachProf?.avatar||'🌿';const first=!coachProf;
+if(f==='coachsetup'){const pp=persOf(tmp.av||coachProf?.avatar);if(!pp)return;const name=pp.n,avatar='p:'+pp.k;const first=!coachProf;
  coachProf={name,avatar};coachEdit=false;tmp={};
  if(live){W(sb.from('coach_profile').upsert({user_id:authUser?.id||u.id,name,avatar},{onConflict:'user_id'}))}else{db.coach={name,avatar};save()}
  render();if(first)toast(`${name} כאן בשבילך 💚`);return}
