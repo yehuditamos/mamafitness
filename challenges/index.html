@@ -408,8 +408,17 @@ V.created=()=>{const s=studio();return `<div class="hd"><p class="logo">${esc(s.
 <p class="s">כל מתאמנת שנכנסת עם הקוד רואה את האתגרים של הסטודיו שלך, והבנות בכל קבוצה רואות אחת את השנייה.</p>
 <button type="button" class="btn g w" data-go="home">לאתגרים של הסטודיו</button></div>`};
 
+function myStats(u){const t=today();const act=d=>anyLog(u.id,d);
+let m30=0;for(let k=0;k<30;k++)if(act(addDays(t,-k)))m30++;
+let best=0,run=0;for(let k=89;k>=0;k--){if(act(addDays(t,-k))){run++;best=Math.max(best,run)}else run=0}
+const ws=weekStart(t);const wk=[3,2,1,0].map(n=>{let c=0;for(let k=0;k<7;k++){const d=addDays(ws,k-7*n);if(d<=t&&act(d))c++}return c});
+const tw=wk[3];const lw=wk[2];
+const tile=(n,l)=>`<div class="card" style="text-align:center;padding:12px 8px"><p class="r" style="font-size:26px;line-height:1">${n}</p><p class="s" style="margin-top:4px">${l}</p></div>`;
+return `<h2 style="font-size:18px;margin-top:4px">המעקב שלי</h2>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${tile(tw,'ימים פעילים השבוע')}${tile(m30,'ימים ב־30 יום')}${tile(best,'שיא רצף')}</div>
+<div class="card"><p class="r" style="font-size:15px;margin-bottom:10px">4 השבועות האחרונים</p><div style="display:flex;align-items:flex-end;gap:10px;height:90px">${wk.map((c,i)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end"><span class="s" style="font-weight:700;color:var(--ink)">${c}</span><span style="width:100%;border-radius:10px;background:${i===3?'var(--gold)':'var(--line)'};height:${Math.max(6,c/7*70)}px"></span><span class="s" style="font-size:12px">${i===3?'השבוע':i===2?'שעבר':`לפני ${3-i}`}</span></div>`).join('')}</div>
+<p class="s" style="margin-top:10px">${tw>lw?`השבוע את כבר מעל השבוע שעבר (${lw}). ממשיכות!`:tw===lw&&tw>0?`בדיוק כמו השבוע שעבר. עוד יום אחד ואת מעליו.`:lw>0?`בשבוע שעבר היו ${lw} ימים. עוד ${lw-tw} ואת שם.`:'כל סימון היום נכנס לכאן.'}</p></div>`}
 V.home=()=>{const u=me(),mine=chs().filter(c=>isIn(u.id,c.id));const ws=weekStart(today());const dn=['א','ב','ג','ד','ה','ו','ש'];
-const myCids=mine.map(c=>c.id);const recent=db.posts.filter(p=>myCids.includes(p.cid)&&p.uid!==u.id).sort((a,b)=>b.at-a.at).slice(0,3);
 const h=new Date().getHours();const hi=h<12?'בוקר טוב,':h<18?'צהריים טובים,':'ערב טוב,';const st=streak(u.id);
 return `${demoBar()}<div class="hd"><p class="sub" style="margin:0;font-size:15px">${hi}</p><h1 style="font-size:32px;line-height:1.1">${esc(u.name)}</h1>
 <p class="row" style="gap:6px;margin-top:12px;color:var(--gold);font-weight:700">${ic('flame',18,'#C8F25A',2)}${st?`${st} ימים ברצף`:'היום מתחילים רצף חדש'}</p>
@@ -417,7 +426,7 @@ return `${demoBar()}<div class="hd"><p class="sub" style="margin:0;font-size:15p
 <div class="pad"><h2 style="font-size:18px">היום שלי</h2>
 ${mine.length?mine.map(c=>{const v=c.kind==='weekly'?weekSum(u.id,c.id):val(u.id,c.id);const t=tgt(u.id,c);const done=doneDay(u.id,c);
 return `<button type="button" class="card" data-go="group" data-arg="${c.id}" style="text-align:start;cursor:pointer;display:block;width:100%"><span class="row" style="margin-bottom:10px"><span class="tile" style="width:44px;height:44px">${ic(c.icon,22)}</span><span class="f1"><span class="r" style="display:block;font-size:16px">${esc(c.title)}</span><span class="s">${c.kind==='weekly'?'השבוע':`יום ${dayNo(c)} מתוך ${c.days}`}${c.kind==='number'?' · כרגע מעדכנים ידנית':''}</span></span><span style="text-align:left;flex:none">${done?`<span class="badge">${ic('check',14,'#3F6B12',2.4)}הושלם</span>`:c.kind==='daily'?'<span class="s">עוד לא</span>':`<b class="r" style="font-size:20px">${fmt(v)}</b><br><span class="s">מתוך ${fmt(t)}</span>`}</span></span><span class="bar" style="display:block"><i style="width:${pct(v,t)}%"></i></span></button>`}).join(''):`<div class="softc"><p class="r" style="font-size:17px">עוד לא בחרת אתגר</p><p class="s" style="margin:4px 0 12px">בחרי אתגר אחד להתחלה. אפשר להוסיף עוד אחר כך.</p><button type="button" class="btn g" data-go="challenges">לבחירת אתגר</button></div>`}
-${recent.length?`<h2 style="font-size:18px;margin-top:4px">חדש בקבוצות שלך</h2>${recent.map(p=>{const w=db.users[p.uid];const c=chById(p.cid);return w&&c?`<button type="button" class="row" data-go="feed" data-arg="${c.id}" style="background:none;border:0;text-align:start;cursor:pointer;min-height:44px;padding:0">${av(w,36,true)}<span class="f1" style="font-size:14px"><b>${esc(w.name)}</b> ${p.type==='win'?'השלימה יעד':p.img?'שיתפה תמונה':'כתבה'} ב${esc(c.title)}</span><span class="s row" style="gap:4px">${p.cheers.length}${ic('heart',14,'#5E5A52')}</span></button>`:''}).join('')}`:''}
+${myStats(u)}
 ${mine.length?`<button type="button" class="btn o w" data-go="challenges">${ic('plus',20,'#0E3B2E',2.2)}הצטרפי לאתגר נוסף</button>`:''}
 </div>${nav('home')}`};
 
