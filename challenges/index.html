@@ -311,6 +311,7 @@ span.rxb{font-size:15px;font-weight:700}
 @media (prefers-reduced-motion:reduce){.chv *{animation:none!important}}
 .cav{overflow:hidden}.cav .chv{width:100%;height:100%}
 .pgrid{display:grid;gap:10px}.pcard{display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:20px;background:#fff;border:2px solid transparent;box-shadow:0 2px 10px rgba(15,76,58,.06);text-align:right;width:100%;font:inherit}.pcard.on{border-color:var(--gold);background:#FFFBF1}.pcard .cav{width:68px;height:68px}.pcard b{display:block;font-size:18px;color:#0F4C3A}.pcard small{display:block;font-size:14px;color:#5B6B64;margin-top:2px}
+.pcard{transition:opacity .25s,filter .25s,transform .25s}.pgrid.has .pcard:not(.on){opacity:.38;filter:grayscale(1)}.pgrid.has .pcard.on{transform:scale(1.02)}
 </style>
 </head>
 <body>
@@ -1058,7 +1059,7 @@ return p&&G[p.k]||`היי${N}! אני ${cName()}, המלווה האישית של
 async function coachLoad(){coachLoaded=true;if(!live)return;try{const {data}=await sb.from('coach_messages').select('role,content').order('at',{ascending:false}).limit(40);if(data&&data.length&&!coachMsgs.length){coachMsgs=data.reverse();render();scrollChat()}}catch(e){}}
 V.coachSetup=()=>{const cur=tmp.av||coachProf?.avatar||'';const sel=persOf(cur);
 return `${demoBar()}<div class="hd">${brand(studio())}<h1 style="font-size:28px;line-height:1.1;margin-top:10px">${coachProf?'המלווה שלך':'מי תלווה אותך?'}</h1></div>
-<form class="pad" data-form="coachsetup"><div class="pgrid" role="radiogroup" aria-label="המלווה">${PERS.map(p=>{const on=sel&&sel.k===p.k;return `<button type="button" role="radio" aria-checked="${on}" class="pcard${on?' on':''}" data-act="coachav" data-arg="p:${p.k}"><span class="cav">${PSV(p)}</span><span class="f1"><b>${p.n}</b><small>${p.w}</small></span><span class="okc${on?'':' no'}">${on?ic('check',18,'#fff',2.8):''}</span></button>`}).join('')}</div>
+<form class="pad" data-form="coachsetup"><div class="pgrid${sel?' has':''}" role="radiogroup" aria-label="המלווה">${PERS.map(p=>{const on=sel&&sel.k===p.k;return `<button type="button" role="radio" aria-checked="${on}" class="pcard${on?' on':''}" data-act="coachav" data-arg="p:${p.k}"><span class="cav">${PSV(p)}</span><span class="f1"><b>${p.n}</b><small>${p.w}</small></span><span class="okc${on?'':' no'}">${on?ic('check',18,'#fff',2.8):''}</span></button>`}).join('')}</div>
 <p class="s" id="cs-err" role="alert"></p>
 <button class="btn w" type="submit" ${sel?'':'disabled'}>${sel?`יאללה, ${sel.n}`:'יאללה'}</button>
 ${coachProf?'<button type="button" class="btn o w" data-act="coachcancel">ביטול</button>':''}
