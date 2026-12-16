@@ -87,6 +87,15 @@ button:disabled{opacity:.6}
 
 /* Fit Happens: green, rounded */
 .logo{font-style:italic;text-transform:uppercase}.card{border-radius:22px;border-width:0;background:#F7FAF5;box-shadow:0 4px 14px rgba(14,59,46,.06)}.tile{border-radius:50%}.hd{border-radius:0 0 28px 28px}.btn{border-radius:26px}.bar{height:12px;border-radius:12px}.bar i{border-radius:12px}
+
+nav .aib{width:50px;height:50px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;margin-top:-26px;box-shadow:0 4px 14px rgba(14,59,46,.25)}
+.chatw{display:flex;flex-direction:column;gap:10px;padding:16px 16px 150px}
+.bub{max-width:85%;padding:10px 14px;border-radius:20px;font-size:15px;line-height:1.5;white-space:pre-wrap}
+.bub.me{align-self:flex-start;background:var(--ink);color:#fff;border-bottom-right-radius:6px}
+.bub.ai{align-self:flex-end;background:#F7FAF5;border:1px solid var(--line);border-bottom-left-radius:6px}
+.chatf{position:fixed;bottom:72px;left:0;right:0;max-width:440px;margin:0 auto;padding:10px 12px;background:var(--bg);display:flex;gap:8px;z-index:4}
+.chatf input{flex:1;border-radius:24px}
+.sugg{display:flex;flex-wrap:wrap;gap:8px}
 </style>
 </head>
 <body>
@@ -104,7 +113,7 @@ sun:'<path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 6v3M5.5 10.5l2 1.4M18.5 10.5l-2 1.
 moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
 apple:'<path d="M12 7c-1-2-4-2.5-5.5-1S4 10 5 14s3.5 7 5 6.5c1-.3 1.2-.5 2-.5s1 .2 2 .5c1.5.5 4-2.5 5-6.5s-.5-6.5-2-8-4.5-1-5.5 1zM12 7c0-2 1-3.5 3-4"/>',
 heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
-chat:'<path d="M4 5h16v11H9l-5 4z"/>',
+chat:'<path d="M4 5h16v11H9l-5 4z"/>',send:'<g transform="matrix(-1 0 0 1 24 0)"><path d="M20 4L3 11l7 3 3 7z"/><path d="M10 14l10-10"/></g>',spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
 camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
 plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',
 back:'<path d="M9 6l6 6-6 6"/>',fwd:'<path d="M15 6l-6 6 6 6"/>',
@@ -354,8 +363,8 @@ let view='home',arg=null,flt='all',tmp={};
 const go=(v,a=null)=>{view=v;arg=a;tmp={};try{location.hash=v+(a?'-'+a:'')}catch(e){}render();window.scrollTo(0,0)};
 function toast(t){const el=document.createElement('div');el.className='toast';el.setAttribute('role','status');el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),2600)}
 
-const NAV=[['home','home','האתגרים שלי'],['challenges','trophy','אתגרים'],['feed','feed','פיד'],['profile','user','פרופיל']];
-const nav=a=>`<nav aria-label="ניווט">${NAV.map(([v,i,l])=>`<button type="button" data-go="${v}" class="${a===v?'on':''}" ${a===v?'aria-current="page"':''}>${ic(i,22)}<span>${l}</span></button>`).join('')}</nav>`;
+const NAV=[['home','home','האתגרים שלי'],['challenges','trophy','אתגרים'],['coach','spark','המאמנת AI'],['feed','feed','פיד'],['profile','user','פרופיל']];
+const nav=a=>`<nav aria-label="ניווט">${NAV.map(([v,i,l])=>`<button type="button" data-go="${v}" class="${a===v?'on':''}${v==='coach'?' ai':''}" ${a===v?'aria-current="page"':''}>${v==='coach'?`<b class="aib">${ic(i,24,'#0E3B2E',2)}</b>`:ic(i,22)}<span>${l}</span></button>`).join('')}</nav>`;
 const demoBar=()=>db.demo&&!live?`<p class="demo">סטודיו לדוגמה: נשמר רק בטלפון הזה</p>`:'';
 
 /* ---------- screens ---------- */
@@ -556,6 +565,24 @@ function render(){if(!db.session||!me()){if(!['welcome','create','join','email']
 if(['admin','editch'].includes(view)&&me().role!=='owner')view='profile';
 document.getElementById('main').innerHTML=(V[view]||V.home)();if(live)fetchImgs();}
 
+
+let coachMsgs=[],coachBusy=false;
+const COACH_ERR={no_key:'המאמנת עוד לא הופעלה. בעלת הסטודיו צריכה לחבר אותה, וזה כבר בדרך.',limit:'הגעת ל־20 שאלות היום. נמשיך מחר 💚',bad_key:'משהו בחיבור של המאמנת לא תקין. בעלת הסטודיו כבר יכולה לבדוק.',busy:'המאמנת עמוסה רגע. נסי שוב עוד דקה.',auth:'צריך להתחבר מחדש כדי לדבר עם המאמנת.'};
+V.coach=()=>{const u=me();const sug=['איך הלך לי השבוע?','תעזרי לי לתכנן את השבוע','אין לי כוח היום, מה לעשות?','איזה יום הכי חזק אצלי?'];
+return `${demoBar()}<div class="hd"><p class="logo">Fit Happens</p><h1 style="font-size:28px;line-height:1.1;margin-top:10px">המאמנת האישית שלך</h1><p class="sub">מכירה את הנתונים שלך ועונה על שאלות על אימונים, הרגלים ומוטיבציה. לא נותנת ייעוץ רפואי או תפריטי תזונה.</p></div>
+<div class="chatw" id="chatw">${coachMsgs.length?'':`<div class="bub ai">היי ${esc(u.name)}! על מה בא לך לדבר?</div><div class="sugg">${sug.map(q=>`<button type="button" class="chip" data-act="coachq" data-arg="${esc(q)}">${esc(q)}</button>`).join('')}</div>`}
+${coachMsgs.map(m=>`<div class="bub ${m.role==='user'?'me':'ai'}">${esc(m.content)}</div>`).join('')}
+${coachBusy?'<div class="bub ai" aria-live="polite">רגע, חושבת...</div>':''}</div>
+<form class="chatf" data-form="coach"><input id="co-in" placeholder="שאלי אותי משהו" maxlength="600" aria-label="שאלה למאמנת" autocomplete="off"${coachBusy?' disabled':''}><button class="btn sm" type="submit" aria-label="שליחה"${coachBusy?' disabled':''}>${ic('send',20,'#C8F25A',2)}</button></form>${nav('coach')}`};
+async function coachAsk(q){if(!q||coachBusy)return;coachMsgs.push({role:'user',content:q});coachBusy=true;render();scrollChat();
+ let ans;
+ if(!live){ans='בסטודיו לדוגמה המאמנת לא מחוברת. כשתפתחי סטודיו אמיתי, היא תכיר את הנתונים שלך ותענה כאן.'}
+ else{try{const {data:{session}}=await sb.auth.getSession();
+  const r=await fetch(SB_URL+'/functions/v1/coach',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+(session?.access_token||'')},body:JSON.stringify({messages:coachMsgs.slice(-10)})});
+  const j=await r.json().catch(()=>({}));ans=j.text||COACH_ERR[j.error]||'משהו השתבש. נסי שוב.';}catch(e){ans='אין חיבור כרגע. נסי שוב בעוד רגע.'}}
+ coachMsgs.push({role:'assistant',content:ans});coachBusy=false;render();scrollChat();setTimeout(()=>document.getElementById('co-in')?.focus(),50)}
+const scrollChat=()=>setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),30);
+
 /* ---------- actions ---------- */
 const setLog=(c,v)=>{const u=me();const k=lk(u.id,c,today());if(v>0)db.logs[k]=v;else delete db.logs[k];
 if(live){const r={user_id:u.id,challenge_id:c,day:today()};W(v>0?sb.from('logs').upsert({...r,value:v,updated_at:new Date().toISOString()}):sb.from('logs').delete().match(r))}save();render()};
@@ -567,6 +594,7 @@ document.addEventListener('click',e=>{
 const g=e.target.closest('[data-go]');if(g){go(g.dataset.go,g.dataset.arg||null);return}
 const f=e.target.closest('[data-flt]');if(f){flt=f.dataset.flt;render();return}
 const a=e.target.closest('[data-act]');if(!a)return;const id=a.dataset.arg;const u=me();
+if(a.dataset.act==='coachq'){coachAsk(id);return}
 switch(a.dataset.act){
 case'seed':seed();go('home');toast('נכנסת כבעלת הסטודיו לדוגמה');break;
 case'joinch':if(chById(id)&&chById(id).kind==='habits'&&!planOf(u.id,id)){go('quiz',id);break}if(!isIn(u.id,id)){db.members.push({uid:u.id,cid:id});W(live&&sb.from('memberships').insert({user_id:u.id,challenge_id:id}));save()}go('group',id);toast('הצטרפת לקבוצה');break;
@@ -595,6 +623,7 @@ document.addEventListener('change',e=>{if(e.target.id==='p-img'&&e.target.files[
 const img=new Image();const url=URL.createObjectURL(file);img.onload=()=>{const m=900,r=Math.min(1,m/Math.max(img.width,img.height));const cv=document.createElement('canvas');cv.width=Math.round(img.width*r);cv.height=Math.round(img.height*r);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);tmp.img=cv.toDataURL('image/jpeg',.72);URL.revokeObjectURL(url);render()};img.onerror=()=>err('p-err','לא הצלחתי לפתוח את התמונה. נסי תמונה אחרת.');img.src=url}});
 
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.form;const v=id=>(document.getElementById(id)?.value||'').trim();const u=me();
+if(f==='coach'){coachAsk(v('co-in'));return}
 if(f==='create'){if(!v('c-studio')||!v('c-name'))return err('c-err','צריך שם סטודיו ושם שלך');if(!phoneOk(v('c-phone')))return err('c-err','מספר הטלפון לא נראה תקין');
  startLive({mode:'create',studio:v('c-studio'),name:v('c-name'),phone:normPhone(v('c-phone'))},'c-err');return}
 if(f==='join1'){const code=v('j-code').toUpperCase().replace(/[\s-]/g,'');tmp={code,name:v('j-name'),phone:v('j-phone')};
