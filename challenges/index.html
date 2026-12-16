@@ -259,7 +259,7 @@ span.rxb{font-size:15px;font-weight:700}
 @keyframes rxp{0%{opacity:0;transform:translate(-50%,20px) scale(.6)}30%{opacity:1;transform:translate(-50%,-20px) scale(1.15)}100%{opacity:0;transform:translate(-50%,-120px) scale(1)}}
 @media(prefers-reduced-motion:reduce){.rxpop{animation:none;opacity:0}}
 .logo.brand{display:flex;align-items:center;gap:8px;direction:rtl;font-style:normal;text-transform:none}.logo.brand{font-size:16px}.logo.brand img{height:42px;width:auto;object-fit:contain}
-.lgpick{display:flex;justify-content:center;margin:4px 0 14px;cursor:pointer}.lgpick>span,.lgpick.sm{width:84px;height:84px;border-radius:50%;background:#F7FAF5;border:2px dashed #C9D6CC;display:grid;place-items:center;overflow:hidden}.lgpick img{width:100%;height:100%;object-fit:contain;padding:8px}.lgpick.sm{width:52px;height:52px;margin:0;border-style:solid}
+.lgpick{display:flex;justify-content:center;width:100%;margin:4px 0 14px;cursor:pointer}.lgpick>span,.lgpick.sm{width:84px;height:84px;border-radius:50%;background:#F7FAF5;border:2px dashed #C9D6CC;display:grid;place-items:center;overflow:hidden}.lgpick img{width:100%;height:100%;object-fit:contain;padding:8px}.lgpick.sm{width:52px;height:52px;margin:0;border-style:solid}
 </style>
 </head>
 <body>
@@ -565,7 +565,8 @@ async function fetchImgs(){if(imgBusy||!live||!sb)return;imgBusy=true;try{
   for(const x of r){if(!x.image)continue;imgs[x.id]=x.image;const p=db.posts.find(y=>y.id===x.id);if(p)p.img=x.image;
    document.querySelectorAll('img[data-pimg]').forEach(el=>{if(el.dataset.pimg===x.id){el.src=x.image;el.classList.remove('ph')}})}}
 }catch(e){console.warn(e)}imgBusy=false}
-async function signIn(){const {data:{session}}=await sb.auth.getSession();if(session)return true;
+async function signIn(){const {data:{session}}=await sb.auth.getSession();
+ if(session){const {data,error}=await sb.auth.getUser();if(data&&data.user&&!error)return true;try{await sb.auth.signOut({scope:'local'})}catch(e){}}
  const {error}=await sb.auth.signInAnonymously();return !error}
 async function finishPending(){const x=getPending();if(!x)return null;
  try{if(x.mode==='create'){const {error}=await sb.rpc('create_studio',{p_studio:x.studio,p_name:x.name,p_phone:x.phone});if(error)throw error;if(x.logo){try{const {data:{session}}=await sb.auth.getSession();await sb.from('studios').update({logo:x.logo}).eq('owner_id',session.user.id)}catch(e){console.warn(e)}}}
