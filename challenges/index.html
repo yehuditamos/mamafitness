@@ -147,6 +147,7 @@ nav button.on::after{background:#E9B24F}
 .dayp{background:rgba(255,255,255,.1);border:1px solid rgba(240,196,108,.35);color:#F0C46C;border-radius:20px;padding:6px 12px;font:inherit;font-size:14px;direction:ltr;cursor:pointer}.dayp b{font-size:18px}
 .flm{display:inline-flex;align-items:center;gap:4px;color:#F0C46C;font-weight:800;font-size:18px}
 .hero{display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px 0 4px}
+.hero.hsm{gap:6px;padding:16px 0 2px}.hero.hsm .plus{width:92px;height:92px;box-shadow:0 10px 26px rgba(15,76,58,.3)}.hero.hsm .pc svg{width:36px;height:36px}.hero.hsm .plab{font-size:16px}
 .plus{position:relative;width:148px;height:148px;border-radius:50%;border:0;background:radial-gradient(circle at 50% 40%,#1F7A5C,#0F4C3A 70%);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 18px 40px rgba(15,76,58,.35);animation:breathe 2.6s ease-in-out infinite}
 .plus svg.pring{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px)}
 .plus .pc{width:92px;height:92px;border-radius:50%;background:linear-gradient(160deg,#F7DFA6,#F0C46C);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -4px 0 rgba(0,0,0,.08)}
@@ -215,6 +216,7 @@ nav button.on::after{background:#E9B24F}
 /* 21 */
 .q21{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--gold);background:var(--wash);color:var(--goldt);font:800 13px Heebo,sans-serif;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;position:relative}
 .q21::after{content:'';position:absolute;inset:-10px}
+.g21{margin-top:14px}.itx{display:flex;align-items:center;gap:10px;font-size:20px;color:#0F4C3A;margin:18px 16px 6px}.itx span{display:inline-flex;width:36px;height:36px;border-radius:50%;background:var(--gold);align-items:center;justify-content:center}.tiw{font-size:17px;font-weight:700;color:#0F4C3A;margin:4px 2px 10px}.tih{margin:0;padding:0 22px 6px;display:flex;flex-direction:column;gap:8px;font-size:16px}.tih li::marker{color:#9A6B12;font-weight:800}.shb{position:fixed;inset:0;background:rgba(8,30,23,.55);z-index:60}.sh21{position:fixed;inset-inline:0;bottom:0;z-index:61;background:var(--bg);border-radius:24px 24px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;box-shadow:0 -10px 40px rgba(0,0,0,.25);animation:shup .25s ease-out}@keyframes shup{from{transform:translateY(40px);opacity:0}}.sh21h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:18px;color:#0F4C3A}.shx{border:0;background:#fff;width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.sh21 .g21c{background:#fff;border:1.5px dashed #C9D6CF;font:inherit;padding:0}.sh21 .g21c b{color:#5B6B64;text-shadow:none}.sh21 .g21c.ok{background:#F0C46C;border:2px solid #F0C46C}.sh21 .g21c.ok b{color:#0F4C3A}.sh21 .g21c:has(img) b{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}.sh21 .g21c.t{border:2.5px solid #0F4C3A;box-shadow:0 0 0 3px #F0C46C;cursor:pointer;animation:breathe 2.6s ease-in-out infinite}.sh21 .g21c.f{opacity:.55;background:#F1F6F2;border-style:solid;border-color:#E1E9E4}.sh21 .g21c.m{background:#F1F6F2}.shun{margin:14px auto 0;display:flex}.g21h{color:#F0C46C;font-weight:700;font-size:14px;margin-bottom:10px;text-align:center}.g21g{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.g21c{position:relative;aspect-ratio:3/4;border-radius:10px;background:rgba(255,255,255,.08);border:1.5px dashed rgba(255,255,255,.28);overflow:hidden;display:flex;align-items:center;justify-content:center}.g21c img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.g21c.ok{border:2px solid #F0C46C;background:#F0C46C}.g21c.t{border:2px solid #fff;box-shadow:0 0 0 2px #F0C46C}.g21c.f{opacity:.45}.g21c b{position:absolute;bottom:3px;inset-inline-start:5px;font-size:11px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}.g21c.ok:not(:has(img)) b{color:#0F4C3A;text-shadow:none}.g21k{display:inline-flex}
 .why21{margin-top:14px;padding:14px;border-radius:14px;background:var(--wash);display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.5}
 .why21 .r{font-size:16px;color:var(--ink)}
 .s21{color:var(--gold);font:700 17px Heebo,sans-serif;margin-top:10px}
@@ -310,7 +312,17 @@ span.rxb{font-size:15px;font-weight:700}
 @keyframes chrt{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.chv *{animation:none!important}}
 .cav{overflow:hidden}.cav .chv{width:100%;height:100%}
-.pgrid{display:grid;gap:10px}.pcard{display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:20px;background:#fff;border:2px solid transparent;box-shadow:0 2px 10px rgba(15,76,58,.06);text-align:right;width:100%;font:inherit}.pcard.on{border-color:var(--gold);background:#FFFBF1}.pcard .cav{width:68px;height:68px}.pcard b{display:block;font-size:18px;color:#0F4C3A}.pcard small{display:block;font-size:14px;color:#5B6B64;margin-top:2px}
+.pgrid{display:grid;gap:10px}
+.prf{padding:4px 0}.prw{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;background:none;border:0;border-bottom:1px solid var(--line,#EEE9DF);text-align:start;font:inherit;color:inherit;cursor:pointer}.prw:last-child{border-bottom:0}.prw b{display:block;font-size:15px}.prw small{display:block;color:#5E5A52;font-size:13px;margin-top:2px}.prw.lk{cursor:default;opacity:.85}.pri{width:40px;height:40px;border-radius:12px;background:var(--wash);display:grid;place-items:center;font-size:20px;flex:none;overflow:hidden}.pri .cav{width:40px;height:40px;display:block}.bdg.off{opacity:.45;filter:grayscale(1)}.obx{position:absolute;top:16px;inset-inline-start:16px}.obh{position:relative}
+
+.obh{text-align:center;padding:22px 20px 30px}.obh h1{font-size:27px;line-height:1.15;margin-top:12px}.obav{width:64px;height:64px;margin-top:14px}
+.obd{display:flex;gap:6px;justify-content:center}.obd i{width:22px;height:5px;border-radius:3px;background:rgba(255,255,255,.22)}.obd i.d{background:var(--gold);opacity:.55}.obd i.c{background:var(--gold);width:34px}
+.obl{display:flex;flex-direction:column;gap:10px}.obo{display:flex;align-items:center;gap:14px;min-height:62px;padding:12px 16px;border-radius:18px;background:#fff;border:2px solid transparent;box-shadow:0 2px 10px rgba(15,76,58,.06);text-align:right;width:100%;font:inherit;font-size:17px;cursor:pointer;color:var(--ink)}
+.obo.on{border-color:var(--gold);background:#FFFBF1}.obo small{display:block;color:var(--mute);font-size:13px;margin-top:2px}.obe{font-size:26px;line-height:1}.obe.big{font-size:30px}
+.obp{display:grid;grid-template-columns:1fr 1fr;gap:10px}.obo.obh2{flex-direction:column;justify-content:center;gap:6px;min-height:104px;text-align:center}.obs{font-weight:700;color:var(--mute);margin:8px 2px 0}
+.obig{display:flex;align-items:center;justify-content:center;gap:14px;font-size:44px;padding:18px 0}.obck{display:flex;align-items:center;gap:10px;padding:14px 16px;background:#fff;border-radius:16px;font-size:16px}.obck input{width:22px;height:22px;accent-color:#0F4C3A}
+.obhs{display:flex;flex-direction:column;gap:10px}.obst{display:flex;align-items:center;gap:14px;background:#fff;border-radius:18px;padding:14px 16px}.obn{width:30px;height:30px;border-radius:50%;background:var(--gold);color:#0F4C3A;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.obic{display:inline-flex;padding:8px;border-radius:12px;background:var(--soft)}.obpill{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;background:var(--soft);font-weight:700}.obapp{display:inline-flex;padding:8px 12px;border-radius:14px;background:#0F4C3A}.pcard{display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:20px;background:#fff;border:2px solid transparent;box-shadow:0 2px 10px rgba(15,76,58,.06);text-align:right;width:100%;font:inherit}.pcard.on{border-color:var(--gold);background:#FFFBF1}.pcard .cav{width:68px;height:68px}.pcard b{display:block;font-size:18px;color:#0F4C3A}.pcard small{display:block;font-size:14px;color:#5B6B64;margin-top:2px}
 .pcard{transition:opacity .25s,filter .25s,transform .25s}.pgrid.has .pcard:not(.on){opacity:.38;filter:grayscale(1)}.pgrid.has .pcard.on{transform:scale(1.02)}
 .okb{display:flex;align-items:center;gap:10px;height:64px;padding:0 26px;border:0;border-radius:999px;background:var(--gold);color:#0F4C3A;font:800 19px Heebo,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(240,196,108,.35)}
 .undo{margin-top:10px}.undo .chip{color:#9B2C2C;border-color:rgba(155,44,44,.25);background:#FFF5F5;gap:6px;display:inline-flex;align-items:center}
@@ -393,6 +405,8 @@ function logoFile(file,cb){const img=new Image();const url=URL.createObjectURL(f
  img.onerror=()=>URL.revokeObjectURL(url);img.src=url}
 const chs=()=>{const s=studio();return s?s.challenges.filter(c=>!c.archived):[]};
 const chById=id=>{const s=studio();return s&&s.challenges.find(c=>c.id===id)};
+const TINFO={steps:{w:'10,000 צעדים כל יום, ודופק שעולה.',h:['הולכות במקום לנסוע','יוצאות להליכה יזומה','שולחות צילום מסך של הצעדים']},bowl:{w:'מים והרגלי אכילה שאת בוחרת.',h:['עונות על כמה שאלות קצרות','בוחרות 2 עד 3 הרגלים','מסמנות כל יום מה עשית']},dumbbell:{w:'תזוזה כל יום, ואימונים בסטודיו כל שבוע.',h:['בוחרות 2 או 3 אימוני סטודיו בשבוע','בשאר הימים אימון מהספרייה','מסמנות אחרי כל אימון']}};
+const tinfoHTML=()=>{const c=tmp.tinfo&&chById(tmp.tinfo);if(!c)return '';const I=TINFO[c.icon]||{w:'',h:[]};return `<div class="shb" data-act="tinfox"></div><div class="sh21 tinf" role="dialog" aria-modal="true" aria-label="${esc(c.title)}"><div class="sh21h"><span class="row" style="gap:12px"><span class="tile">${ic(c.icon,26)}</span><b style="font-size:20px">${esc(c.title)}</b></span><button type="button" class="shx" data-act="tinfox" aria-label="סגירה">${ic('x',22,'#0F4C3A',2.4)}</button></div>${I.w?`<p class="tiw">${I.w}</p>`:''}<ol class="tih">${I.h.map(x=>`<li>${x}</li>`).join('')}</ol></div>`};
 const TRK=()=>{const L=chs();return [L.find(c=>c.kind==='number'&&c.icon==='steps'),L.find(c=>c.kind==='habits'&&c.plan==='nutrition'),L.find(c=>c.kind==='train')].filter(Boolean)};
 const TCH={steps:[['heart','דופק למעלה'],['steps','הליכה במקום נסיעה'],['sun','הליכה יזומה']],bowl:[['chat','בואי נכיר אותך'],['drop','מים'],['check','את מגדירה הצלחה']],dumbbell:[['play','ספריית אימונים'],['dumbbell','אימון בסטודיו']]};
 const MTIP={steps:[['heart','קצב שמעלה דופק'],['steps','ברגל במקום ברכב'],['sun','הליכה יזומה של 20 דקות'],['users','שיחת טלפון בהליכה'],['home','מדרגות במקום מעלית']],bowl:[['drop','בקבוק מים גלוי'],['bowl','חלבון בכל ארוחה'],['apple','חצי צלחת ירקות'],['moon','ארוחת ערב בישיבה']],dumbbell:[['user','בגדי אימון מוכנים מערב'],['dumbbell','שיעור בסטודיו'],['play','10 דקות מהספרייה'],['glass','מים ומגבת בתיק']]};
@@ -643,6 +657,7 @@ async function pull(){
  n.stories=sr.map(x=>({id:x.id,sid:x.studio_id,uid:x.user_id,kind:x.kind,meta:x.meta||{},img:stImgs[x.id]||null,at:Date.parse(x.created_at),rx:srx.filter(r=>r.story_id===x.id).map(r=>({uid:r.user_id,e:r.emoji}))}));
  for(const x of pl)n.plans[me_+'|'+x.challenge_id]=x.plan;
  for(const x of ck)n.checks[lk(me_,x.challenge_id,x.day)]=x.items||[];
+ try{const mp=await rows(sb.from('member_prefs').select('age_band,goals,cheer,bar,best_time,blockers,share_asked').eq('user_id',me_));if(n.users[me_])n.users[me_].prefs=mp[0]||{}}catch(e){}
  db=n;live=true;backfillPath();return true;
 }
 let imgBusy=false;
@@ -654,7 +669,7 @@ async function fetchImgs(){if(imgBusy||!live||!sb)return;imgBusy=true;try{
 }catch(e){console.warn(e)}imgBusy=false}
 async function signIn(){const {data:{session}}=await sb.auth.getSession();
  if(session){const {data,error}=await sb.auth.getUser();if(data&&data.user&&!error)return true;try{await sb.auth.signOut({scope:'local'})}catch(e){}}
- const {error}=await sb.auth.signInAnonymously();return !error}
+ return false}
 async function finishPending(){const x=getPending();if(!x)return null;
  try{if(x.mode==='create'){const {error}=await sb.rpc('create_studio',{p_studio:x.studio,p_name:x.name,p_phone:x.phone});if(error)throw error;if(x.logo){try{const {data:{session}}=await sb.auth.getSession();await sb.from('studios').update({logo:x.logo}).eq('owner_id',session.user.id)}catch(e){console.warn(e)}}}
   else{const {error}=await sb.rpc('join_studio',{p_code:x.code,p_name:x.name,p_phone:x.phone});if(error)throw error}
@@ -809,9 +824,8 @@ V.join=()=>{const st=tmp.step||1;return `<div class="hd"><button type="button" c
 ${st===1?`<form class="pad" data-form="join1">
 <label>קוד הסטודיו<input id="j-code" required maxlength="10" dir="ltr" style="text-align:right;text-transform:uppercase" value="${esc(tmp.code||'')}" autocapitalize="characters"></label>
 <label>השם שלך<input id="j-name" required maxlength="30" autocomplete="given-name" value="${esc(tmp.name||'')}"></label>
-<label>מספר טלפון<input id="j-phone" required inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:right" placeholder="050-1234567" value="${esc(tmp.phone||'')}"></label>
 <p class="err" id="j-err" role="alert"></p>
-<button class="btn g w" type="submit">כניסה</button>
+<button class="btn g w" type="submit">המשך</button>
 
 </form>`:`<form class="pad" data-form="join2">
 <label>קוד אימות<input id="j-otp" required inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr" style="text-align:center;font-size:22px;letter-spacing:6px"></label>
@@ -843,11 +857,16 @@ const keys=items.map(x=>x.key);const posts=db.posts.filter(p=>p.sid===u.studioId
 const R=54,L=2*Math.PI*R,gap=n>1?8:0,seg=n?(L-gap*n)/n:L;
 const ring=n?items.map((it,k)=>`<circle cx="64" cy="64" r="${R}" fill="none" stroke="${itemDone(u.id,it)?'#F0C46C':'rgba(255,255,255,.18)'}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${seg} ${L-seg}" stroke-dashoffset="${-k*(seg+gap)}" transform="rotate(-90 64 64)"/>`).join(''):'';
 return `${demoBar()}<div class="hd hh">${brand(studio())}<div class="row sp" style="margin-top:10px"><div><p class="hi">${hi},</p><h1>${esc(u.name)}</h1></div></div>${day?(()=>{const t=today(),on=x=>dayGold(u.id,x);return `<button type="button" class="d21w" data-act="why21" aria-expanded="${!!tmp.why21}"><span class="d21l"><b>יום ${day}</b> מתוך 21<span class="d21i" aria-hidden="true">${ic(tmp.why21?'x':'info',15,'#F0C46C',2.2)}</span></span><span class="d21">${[...Array(21)].map((_,k)=>{const x=addDays(P.start,k);return `<i class="${on(x)?'on':x<t?'m':''}${x===t?' t':''}"></i>`}).join('')}</span></button>`})():''}${badgeRow(P)}
-${tmp.why21?`<div class="why21" style="margin-top:14px"><p class="r">21 יום זה ההתחלה, לא הסוף.</p><p>המספר הגיע מד״ר מקסוול מולץ, 1960: הוא ראה שלוקח לפחות כ־21 יום להתרגל לשינוי.</p><p>מחקר של UCL מ־2009 מצא שהרגל חדש נבנה בממוצע תוך 66 יום, ואצל כל אחת זה שונה.</p></div>`:''}</div>
+${tmp.why21&&!G21?`<div class="why21" style="margin-top:14px"><p class="r">21 יום זה ההתחלה, לא הסוף.</p><p>המספר הגיע מד״ר מקסוול מולץ, 1960: הוא ראה שלוקח לפחות כ־21 יום להתרגל לשינוי.</p><p>מחקר של UCL מ־2009 מצא שהרגל חדש נבנה בממוצע תוך 66 יום, ואצל כל אחת זה שונה.</p></div>`:''}${tmp.why21&&day&&G21?(()=>{const t=today(),ph={};for(const q of db.posts)if(q.uid===u.id&&(q.img||q.hasImg)){const d=dstr(new Date(q.at));if(!ph[d]||q.at>ph[d].at)ph[d]=q}return `<div class="g21"><p class="g21h">21 יום זה ההתחלה, לא הסוף.</p><div class="g21g">${[...Array(21)].map((_,k)=>{const x=addDays(P.start,k),q=ph[x],ok=dayGold(u.id,x);return `<div class="g21c${ok?' ok':''}${x===t?' t':''}${x>t?' f':''}">${q&&q.img?`<img src="${q.img}" alt="" loading="lazy">`:ok?`<span class="g21k">${ic('check',22,'#0F4C3A',2.8)}</span>`:''}<b>${k+1}</b></div>`}).join('')}</div></div>`})():''}</div>
+${ended?'':n?`<div class="hero hsm"><button type="button" class="plus${all?' all':''}" data-act="sheet21" aria-label="${all?'הכל הושלם היום':'הצלחתי'}"><svg class="pring" viewBox="0 0 128 128" aria-hidden="true">${ring}</svg><span class="pc">${all?ic('check',44,'#0F4C3A',3):ic('plus',48,'#0F4C3A',3)}</span></button><span class="plab">${all?ic('check',18,'#0F4C3A',2.6):''}${all?'הושלם':'הצלחתי!'}</span></div>`:`<button type="button" class="hero hsm" data-go="challenges" style="border:0;background:none;cursor:pointer"><span class="plus"><span class="pc">${ic('plus',48,'#0F4C3A',3)}</span></span></button>`}
 ${stripHTML()}
 <div class="pad" style="padding-top:6px">${coachUnread&&coachNote&&coachProf?`<button type="button" class="card row" data-go="coach" style="text-align:start;cursor:pointer;border-color:var(--gold)"><span class="cav sm" aria-hidden="true">${avh(coachProf.avatar)}</span><span class="f1 s" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(coachNote)}</span>${ic('fwd',20,'#5E5A52')}</button>`:''}
-${ended?`<section class="card" style="text-align:center;border:2px solid var(--gold)"><p style="font-size:44px;line-height:1">🏅</p><p class="r" style="font-size:26px;margin:6px 0 14px;direction:ltr">21/21</p><button type="button" class="btn g w" data-act="keepch">${ic('plus',20,'#0F4C3A',2.2)}לשמור ולהוסיף</button><button type="button" class="btn o w" data-act="newch" style="margin-top:10px">חדש</button></section>`:n?`${items.map(it=>{const on=itemDone(u.id,it),g=goalTxt(u.id,it),T=MTIP[it.icon]||[];return `<section class="msn${on?' on':''}" aria-label="המשימה שלנו היום"><div class="mh"><span class="tile">${ic(it.icon,24,'#F0C46C',2)}</span><span class="f1"><small>המשימה שלנו היום</small><b>${esc(mission(u.id,it))}</b>${g?`<i>${esc(g)}</i>`:''}</span><button type="button" class="ck" data-act="rnow" data-arg="${esc(it.key)}" aria-pressed="${on}" aria-label="${on?'בוצע':'סימון'}">${on?ic('check',18,'#fff',3):''}</button></div>${on&&tmp.undo===it.key?`<div class="undo"><button type="button" class="chip" data-act="undo" data-arg="${esc(it.key)}">${ic('x',16,'#9B2C2C',2.4)}ביטול הדיווח של היום</button></div>`:''}${it.c&&it.c.kind==='number'&&it.icon==='steps'?(()=>{const v=val(u.id,it.cid),t=tgt(u.id,it.c);return `<div class="spr">${v?`<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${t}" aria-valuenow="${v}"><span style="width:${pct(v,t)}%"></span></div><b class="spn">${fmt(v)}</b>`:''}<label class="spc${tmp.spBusy?' busy':''}" aria-label="צילום מסך של הצעדים">${tmp.spBusy?'<span class="spin" aria-hidden="true"></span>':ic('camera',20,'#0F4C3A',2)}<span>${v?'עדכון':'כמה צעדים?'}</span><input id="sp-img" type="file" accept="image/*" hidden${tmp.spBusy?' disabled':''}></label></div>`})():''}${T.length?`<div class="tips">${T.map(([i,t])=>`<span class="tp">${ic(i,16,'#0F4C3A',2)}${t}</span>`).join('')}</div>`:''}</section>`}).join('')}<div class="hero"><button type="button" class="plus${all?' all':''}" data-go="report" aria-label="${all?'הכל הושלם היום':'הצלחתי'}"><svg class="pring" viewBox="0 0 128 128" aria-hidden="true">${ring}</svg><span class="pc">${all?ic('check',44,'#0F4C3A',3):ic('plus',48,'#0F4C3A',3)}</span></button><span class="plab">${all?ic('check',18,'#0F4C3A',2.6):''}${all?'הושלם':'הצלחתי!'}</span></div>`:`<button type="button" class="hero" data-go="challenges" style="border:0;background:none;cursor:pointer"><span class="plus"><span class="pc">${ic('plus',48,'#0F4C3A',3)}</span></span></button>`}
-</div>${posts.map(postHTML).join('')}<div style="height:24px"></div>${nav('home')}`};
+${ended?`<section class="card" style="text-align:center;border:2px solid var(--gold)"><p style="font-size:44px;line-height:1">🏅</p><p class="r" style="font-size:26px;margin:6px 0 14px;direction:ltr">21/21</p><button type="button" class="btn g w" data-act="keepch">${ic('plus',20,'#0F4C3A',2.2)}לשמור ולהוסיף</button><button type="button" class="btn o w" data-act="newch" style="margin-top:10px">חדש</button></section>`:n?`${items.map(it=>{const on=itemDone(u.id,it),g=goalTxt(u.id,it),T=MTIP[it.icon]||[];return `<section class="msn${on?' on':''}" aria-label="המשימה שלנו היום"><div class="mh"><span class="tile">${ic(it.icon,24,'#F0C46C',2)}</span><span class="f1"><small>המשימה שלנו היום</small><b>${esc(mission(u.id,it))}</b>${g?`<i>${esc(g)}</i>`:''}</span></div>${T.length?`<div class="tips">${T.map(([i,t])=>`<span class="tp">${ic(i,16,'#0F4C3A',2)}${t}</span>`).join('')}</div>`:''}</section>`}).join('')}`:''}
+</div>${n?`<h2 class="itx"><span>${ic('users',20,'#0F4C3A',2.2)}</span>איתך באתגר</h2>`:''}${posts.map(postHTML).join('')}<div style="height:24px"></div>${tmp.sheet21&&day?(()=>{const t=today(),ph={};for(const q of db.posts)if(q.uid===u.id&&(q.img||q.hasImg)){const d=dstr(new Date(q.at));if(!ph[d]||q.at>ph[d].at)ph[d]=q}const it0=items[0];
+ return `<div class="shb" data-act="sheet21x"></div><div class="sh21" role="dialog" aria-modal="true" aria-label="21 יום"><div class="sh21h"><b>יום ${day} מתוך 21</b><button type="button" class="shx" data-act="sheet21x" aria-label="סגירה">${ic('x',22,'#0F4C3A',2.4)}</button></div><div class="g21g">${[...Array(21)].map((_,k)=>{const x=addDays(P.start,k),q=ph[x],ok=dayGold(u.id,x),isT=x===t,fut=x>t;
+  const inner=`${q&&q.img?`<img src="${q.img}" alt="" loading="lazy">`:ok?`<span class="g21k">${ic('check',22,'#0F4C3A',2.8)}</span>`:fut?`<span class="g21k">${ic('lock',16,'#9AA8A1',2.2)}</span>`:isT?`<span class="g21k">${ic('plus',26,'#0F4C3A',2.6)}</span>`:''}<b>${k+1}</b>`;
+  const cls=`g21c${ok?' ok':''}${isT?' t':''}${fut?' f':''}${!ok&&!fut&&!isT?' m':''}`;
+  return isT&&!ok?`<button type="button" class="${cls}" data-act="sheet21go" aria-label="היום, יום ${k+1}">${inner}</button>`:`<div class="${cls}" aria-label="יום ${k+1}${ok?', בוצע':fut?', נעול':''}">${inner}</div>`}).join('')}</div>${all&&it0?`<button type="button" class="chip shun" data-act="undo" data-arg="${esc(it0.key)}">${ic('x',16,'#9B2C2C',2.4)}ביטול הדיווח של היום</button>`:''}</div>`})():''}${nav('home')}`};
 
 V.report=()=>{const u=me(),items=myItems(u.id),P=pathOf(u.id);if(!items.length)return V.challenges();const step=tmp.rp||'pick',it=items.find(x=>x.key===tmp.rk);
 const top=`<div class="rpt"><button type="button" class="bk" data-go="home" aria-label="סגירה">${ic('x',26,'#fff')}</button></div>`;
@@ -886,8 +905,8 @@ function repUndo(it){const u=me(),t=today();if(it.tag){const P=pathOf(u.id);cons
 function repMark(it,num){const u=me();if(it.tag){const P=pathOf(u.id);const d=Object.assign({},P.done||{}),t=today(),l=[...(d[t]||[])];if(!l.includes(it.tag))l.push(it.tag);d[t]=l;savePath(u,{...P,done:d});return}
  const c=it.c;if(c.kind==='count')setLog(c.id,Math.max(val(u.id,c.id),c.target));else if(c.kind==='number')setLog(c.id,num||c.target);else if(c.kind==='habits'){const pl=planOf(u.id,c.id);const arr=pl?pl.habits.map((_,i)=>i):[];db.checks=db.checks||{};db.checks[lk(u.id,c.id,today())]=arr;W(live&&sb.from('checks').upsert({user_id:u.id,challenge_id:c.id,day:today(),items:arr}));setLog(c.id,arr.length||c.target)}else setLog(c.id,1)}
 V.challenges=()=>{const u=me(),s=studio(),P=pathOf(u.id),cs=pathCids(u.id),ow=pathOwn(u.id),ended=pathEnded(u.id),active=(cs.length||ow.length)&&!ended,add=P&&P.mode==='add';
-if(active){const items=[...cs.map(c=>({t:chById(c).title,i:chById(c).icon})),...ow.map(o=>({t:o.title,i:o.icon}))];
- return `${demoBar()}<div class="hd">${brand(s)}<h1 style="font-size:30px;line-height:1.1;margin-top:10px">האזור שלי</h1></div><div class="pad">${items.map(x=>`<div class="card row" style="padding:12px;border:2px solid var(--gold)"><span class="tile">${ic(x.i,24)}</span><span class="f1 r" style="font-size:16px">${esc(x.t)}</span><span class="okc">${ic('check',18,'#fff',2.8)}</span></div>`).join('')}${(()=>{const left=Math.max(1,22-pathDay(P)),lt=left===1?'עוד יום':left===2?'עוד יומיים':`עוד ${left} ימים`;return TRK().filter(c=>!cs.includes(c.id)).map(c=>`<div class="card row lockd" aria-disabled="true"><span class="tile">${ic(c.icon,24,'#8A968F')}</span><span class="f1 r"><b>${esc(c.title)}</b><small>ייפתח לבחירה ${lt}</small></span><span class="lkc">${ic('lock',18,'#8A968F',2.2)}</span></div>`).join('')})()}</div>${nav('challenges')}`}
+if(active){const items=[...cs.map(c=>({id:c,t:chById(c).title,i:chById(c).icon})),...ow.map(o=>({t:o.title,i:o.icon}))];
+ return `${demoBar()}<div class="hd">${brand(s)}<h1 style="font-size:30px;line-height:1.1;margin-top:10px">האזור שלי</h1></div><div class="pad">${items.map(x=>`<button type="button" class="card row" ${x.id?`data-act="tinfo" data-arg="${x.id}"`:''} style="padding:12px;border:2px solid var(--gold);width:100%;font:inherit;text-align:start;cursor:pointer"><span class="tile">${ic(x.i,24)}</span><span class="f1 r" style="font-size:16px">${esc(x.t)}</span><span class="okc">${ic('check',18,'#fff',2.8)}</span></button>`).join('')}${(()=>{const left=Math.max(1,22-pathDay(P)),lt=left===1?'עוד יום':left===2?'עוד יומיים':`עוד ${left} ימים`;return TRK().filter(c=>!cs.includes(c.id)).map(c=>`<button type="button" class="card row lockd" data-act="tinfo" data-arg="${c.id}" style="width:100%;font:inherit;text-align:start;cursor:pointer"><span class="tile">${ic(c.icon,24,'#8A968F')}</span><span class="f1 r"><b>${esc(c.title)}</b><small>ייפתח לבחירה ${lt}</small></span><span class="lkc">${ic('lock',18,'#8A968F',2.2)}</span></button>`).join('')})()}</div>${tinfoHTML()}${nav('challenges')}`}
 if(add)return V.oldpick();
 const T=TRK(),sel=tmp.tk&&T.find(c=>c.id===tmp.tk),wk=tmp.wk||3;
 const card=c=>{const on=sel&&sel.id===c.id,rec=c.icon==='steps';return `<div class="trk${on?' on':''}"><button type="button" class="trb" data-act="tk" data-arg="${c.id}" aria-pressed="${on}"><span class="tile" style="width:58px;height:58px">${ic(c.icon,30)}</span><span class="f1"><b>${esc(c.title)}</b>${rec?'<em class="rec">מומלץ</em>':''}<span class="tch">${(TCH[c.icon]||[]).map(([i,t])=>`<span>${ic(i,14,'#0F4C3A',2)}${t}</span>`).join('')}</span></span><span class="okc${on?'':' no'}">${on?ic('check',18,'#fff',2.8):''}</span></button>${on&&c.kind==='train'?`<div class="wkp" role="radiogroup" aria-label="אימונים בסטודיו בשבוע">${[3,2].map(n=>`<button type="button" role="radio" aria-checked="${wk===n}" class="${wk===n?'on':''}" data-act="wk" data-arg="${n}" aria-label="${n} אימונים בסטודיו בשבוע">${[...Array(n)].map(()=>ic('dumbbell',18,wk===n?'#0F4C3A':'#F0C46C',2)).join('')}<span>×${n}</span>${n===3?'<em class="rec">מומלץ</em>':''}</button>`).join('')}</div>`:''}</div>`};
@@ -986,10 +1005,28 @@ ${pl.tips.length?`<section class="card"><h2 style="font-size:17px">טיפים ב
 <button type="button" class="btn o w" data-go="quiz" data-arg="${c.id}" style="border-width:1px;font-weight:500">עדכון התשובות</button>
 </div>`};
 
+const profPrefs=u=>{const p=prefsOf(u),P=pathOf(u.id),cs=P?pathCids(u.id):[],c=cs.length?chById(cs[0]):null;
+ const lab=(k,v)=>{const o=OQ[k].o.find(x=>x[0]===v);return o?o[1]:''};const labs=(k,a)=>(a||[]).map(v=>lab(k,v)).filter(Boolean).join(', ');
+ const pc=coachProf?persOf(coachProf.avatar):null;
+ const row=(act,arg,icon,t,v)=>`<button type="button" class="prw" data-act="${act}" data-arg="${arg}"><span class="pri" aria-hidden="true">${icon}</span><span class="f1"><b>${t}</b><small>${v||'·'}</small></span>${ic('fwd',18,'#5E5A52')}</button>`;
+ let trk='';if(c&&P){const ended=pathEnded(u.id),left=Math.max(0,21-pathDay(P)+1);
+  trk=ended?`<button type="button" class="prw" data-go="challenges"><span class="pri">${ic(c.icon,20,'#0F4C3A',2)}</span><span class="f1"><b>${esc(c.title)}</b><small>אפשר לבחור מסלול חדש</small></span>${ic('fwd',18,'#5E5A52')}</button>`
+  :`<div class="prw lk"><span class="pri">${ic(c.icon,20,'#0F4C3A',2)}</span><span class="f1"><b>${esc(c.title)}</b><small>עוד ${left} ימים</small></span>${ic('lock',18,'#8A857B')}</div>`}
+ const bd=P&&P.badges&&P.badges.length?badgeRow(P):`<div class="row" style="gap:8px;margin-top:12px"><span class="bdg off" aria-label="התג הראשון אחרי 21 יום">${ic('trophy',16,'#8A857B',2)}</span></div>`;
+ return `<section class="card prf">${trk}
+${row('pcoach','', pc?`<span class="cav">${avh(coachProf.avatar)}</span>`:'🌿','המלווה שלי',pc?`${esc(pc.n)} · ${esc(pc.w)}`:'')}
+${row('pedit','goals','🎯','המטרות שלי',labs('goals',p.goals))}
+${row('pedit','push','👏','איך לדחוף אותי',p.cheer&&p.bar?`כפיים ${p.cheer==='lot'?'הרבה':'קצת'} · רף ${p.bar==='high'?'גבוה':'עדין'}`:'')}
+${row('pedit','time','⏰','השעה שלי',lab('time',p.best_time))}
+${row('pedit','block','💭','מה עוצר אותי',labs('block',p.blockers))}
+${row('pedit','age','🎂','גיל',lab('age',p.age_band))}
+</section>
+<section class="card"><h2 style="font-size:17px">התגים שלי</h2>${bd}</section>`};
 V.profile=()=>{const u=me(),s=studio();const mine=chs().filter(c=>isIn(u.id,c.id));
 return `${demoBar()}<div class="hd"><div class="row">${av(u,56)}<div><h1 style="font-size:26px">${esc(u.name)}</h1><p class="sub" style="margin-top:2px">${esc(s.name)}${u.role==='owner'?' · בעלת הסטודיו':''}</p></div></div></div>
 <div class="pad">
 ${u.role==='owner'?`<button type="button" class="card row" data-go="admin" style="text-align:start;cursor:pointer"><span class="tile">${ic('gear',24)}</span><span class="f1 r" style="font-size:16px">ניהול הסטודיו</span>${ic('fwd',20,'#5E5A52')}</button>`:''}
+${u.role!=='owner'?profPrefs(u):''}
 ${u.role!=='owner'?`<section class="card shr"><label class="row" style="gap:12px;cursor:pointer;flex-direction:row"><span class="f1"><b style="display:block">שיתוף ברשתות של ${esc(s.name)}</b><small class="s">הסטודיו יכול לשתף תמונות שלי מהאפליקציה באינסטגרם ובפייסבוק שלו</small></span><input type="checkbox" class="tgl" id="sh-on" role="switch" ${u.shareOk||tmp.shAsk?'checked':''}></label>
 ${tmp.shAsk&&!u.shareOk?`<label class="row" style="gap:10px;margin-top:12px;cursor:pointer;align-items:flex-start;flex-wrap:nowrap;flex-direction:row"><input type="checkbox" id="sh-adult" style="width:22px;height:22px;flex:none;margin-top:2px"><span class="s f1" style="color:var(--ink);flex:1;min-width:0">אני בת 18 ומעלה, או שהורה או אפוטרופוס אישרו את זה</span></label><p class="err" id="sh-err" role="alert"></p><button type="button" class="btn g w sm" data-act="shsave" style="margin-top:8px">אישור</button>`:''}</section>`:''}
 ${live&&authUser&&authUser.is_anonymous?`<p class="s">החשבון שלך שמור בטלפון הזה. אם תצאי, לא תהיה דרך לחזור אליו.</p>`:''}
@@ -1029,7 +1066,7 @@ ${arg?`<button type="button" class="btn o w" data-act="archive" data-arg="${c.id
 
 function render(){tracks3();if(!db.session||!me()){if(!['welcome','create','join','email'].includes(view))view='welcome'}else if(['welcome','create','join','email'].includes(view))view='home';
 if(['admin','editch'].includes(view)&&me().role!=='owner')view='profile';
-if(db.session&&me()&&!coachProfLoaded)coachProfLoad();document.getElementById('main').innerHTML=(V[view]||V.home)();const _s=db.session&&me()&&studio();document.title=_s?_s.name:'MamaFitness';if(live)fetchImgs();}
+if(db.session&&me()&&!coachProfLoaded)coachProfLoad();if(db.session&&me()&&view==='home'){const k=onbStep();if(k==='track')view='challenges';else if(k==='pers')view='coach';else if(k){view='onb';arg=k}}document.getElementById('main').innerHTML=(V[view]||V.home)();const _s=db.session&&me()&&studio();document.title=_s?_s.name:'MamaFitness';if(live)fetchImgs();}
 
 
 let coachMsgs=[],coachBusy=false,coachLoaded=false,coachImg=null;
@@ -1092,6 +1129,45 @@ const COACH_ERR={no_key:'המאמנת עוד לא הופעלה. בעלת הסט�
 const GREET=n=>{const p=persOf(coachProf?.avatar),N=n?' '+n:'';const G={roni:`${n||'היי'}, אני רוני. אצלי אין תירוצים, יש צעד הבא. אז בלי הקדמות: מה המטרה שלך ל־21 הימים האלה?`,maya:`היי${N}, אני מאיה. אצלי אין יום כושל, יש רק יום שבו עשית קצת. ספרי לי, מה הכי חשוב לך עכשיו?`,noga:`${n||'היי'}!! אני נגה, ואני כבר מתרגשת בשבילך! כל צעד שלך פה הוא חגיגה. מה המטרה הגדולה שלך?`,tal:`היי${N}, אני טל. נבנה יחד תוכנית קטנה וברורה ונעקוב אחריה. נתחיל מהמטרה: מה את רוצה להשיג?`,shira:`היי${N}, אני שירה. אני פה כדי שזה יהיה גם מצחיק, לא רק מזיע. אז מה המטרה, ומי בדרך כלל מנצחת אצלך, את או הספה?`};
 return p&&G[p.k]||`היי${N}! אני ${cName()}, המלווה האישית שלך. אני כאן כל יום, זוכרת מה סיפרת לי, ויכולה גם לרשום בשבילך צעדים, כוסות מים ואימונים. בואי נכיר: מה הכי חשוב לך להשיג בתקופה הקרובה?`};
 async function coachLoad(){coachLoaded=true;if(!live)return;try{const {data}=await sb.from('coach_messages').select('role,content').order('at',{ascending:false}).limit(40);if(data&&data.length&&!coachMsgs.length){coachMsgs=data.reverse();render();scrollChat()}}catch(e){}}
+
+/* ---------- onboarding ---------- */
+const G21=false;
+const OB=['age','goals','push','time','block','share','home'];let obEdit=false,csBack=false;
+const standalone=()=>{try{return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches}catch(e){return false}};
+const prefsOf=u=>u.prefs||(u.prefs={});
+function onbStep(){const u=me();if(!u)return null;
+ if(u.role!=='owner'&&!pathCids(u.id).length&&!pathOwn(u.id).length)return 'track';
+ if(coachProfLoaded&&!coachProf)return 'pers';
+ const p=prefsOf(u);let homeOk=false;try{homeOk=!!localStorage.getItem('fh_home_ok')}catch(e){}
+ const need={age:!p.age_band,goals:!p.goals,push:!p.cheer||!p.bar,time:!p.best_time,block:!p.blockers,share:!p.share_asked&&!u.shareOk,home:!standalone()&&!homeOk};
+ return OB.find(k=>need[k])||null}
+function savePrefs(patch){const u=me();const p=Object.assign(prefsOf(u),patch);if(db.users[u.id])db.users[u.id].prefs=p;save();
+ if(live)W(sb.from('member_prefs').upsert({user_id:authUser?.id||u.id,age_band:p.age_band||null,goals:p.goals||null,cheer:p.cheer||null,bar:p.bar||null,best_time:p.best_time||null,blockers:p.blockers||null,share_asked:!!p.share_asked,updated_at:new Date().toISOString()},{onConflict:'user_id'}))}
+const onbNext=()=>{if(obEdit){obEdit=false;go('profile');return}const k=onbStep();if(k==='track')go('challenges');else if(k==='pers')go('coach');else if(k)go('onb',k);else{go('home');toast('הכל מוכן. יאללה!')}};
+const OQ={
+ age:{q:'בת כמה את?',o:[['u18','עד 17'],['18-29','18 עד 29'],['30-39','30 עד 39'],['40-49','40 עד 49'],['50+','50 ומעלה']]},
+ goals:{q:'מה את רוצה מעצמך?',m:1,o:[['persist','להתמיד','הליכה כל יום ו־3 אימונים בשבוע','🔁'],['strength','כוח','','💪'],['tone','חיטוב','','✨'],['energy','אנרגיה וכושר','','⚡'],['weight','ירידה במשקל','','🎯']]},
+ time:{q:'מתי הכי קל לך לזוז?',o:[['morning','בוקר','','🌅'],['noon','צהריים','','☀️'],['evening','ערב','','🌇'],['night','לילה','','🌙']]},
+ block:{q:'מה בדרך כלל עוצר אותך?',m:1,o:[['tired','עייפות','','😮‍💨'],['time','אין זמן','','⏰'],['kids','הילדים','','🧸'],['motivation','אין מוטיבציה','','🫠'],['other','משהו אחר','','💭']]}};
+const onbDots=k=>{const all=OB.filter(x=>x!=='home'||!standalone());const i=all.indexOf(k);return `<div class="obd" aria-label="שלב ${i+1} מתוך ${all.length}">${all.map((_,j)=>`<i class="${j<i?'d':j===i?'c':''}"></i>`).join('')}</div>`};
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let instEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;if(view==='onb')render()});
+V.onb=()=>{const u=me(),p=prefsOf(u),k=arg&&OB.includes(arg)?arg:onbStep()||'home';const pc=coachProf?persOf(coachProf.avatar):null;
+ const head=t=>`<div class="hd obh">${obEdit?`<button type="button" class="bk obx" data-act="obx" aria-label="חזרה">${ic('back',24,'#fff')}</button>`:onbDots(k)}${pc?`<span class="cav obav" aria-hidden="true">${avh(coachProf.avatar)}</span>`:''}<h1>${t}</h1></div>`;
+ const opt=(o,on,act)=>`<button type="button" class="obo${on?' on':''}" data-act="${act}" data-arg="${o[0]}" aria-pressed="${on}">${o[3]?`<span class="obe" aria-hidden="true">${o[3]}</span>`:''}<span class="f1"><b>${o[1]}</b>${o[2]?`<small>${o[2]}</small>`:''}</span><span class="okc${on?'':' no'}">${on?ic('check',16,'#fff',2.8):''}</span></button>`;
+ if(k==='age'||k==='time'){const Q=OQ[k],cur=k==='age'?p.age_band:p.best_time;return `${head(Q.q)}<div class="pad obl">${Q.o.map(o=>opt(o,cur===o[0],'ob1')).join('')}</div>`}
+ if(k==='goals'||k==='block'){const Q=OQ[k],sel=tmp.ms||(k==='goals'?p.goals:p.blockers)||[];const os=Q.o.filter(o=>!(o[0]==='weight'&&p.age_band==='u18'));
+  return `${head(Q.q)}<div class="pad obl">${os.map(o=>opt(o,sel.includes(o[0]),'obm')).join('')}<button type="button" class="btn g w" data-act="obgo" ${sel.length?'':'disabled'}>המשך</button></div>`}
+ if(k==='push'){const c=tmp.cheer||p.cheer,b=tmp.bar||p.bar;
+  const pair=(key,cur,a,bb)=>`<div class="obp" role="radiogroup">${[a,bb].map(o=>`<button type="button" role="radio" aria-checked="${cur===o[0]}" class="obo obh2${cur===o[0]?' on':''}" data-act="obpush" data-arg="${key}:${o[0]}"><span class="obe big" aria-hidden="true">${o[2]}</span><b>${o[1]}</b></button>`).join('')}</div>`;
+  return `${head('איך לדחוף אותך?')}<div class="pad obl"><p class="obs">כפיים על כל הצלחה</p>${pair('cheer',c,['little','קצת','👏'],['lot','הרבה','👏👏👏'])}<p class="obs">הרף</p>${pair('bar',b,['gentle','עדין','🌱'],['high','גבוה','🔥'])}<button type="button" class="btn g w" data-act="obgo" ${c&&b?'':'disabled'}>המשך</button></div>`}
+ if(k==='share'){const ad=!!tmp.shAd,u18=p.age_band==='u18';
+  return `${head('לשתף תמונות שלך ברשתות של הסטודיו?')}<div class="pad obl"><div class="obig" aria-hidden="true"><span>📸</span><span class="arr">${ic('fwd',22,'#0F4C3A',2.4)}</span><span class="obapp">${brand(studio())}</span></div>
+<label class="obck" style="flex-direction:row"><input type="checkbox" id="ob-ad" ${ad?'checked':''}><span>${u18?'הורה או אפוטרופוס אישרו':'אני מעל גיל 18'}</span></label>
+<button type="button" class="btn g w" data-act="obshare" data-arg="yes" ${ad?'':'disabled'}>כן, מאשרת</button><button type="button" class="btn o w" data-act="obshare" data-arg="no">לא</button></div>`}
+ const ios=isIOS();
+ return `${head('שימי אותי במסך הבית')}<div class="pad obl">${instEvt?`<button type="button" class="btn g w" data-act="obinst">${ic('plus',20,'#0F4C3A',2.4)}הוספה למסך הבית</button>`:`<div class="obhs"><div class="obst"><span class="obn">1</span><span class="obic">${ios?`<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#0F4C3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>`:`<svg viewBox="0 0 24 24" width="30" height="30" fill="#0F4C3A"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>`}</span></div><div class="obst"><span class="obn">2</span><span class="obpill">${ic('plus',18,'#0F4C3A',2.4)}${ios?'הוספה למסך הבית':'הוספה למסך הבית'}</span></div><div class="obst"><span class="obn">3</span><span class="obapp">${brand(studio())}</span></div></div>`}
+<button type="button" class="btn ${instEvt?'o':'g'} w" data-act="obhome">סיימתי</button></div>`};
 V.coachSetup=()=>{const cur=tmp.av||coachProf?.avatar||'';const sel=persOf(cur);
 return `${demoBar()}<div class="hd">${brand(studio())}<h1 style="font-size:28px;line-height:1.1;margin-top:10px">${coachProf?'המלווה שלך':'מי תלווה אותך?'}</h1></div>
 <form class="pad" data-form="coachsetup"><div class="pgrid${sel?' has':''}" role="radiogroup" aria-label="המלווה">${PERS.map(p=>{const on=sel&&sel.k===p.k;return `<button type="button" role="radio" aria-checked="${on}" class="pcard${on?' on':''}" data-act="coachav" data-arg="p:${p.k}"><span class="cav">${PSV(p)}</span><span class="f1"><b>${p.n}</b><small>${p.w}</small></span><span class="okc${on?'':' no'}">${on?ic('check',18,'#fff',2.8):''}</span></button>`}).join('')}</div>
@@ -1139,9 +1215,14 @@ document.addEventListener('click',e=>{
 const g=e.target.closest('[data-go]');if(g){go(g.dataset.go,g.dataset.arg||null);return}
 const f=e.target.closest('[data-flt]');if(f){flt=f.dataset.flt;render();return}
 const a=e.target.closest('[data-act]');if(!a)return;const id=a.dataset.arg;const u=me();
-if(a.dataset.act==='coachq'){coachAsk(id);return}if(a.dataset.act==='coachav'){tmp.nm=document.getElementById('cs-name')?.value??tmp.nm;tmp.av=id;render();return}if(a.dataset.act==='coachedit'){coachEdit=true;tmp={};render();return}if(a.dataset.act==='coachcancel'){coachEdit=false;tmp={};render();return}if(a.dataset.act==='coachimgx'){coachImg=null;render();return}
+if(a.dataset.act==='coachq'){coachAsk(id);return}if(a.dataset.act==='coachav'){tmp.nm=document.getElementById('cs-name')?.value??tmp.nm;tmp.av=id;render();return}if(a.dataset.act==='coachedit'){coachEdit=true;tmp={};render();return}if(a.dataset.act==='coachcancel'){coachEdit=false;tmp={};if(csBack){csBack=false;go('profile')}else render();return}if(a.dataset.act==='coachimgx'){coachImg=null;render();return}
 switch(a.dataset.act){
 case'why21':tmp.why21=!tmp.why21;render();break;
+case'sheet21':{const y=window.scrollY;tmp.sheet21=true;render();window.scrollTo(0,y);break}
+case'sheet21x':{const y=window.scrollY;tmp.sheet21=false;render();window.scrollTo(0,y);break}
+case'sheet21go':go('report');break;
+case'tinfo':{const y=window.scrollY;tmp.tinfo=id;render();window.scrollTo(0,y);break}
+case'tinfox':{const y=window.scrollY;tmp.tinfo=null;render();window.scrollTo(0,y);break}
 case'stk':{const b=document.getElementById('st-bpm');if(b)tmp.bpm=b.value;tmp.sk=id;tmp.li=0;render();break}
 case'stopen':{const {g}=storyGroups();const L=g[id]||[];const seen=seenSet();const f=L.findIndex(x=>!seen.has(x.id));go('stv',id);tmp.si=f<0?0:f;render();break}
 case'stnext':stStep(1);break;
@@ -1214,12 +1295,22 @@ case'arboxhook':if(!live)break;Promise.all([sb.rpc('get_arbox_hook'),sb.rpc('arb
  hk={token:a.data,recent:b.data||[],copy:[{l:'כתובת (URL), שיטה POST',v:SB_URL+'/rest/v1/rpc/arbox_checkin'},{l:'כותרת: apikey',v:SB_KEY},{l:'כותרת: Content-Type',v:'application/json'},
  {l:'גוף הבקשה (Body). במקום הסוגריים ממפים את הטלפון, השיעור והשעה מארבוקס',v:JSON.stringify({p_token:a.data,p_payload:{phone:'[טלפון]',class:'[שיעור]',time:'[שעה]'}},null,1)}]};render()}).catch(()=>toast('לא הצלחתי לטעון את פרטי החיבור'));break;
 case'copytxt':{const x=hk.copy&&hk.copy[+id];if(x)navigator.clipboard?.writeText(x.v).then(()=>toast('הועתק')).catch(()=>toast('לא הצלחתי להעתיק'));break}
+case'ob1':{const k=arg;if(k==='age'){const pa={age_band:id};if(id==='u18'&&(prefsOf(u).goals||[]).includes('weight'))pa.goals=prefsOf(u).goals.filter(x=>x!=='weight');savePrefs(pa)}else savePrefs({best_time:id});setTimeout(onbNext,180);{const y=window.scrollY;render();window.scrollTo(0,y)}break}
+case'pedit':{obEdit=true;go('onb',id);break}
+case'obx':{obEdit=false;go('profile');break}
+case'pcoach':{coachEdit=true;csBack=true;go('coach');break}
+case'obm':{const p=prefsOf(u),cur=tmp.ms||[...((arg==='goals'?p.goals:p.blockers)||[])];const j=cur.indexOf(id);j<0?cur.push(id):cur.splice(j,1);tmp.ms=cur;{const y=window.scrollY;render();window.scrollTo(0,y)}break}
+case'obpush':{const [k2,v2]=id.split(':');tmp[k2]=v2;{const y=window.scrollY;render();window.scrollTo(0,y)}break}
+case'obgo':{if(arg==='goals'&&tmp.ms)savePrefs({goals:tmp.ms});else if(arg==='block'&&tmp.ms)savePrefs({blockers:tmp.ms});else if(arg==='push'){const p=prefsOf(u);savePrefs({cheer:tmp.cheer||p.cheer,bar:tmp.bar||p.bar})}onbNext();break}
+case'obshare':{if(id==='yes'){if(!document.getElementById('ob-ad')?.checked)break;u.shareOk=true;if(db.users[u.id])db.users[u.id].shareOk=true;if(live)W(sb.rpc('set_share_consent',{p_on:true,p_adult_or_guardian:true}))}savePrefs({share_asked:true});onbNext();break}
+case'obinst':{if(instEvt){instEvt.prompt();instEvt.userChoice.finally(()=>{instEvt=null;try{localStorage.setItem('fh_home_ok','1')}catch(e){}onbNext()})}break}
+case'obhome':try{localStorage.setItem('fh_home_ok','1')}catch(e){}onbNext();break;
 case'emaillogin':setPending(null);em={};go('email');break;
 case'resend':em={email:em.email};render();break;
 case'reset':try{localStorage.removeItem(K)}catch(e){}db=blank();mem=null;go('welcome');break;
 }});
 
-document.addEventListener('input',e=>{if(e.target.id==='st-bpm'){const v=e.target.value.replace(/\D/g,'').slice(0,3);e.target.value=v;tmp.bpm=v;const n=document.querySelector('.stc-prev .sty-num');if(n)n.innerHTML=(v?esc(v):'—')+'<small>BPM</small>'}});
+document.addEventListener('input',e=>{if(e.target.id==='ob-ad'){tmp.shAd=e.target.checked;const b=document.querySelector('[data-act=obshare][data-arg=yes]');if(b)b.disabled=!e.target.checked;return}if(e.target.id==='st-bpm'){const v=e.target.value.replace(/\D/g,'').slice(0,3);e.target.value=v;tmp.bpm=v;const n=document.querySelector('.stc-prev .sty-num');if(n)n.innerHTML=(v?esc(v):'—')+'<small>BPM</small>'}});
 document.addEventListener('keydown',e=>{if(view!=='stv')return;if(e.key==='Escape')go('feed');else if(e.key==='ArrowLeft')stStep(1);else if(e.key==='ArrowRight')stStep(-1)});
 document.addEventListener('change',e=>{if(e.target.id==='c-logo'&&e.target.files[0]){logoFile(e.target.files[0],d=>{tmp.clogo=d;const el=document.getElementById('c-logo-prev');if(el)el.innerHTML=`<img src="${d}" alt="">`});return}
 if(e.target.id==='a-logo'&&e.target.files[0]){logoFile(e.target.files[0],d=>{const st=studio();st.logo=d;if(live)W(sb.from('studios').update({logo:d}).eq('id',st.id));else save();render()});return}
@@ -1235,16 +1326,16 @@ if(f==='coach'){coachAsk(v('co-in'));return}
 if(f==='coachsetup'){const pp=persOf(tmp.av||coachProf?.avatar);if(!pp)return;const name=pp.n,avatar='p:'+pp.k;const first=!coachProf;
  coachProf={name,avatar};coachEdit=false;tmp={};
  if(live){W(sb.from('coach_profile').upsert({user_id:authUser?.id||u.id,name,avatar},{onConflict:'user_id'}))}else{db.coach={name,avatar};save()}
- render();if(first)toast(`${name} כאן בשבילך 💚`);return}
+ if(first){go('home');toast(`${name} כאן בשבילך 💚`)}else if(csBack){csBack=false;go('profile')}else render();return}
 if(f==='create'){if(!v('c-studio')||!v('c-name'))return err('c-err','צריך שם סטודיו ושם שלך');if(!phoneOk(v('c-phone')))return err('c-err','מספר הטלפון לא נראה תקין');
  startLive({mode:'create',studio:v('c-studio'),name:v('c-name'),phone:normPhone(v('c-phone')),logo:tmp.clogo||(MF.test(v('c-studio'))?'brand:mf':null)},'c-err');return}
-if(f==='join1'){const code=v('j-code').toUpperCase().replace(/[\s-]/g,'');tmp={code,name:v('j-name'),phone:v('j-phone')};
- if(code!=='MAMA21'){if(!/^[A-Z0-9]{5,8}$/.test(code))return err('j-err','לא מצאתי סטודיו עם הקוד הזה. בדקי מול הסטודיו.');if(!tmp.name)return err('j-err','מה השם שלך?');if(!phoneOk(tmp.phone))return err('j-err','מספר הטלפון לא נראה תקין');
-  startLive({mode:'join',code,name:tmp.name,phone:normPhone(tmp.phone)},'j-err');return}
+if(f==='join1'){const code=v('j-code').toUpperCase().replace(/[\s-]/g,'');tmp={code,name:v('j-name'),phone:''};
+ if(code!=='MAMA21'){if(!/^[A-Z0-9]{5,8}$/.test(code))return err('j-err','לא מצאתי סטודיו עם הקוד הזה. בדקי מול הסטודיו.');if(!tmp.name)return err('j-err','מה השם שלך?');
+  startLive({mode:'join',code,name:tmp.name,phone:''},'j-err');return}
  let s=Object.values(db.studios).find(x=>x.code===code);
  if(!s&&code==='MAMA21'){const keep=JSON.parse(JSON.stringify(db));seed();const demo=db;db=keep;Object.assign(db.studios,demo.studios);Object.assign(db.users,demo.users);db.members.push(...demo.members);Object.assign(db.logs,demo.logs);db.posts.push(...demo.posts);db.demo=true;db.session=null;s=Object.values(db.studios).find(x=>x.code===code)}
- if(!s)return err('j-err','לא מצאתי סטודיו עם הקוד הזה. בדקי מול הסטודיו.');if(!tmp.name)return err('j-err','מה השם שלך?');if(!phoneOk(tmp.phone))return err('j-err','מספר הטלפון לא נראה תקין');
- const ph=normPhone(tmp.phone);let x=Object.values(db.users).find(y=>y.studioId===s.id&&y.phone===ph);
+ if(!s)return err('j-err','לא מצאתי סטודיו עם הקוד הזה. בדקי מול הסטודיו.');if(!tmp.name)return err('j-err','מה השם שלך?');
+ const ph='';let x=Object.values(db.users).find(y=>y.studioId===s.id&&y.name===tmp.name);
  if(!x){x={id:uid(),name:tmp.name,phone:ph,studioId:s.id,role:'member'};db.users[x.id]=x}db.session=x.id;save();go('challenges');toast(`ברוכה הבאה, ${x.name}`);return}
 if(f==='join2'){if(v('j-otp')!=='1234')return err('j-err','הקוד לא נכון. נסי שוב.');const ph=normPhone(tmp.phone);let x=Object.values(db.users).find(y=>y.studioId===tmp.sid&&y.phone===ph);
  if(!x){x={id:uid(),name:tmp.name,phone:ph,studioId:tmp.sid,role:'member'};db.users[x.id]=x}db.session=x.id;save();go('challenges');toast(`ברוכה הבאה, ${x.name}`);return}
