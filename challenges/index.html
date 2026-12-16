@@ -62,6 +62,7 @@ textarea{min-height:90px;resize:vertical}
 .tabs button.on{border-color:var(--gold);color:var(--ink);font-weight:700}
 .post{padding:14px 16px;border-bottom:8px solid var(--soft)}
 .post img{width:100%;border-radius:14px;display:block;margin-top:10px;max-height:420px;object-fit:cover}
+.hook{direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-all;background:var(--soft);border-radius:10px;padding:10px;font-size:12px;margin-top:4px;font-family:ui-monospace,monospace}
 .post img.ph{aspect-ratio:4/3;background:var(--soft)}
 button:disabled{opacity:.6}
 .rx{display:flex;gap:8px;padding-top:10px;flex-wrap:wrap}
@@ -269,7 +270,7 @@ db.session=owner.id;save();
 const SB_URL='https://bfktylylplxdnrvyavnv.supabase.co',SB_KEY='sb_publishable_R5Rm0QrFXMbaZXQrXMHowA_VlZKk7F6';
 const APP_URL='https://yehuditamos.github.io/mamafitness/challenges/';
 const PK='studioChallenges.pending';
-let sb=null,imgs={},authUser=null,em={};
+let sb=null,imgs={},authUser=null,em={},hk={recent:[]};
 try{if(window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit',storageKey:'studioChallenges.auth'}})}catch(e){sb=null}
 const nid=()=>{if(crypto.randomUUID)return crypto.randomUUID();const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`};
 const newId=()=>live?nid():uid();
@@ -519,7 +520,11 @@ return `<div class="hd"><button type="button" class="bk" data-go="profile" aria-
 ${s.challenges.filter(c=>!c.archived).map(c=>`<div class="row" style="margin-top:12px"><span class="tile" style="width:40px;height:40px;border-radius:12px">${ic(c.icon,20)}</span><span class="f1"><span style="display:block;font-weight:700">${esc(c.title)}</span><span class="s">${membersOf(c.id).length} בנות · ${esc(subtitle(c))}</span></span><button type="button" class="btn o sm" data-go="editch" data-arg="${c.id}" style="border-width:1px">עריכה</button></div>`).join('')}</section>
 <section class="card"><h2 style="font-size:17px">מתאמנות (${ms.length})</h2><p class="s" style="margin:2px 0 6px">מי שלא סימנה כלום 14 יום ומעלה מופיעה ראשונה, כדי שתשלחי לה מילה.</p>
 ${rows.length?rows.map(({m,d})=>`<div class="row" style="margin-top:10px">${av(m,34)}<span class="f1"><span style="display:block;font-weight:500">${esc(m.name)}</span><span class="s" style="${d===null||d>=14?'color:#A32D2D;font-weight:700':''}">${d===null?'עוד לא סימנה':d===0?'פעילה היום':d===1?'פעילה אתמול':`לא פעילה ${d} ימים`}</span></span>${d===null||d>=14?`<a class="btn o sm" style="border-width:1px" href="https://wa.me/972${esc(String(m.phone).replace(/\D/g,'').replace(/^0/,''))}" target="_blank" rel="noopener">וואטסאפ</a>`:''}</div>`).join(''):'<p class="s">עוד אין מתאמנות. שלחי את הקוד.</p>'}</section>
-<section class="card"><h2 style="font-size:17px">חיבור לארבוקס</h2><p class="s" style="margin-top:4px">בשלב הבא: כניסה רק למתאמנות פעילות בארבוקס, ואימונים בסטודיו שנספרים לבד מסימון הנוכחות של המאמנת.</p></section>
+<section class="card"><h2 style="font-size:17px">חיבור לארבוקס</h2>${!live?`<p class="s" style="margin-top:4px">זמין בסטודיו אמיתי: הגעה לשיעור נספרת לבד באתגר "אימונים בשבוע", ועולה לפיד.</p>`:!hk.token?`<p class="s" style="margin:4px 0 10px">הגעה לשיעור בארבוקס נספרת לבד באתגרים שמסומנים "ארבוקס", ועולה לפיד של הקבוצה. המתאמנת מזוהה לפי מספר הטלפון.</p><button type="button" class="btn o w sm" data-act="arboxhook">${ic('gear',18)}הצגת פרטי החיבור</button>`:`<p class="s" style="margin:4px 0 8px">את הפרטים האלה מדביקים במודול HTTP באוטומציה (Make), אחרי "Watch check ins" של ארבוקס.</p>
+${hk.copy.map((x,i)=>`<p style="font-weight:700;margin-top:10px">${esc(x.l)}</p><pre class="hook">${esc(x.v)}</pre><button type="button" class="btn o sm" data-act="copytxt" data-arg="${i}" style="border-width:1px;margin-top:6px">${ic('copy',16)}העתקה</button>`).join('')}
+<p class="s" style="margin-top:12px">הקוד הזה סודי. מי שמחזיקה אותו יכולה לסמן הגעות בסטודיו שלך.</p>
+<h3 style="font-size:15px;margin-top:14px">הגעות אחרונות שהתקבלו</h3>${hk.recent.length?hk.recent.map(e=>`<div class="row sp" style="margin-top:6px"><span>${esc(e.member||'לא זוהתה')}</span><span class="s">${esc(({counted:'נספר','no match':'טלפון לא נמצא','not in arbox challenge':'לא באתגר ארבוקס'})[e.status]||e.status)} · ${new Date(e.received_at).toLocaleString('he-IL',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}</span></div>`).join(''):`<p class="s">עוד לא התקבלה הגעה.</p>`}
+<button type="button" class="btn o w sm" data-act="arboxhook" style="border-width:1px;margin-top:10px">רענון</button>`}</section>
 </div>`};
 
 V.editch=()=>{const s=studio();const c=arg?s.challenges.find(x=>x.id===arg):{title:'',icon:'drop',kind:'count',target:8,unit:'',days:21,start:today()};
@@ -565,6 +570,10 @@ case'opencm':tmp.open=tmp.open===id?null:id;render();if(tmp.open){const el=docum
 case'copyinvite':{const s=studio();const t=`הצטרפי לאתגרים של ${s.name} ב־Fit Happens! נכנסים כאן: https://yehuditamos.github.io/mamafitness/challenges/ ומכניסים את הקוד ${s.code}`;navigator.clipboard?.writeText(t).then(()=>toast('ההודעה הועתקה')).catch(()=>toast(t));break}
 case'archive':{const c=studio().challenges.find(x=>x.id===id);c.archived=true;W(live&&sb.from('challenges').update({archived:true}).eq('id',id));save();go('admin');break}
 case'logout':if(live){if(authUser&&authUser.is_anonymous&&tmp.sure!=='out'){tmp.sure='out';render();break}sb.auth.signOut().catch(()=>{}).finally(()=>{live=false;load();db.session=null;go('welcome')});break}db.session=null;save();go('welcome');break;
+case'arboxhook':if(!live)break;Promise.all([sb.rpc('get_arbox_hook'),sb.rpc('arbox_recent')]).then(([a,b])=>{if(a.error)throw a.error;
+ hk={token:a.data,recent:b.data||[],copy:[{l:'כתובת (URL), שיטה POST',v:SB_URL+'/rest/v1/rpc/arbox_checkin'},{l:'כותרת: apikey',v:SB_KEY},{l:'כותרת: Content-Type',v:'application/json'},
+ {l:'גוף הבקשה (Body). במקום הסוגריים ממפים את הטלפון, השיעור והשעה מארבוקס',v:JSON.stringify({p_token:a.data,p_payload:{phone:'[טלפון]',class:'[שיעור]',time:'[שעה]'}},null,1)}]};render()}).catch(()=>toast('לא הצלחתי לטעון את פרטי החיבור'));break;
+case'copytxt':{const x=hk.copy&&hk.copy[+id];if(x)navigator.clipboard?.writeText(x.v).then(()=>toast('הועתק')).catch(()=>toast('לא הצלחתי להעתיק'));break}
 case'emaillogin':setPending(null);em={};go('email');break;
 case'resend':em={email:em.email};render();break;
 case'reset':try{localStorage.removeItem(K)}catch(e){}db=blank();mem=null;go('welcome');break;
